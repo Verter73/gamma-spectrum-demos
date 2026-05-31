@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<title>Гамма-спектр образца M_th_легкий, геометрия Маринелли</title>
+<style>
+:root{
+ --bg-primary:#ffffff;
+ --bg-secondary:#f5f4ee;
+ --bg-info:#e6f1fb;
+ --text-primary:#1f1e1d;
+ --text-secondary:#5f5e5a;
+ --text-tertiary:#888780;
+ --border-tertiary:rgba(0,0,0,0.10);
+ --border-secondary:rgba(0,0,0,0.20);
+ --radius-md:8px;
+ --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PT Sans","Noto Sans",sans-serif;
+ --font-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+@media (prefers-color-scheme: dark){
+ :root{
+ --bg-primary:#1a1a1a;
+ --bg-secondary:#262625;
+ --bg-info:#0c447c;
+ --text-primary:#f0eee6;
+ --text-secondary:#b4b2a9;
+ --text-tertiary:#888780;
+ --border-tertiary:rgba(255,255,255,0.12);
+ --border-secondary:rgba(255,255,255,0.22);
+ }
+}
+*{box-sizing:border-box;-webkit-text-size-adjust:100%;}
+html,body{margin:0;padding:0;background:var(--bg-primary);color:var(--text-primary);font-family:var(--font-sans);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.page{max-width:900px;margin:0 auto;padding:32px 24px 48px;}
+.page h1{font-size:22px;font-weight:500;margin:0 0 4px;}
+.page .sub{font-size:13px;color:var(--text-secondary);margin:0 0 24px;}
+.fp-legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-bottom:12px;font-size:12px;color:var(--text-secondary);}
+.fp-legend span{display:flex;align-items:center;gap:4px;}
+.fp-sw{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+.fp-controls{display:flex;gap:6px;align-items:center;margin-bottom:8px;font-size:12px;color:var(--text-secondary);flex-wrap:wrap;}
+.fp-controls button{font-size:11px;padding:4px 10px;background:transparent;border:0.5px solid var(--border-secondary);border-radius:var(--radius-md);cursor:pointer;color:inherit;font-family:inherit;}
+.fp-controls button:hover{background:var(--bg-secondary);}
+.fp-controls button.active{background:var(--bg-secondary);font-weight:500;}
+.fp-info{font-size:12px;color:var(--text-tertiary);margin-left:auto;}
+/* / v1.18.18.5 — 4-way spectrum view toggle */
+.fp-view-toggle{display:flex;gap:6px;align-items:center;margin-bottom:8px;font-size:12px;color:var(--text-secondary);flex-wrap:wrap;}
+/* .2 / v1.18.18.7 — cps/counts Y-units toggle (отдельная группа рядом с Лог/Линейная) */
+.fp-units-toggle{display:flex;gap:6px;align-items:center;margin-bottom:8px;font-size:12px;color:var(--text-secondary);flex-wrap:wrap;}
+.fp-units-btn{font-size:11px;padding:4px 10px;background:transparent;border:0.5px solid var(--border-secondary);border-radius:var(--radius-md);cursor:pointer;color:inherit;font-family:inherit;}
+.fp-units-btn:hover{background:var(--bg-secondary);}
+.fp-units-btn.active{background:var(--bg-secondary);font-weight:500;border-color:var(--text-secondary);}
+.fp-units-btn:disabled{opacity:0.4;cursor:not-allowed;}
+/* .3 / v1.18.18.7 — fullscreen modal popup для chart с zoom/pan/reset + collapsible details */
+.fp-expand-btn{font-size:11px;padding:4px 10px;background:transparent;border:0.5px solid var(--border-secondary);border-radius:var(--radius-md);cursor:pointer;color:inherit;font-family:inherit;margin-left:auto;}
+.fp-expand-btn:hover{background:var(--bg-secondary);}
+.fp-modal{position:fixed;inset:0;z-index:9999;background:var(--bg-primary, #fff);display:none;flex-direction:column;padding:14px 18px;box-sizing:border-box;}
+.fp-modal.open{display:flex;}
+.fp-modal-header{display:flex;gap:10px;align-items:center;margin-bottom:8px;flex-wrap:wrap;}
+.fp-modal-header button{font-size:12px;padding:5px 12px;background:transparent;border:0.5px solid var(--border-secondary);border-radius:var(--radius-md);cursor:pointer;color:inherit;font-family:inherit;}
+.fp-modal-header button:hover{background:var(--bg-secondary);}
+.fp-modal-title{font-size:13px;font-weight:500;color:var(--text-secondary);}
+.fp-modal-hint{font-size:11px;color:var(--text-tertiary);font-style:italic;margin-left:10px;}
+.fp-modal-chart{flex:1;position:relative;width:100%;min-height:0;background:var(--bg-primary);}
+.fp-modal-chart canvas{display:block !important;width:100% !important;height:100% !important;}
+.fp-modal-details{max-height:30vh;overflow:auto;border-top:0.5px solid var(--border-secondary);padding-top:10px;margin-top:8px;font-size:13px;line-height:1.55;transition:max-height 0.2s ease;}
+.fp-modal-details.collapsed{max-height:0;padding-top:0;margin-top:0;overflow:hidden;}
+/* .4 — floating tooltip для non-labelled peak markers (показывается при hover на dot) */
+.fp-peak-tooltip{position:fixed;z-index:10001;pointer-events:none;background:rgba(0,0,0,0.85);color:#fff;font-size:11px;padding:4px 8px;border-radius:4px;font-family:inherit;white-space:nowrap;display:none;}
+.fp-view-label{font-weight:500;color:var(--text-secondary);}
+.fp-view-btn{font-size:11px;padding:4px 10px;background:transparent;border:0.5px solid var(--border-secondary);border-radius:var(--radius-md);cursor:pointer;color:inherit;font-family:inherit;}
+.fp-view-btn:hover{background:var(--bg-secondary);}
+.fp-view-btn.active{background:var(--bg-secondary);font-weight:500;border-color:var(--text-secondary);}
+.fp-view-info{font-size:11px;color:var(--text-tertiary);margin-left:auto;}
+/* Container with explicit dimensions — critical for iOS Safari */
+.fp-chart{position:relative;width:100%;height:380px;margin-bottom:6px;}
+.fp-chart canvas{display:block !important;width:100% !important;height:100% !important;max-width:100%;}
+.fp-chart-mp{position:relative;width:100%;height:340px;margin:8px 0;}
+.fp-chart-mp canvas{display:block !important;width:100% !important;height:100% !important;max-width:100%;}
+.fp-hint{font-size:11.5px;color:var(--text-tertiary);margin:0 0 8px;font-style:italic;}
+.fp-detail{background:var(--bg-secondary);border-radius:var(--radius-md);padding:10px 14px;margin:6px 0 14px;font-size:12.5px;min-height:64px;line-height:1.55;}
+.fp-detail .ttl{font-weight:500;font-size:13px;margin-bottom:4px;color:var(--text-primary);}
+.fp-detail .empty{color:var(--text-tertiary);font-style:italic;}
+.fp-detail .iso{display:inline-block;margin-right:10px;}
+.fp-tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.fp-tbl{width:100%;font-size:12.5px;border-collapse:collapse;margin-top:0.5rem;}
+.fp-tbl th{text-align:left;font-weight:500;color:var(--text-secondary);padding:6px 8px;border-bottom:0.5px solid var(--border-secondary);font-size:11.5px;cursor:pointer;user-select:none;white-space:nowrap;}
+.fp-tbl th:hover{color:var(--text-primary);}
+.fp-tbl th.sorted::after{content:" ▾";color:var(--text-tertiary);}
+.fp-tbl th.sorted.asc::after{content:" ▴";}
+.fp-tbl td{padding:6px 8px;border-bottom:0.5px solid var(--border-tertiary);vertical-align:top;}
+.fp-tbl tr.row{cursor:pointer;transition:background 0.15s;}
+.fp-tbl tr.row:hover{background:var(--bg-secondary);}
+.fp-tbl tr.active{background:var(--bg-info);}
+.fp-pill{display:inline-block;font-size:11px;padding:1px 8px;border-radius:10px;font-weight:500;white-space:nowrap;}
+.fp-long{background:#EEEDFE;color:#3C3489;}
+.fp-nat{background:#E1F5EE;color:#0F6E56;}
+.fp-phys{background:#F1EFE8;color:#444441;}
+@media (prefers-color-scheme: dark){
+ .fp-long{background:#26215C;color:#CECBF6;}
+ .fp-nat{background:#04342C;color:#9FE1CB;}
+ .fp-phys{background:#2C2C2A;color:#D3D1C7;}
+}
+.fp-num{font-variant-numeric:tabular-nums;}
+.fp-summary{background:var(--bg-secondary);border-radius:var(--radius-md);padding:12px 16px;margin:18px 0;font-size:13px;}
+.fp-summary .label{color:var(--text-secondary);font-size:11.5px;text-transform:uppercase;letter-spacing:0.04em;}
+.fp-summary .val{font-size:18px;font-weight:500;margin:2px 0 4px;}
+.fp-summary .note{color:var(--text-tertiary);font-size:11.5px;}
+.fp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0;}
+.fp-grid > div{background:var(--bg-secondary);border-radius:var(--radius-md);padding:10px 12px;font-size:12px;}
+.fp-grid .k{color:var(--text-secondary);font-size:11px;margin-bottom:3px;}
+.fp-grid .v{font-size:13.5px;font-weight:500;}
+.fp-mp-block{margin:20px 0;padding:14px 16px;background:var(--bg-secondary);border-radius:var(--radius-md);}
+.fp-mp-block h3{font-size:14px;font-weight:500;margin:0 0 6px;color:var(--text-primary);}
+.fp-mp-meta{font-size:11.5px;color:var(--text-tertiary);margin-bottom:8px;}
+.fp-mp-note{font-size:12.5px;line-height:1.6;color:var(--text-secondary);margin:8px 0 0;}
+.fp-mp-note b{font-weight:500;color:var(--text-primary);}
+.fp-notes{margin-top:1.5rem;}
+.fp-notes h3{font-size:14px;font-weight:500;margin:1rem 0 0.4rem;color:var(--text-primary);}
+.fp-notes h3:first-child{margin-top:0;}
+.fp-notes p{font-size:13px;line-height:1.6;margin:0 0 0.5rem;color:var(--text-secondary);}
+.fp-notes ul{font-size:13px;line-height:1.6;margin:0.3rem 0 0.5rem;padding-left:1.2rem;color:var(--text-secondary);}
+.fp-notes li{margin-bottom:0.25rem;}
+.fp-notes code{font-family:var(--font-mono);font-size:12px;background:var(--bg-secondary);padding:1px 5px;border-radius:3px;}
+.fp-notes b{font-weight:500;color:var(--text-primary);}
+/* / v1.18.18.1 — refs section должна match typography .fp-notes */
+.gost-references{margin-top:1.5rem;padding-top:0;border-top:0.5px solid var(--border-tertiary);}
+.gost-references h2{font-size:14px;font-weight:500;margin:1rem 0 0.4rem;color:var(--text-primary);border-bottom:none;padding-bottom:0;}
+.gost-references p{font-size:13px;line-height:1.6;margin:0 0 0.5rem;color:var(--text-secondary);}
+.gost-references ol{font-size:13px;line-height:1.6;margin:0.3rem 0 0.5rem;padding-left:1.6rem;color:var(--text-secondary);}
+.gost-references li{margin-bottom:0.25rem;}
+.gost-references em{color:var(--text-tertiary);font-style:italic;font-size:12px;}
+/* / v1.18.18.1 — passport comparison section matches .fp-notes/.gost-references typography */
+.passport-comparison{margin-top:1.5rem;padding-top:0;border-top:0.5px solid var(--border-tertiary);}
+.passport-comparison h2{font-size:14px;font-weight:500;margin:1rem 0 0.4rem;color:var(--text-primary);border-bottom:none;padding-bottom:0;}
+.passport-comparison p{font-size:13px;line-height:1.6;margin:0 0 0.5rem;color:var(--text-secondary);}
+.passport-comparison code{font-family:var(--font-mono);font-size:12px;background:var(--bg-secondary);padding:1px 5px;border-radius:3px;}
+.passport-comparison pre{background:var(--bg-secondary);padding:10px 14px;border-radius:var(--radius-md);overflow-x:auto;font-size:12px;line-height:1.5;margin:0.5rem 0;}
+.passport-comparison pre code{background:transparent;padding:0;}
+.passport-comparison em{color:var(--text-tertiary);font-style:italic;font-size:12px;}
+.passport-tbl{width:100%;font-size:12.5px;border-collapse:collapse;margin:0.5rem 0;}
+.passport-tbl th{text-align:left;font-weight:500;color:var(--text-secondary);padding:6px 8px;border-bottom:0.5px solid var(--border-secondary);font-size:11.5px;}
+.passport-tbl td{padding:6px 8px;border-bottom:0.5px solid var(--border-tertiary);}
+
+/* Mobile responsiveness */
+@media (max-width:680px){
+ html,body{font-size:15px;}
+ .page{padding:18px 14px 32px;}
+ .page h1{font-size:19px;}
+ .page .sub{font-size:12px;margin-bottom:18px;}
+ .fp-grid{grid-template-columns:1fr;gap:8px;}
+ .fp-grid > div{padding:8px 10px;}
+ .fp-chart{height:280px;}
+ .fp-chart-mp{height:260px;}
+ .fp-controls{gap:4px;}
+ .fp-controls button{font-size:10px;padding:3px 8px;}
+ .fp-info{margin-left:0;width:100%;font-size:11px;margin-top:2px;}
+ .fp-tbl{font-size:11.5px;}
+ .fp-tbl th, .fp-tbl td{padding:5px 6px;}
+ .fp-summary{padding:10px 12px;}
+ .fp-summary .val{font-size:16px;}
+ .fp-mp-block{padding:10px 12px;}
+ .fp-notes p, .fp-notes ul{font-size:12.5px;}
+}
+@media (max-width:420px){
+ .fp-chart{height:240px;}
+ .fp-chart-mp{height:220px;}
+ .page h1{font-size:17px;}
+}
+
+/* Print (PDF) — preserve dimensions */
+@media print{
+ body{background:white;color:black;}
+ .page{max-width:none;padding:0;}
+ .fp-chart{height:380px;page-break-inside:avoid;}
+ .fp-chart-mp{height:300px;page-break-inside:avoid;}
+ .fp-mp-block{page-break-inside:avoid;}
+ .fp-summary{page-break-inside:avoid;}
+ .fp-notes h3{page-break-after:avoid;}
+}
+
+/* iOS Telegram WebView fix: canvas dimensions guaranteed even before Chart.js init */
+.fp-chart, .fp-chart-mp { min-height: 240px; background: var(--bg-primary); }
+.fp-chart canvas, .fp-chart-mp canvas { width:100%!important; height:100%!important; min-height:inherit; display:block!important; }
+@media (max-width:680px){ .fp-chart{min-height:240px;} .fp-chart-mp{min-height:220px;} }
+@media (max-width:420px){ .fp-chart{min-height:200px;} .fp-chart-mp{min-height:200px;} }
+</style>
+</head>
+<body>
+<div class="page">
+ <h1>Гамма-спектр образца M_th_легкий, геометрия Маринелли</h1>
+ <p class="sub">Детектор (Detector) Gamma-1C · 925 каналов · t_живое 4360 с (1.21 ч) · график — net спектр (фон вычтен) · файл образца: M_th_легкий.spe · файл фона: bg_2016_marinelli_water_marinelli.spe</p>
+
+ <div class="fp-grid">
+ <div><div class="k">Геометрия</div><div class="v">Маринелли</div></div>
+ <div><div class="k">Масса образца</div><div class="v">0.550 кг</div></div>
+ <div><div class="k">Защита</div><div class="v">Pb 50 мм (свинцовая защита)</div></div>
+ </div>
+
+ <div class="fp-legend">
+ <span><span class="fp-sw" style="background:#7F77DD"></span>Цепочка Th/U</span>
+ <span><span class="fp-sw" style="background:#1D9E75"></span>Натуральные / искусств.</span>
+ <span><span class="fp-sw" style="background:#888780"></span>Физ. артефакты</span>
+ </div>
+
+ <div class="fp-controls">
+ <button id="fp-blog" class="active">Лог Y</button>
+ <button id="fp-blin">Линейная Y</button>
+ <button id="fp-bclear">Сбросить выбор</button>
+ <span class="fp-info">Gamma-1C · 1.21 ч</span>
+ <!-- .3 / v1.18.18.7 — открыть chart в fullscreen modal -->
+ <button id="fp-expand" class="fp-expand-btn" title="Открыть в полноэкранном окне (масштаб и сдвиг)">⛶ Развернуть</button>
+ </div>
+ <!-- .2 / v1.18.18.7 — cps/counts Y-units toggle. Default: cps (per user).
+ .3 / v1.18.18.8 — добавлена кнопка сглаживания Savitzky-Golay. -->
+ <div class="fp-units-toggle" id="fp-units-toggle">
+ <span>Единицы Y:</span>
+ <button data-units="cps" class="fp-units-btn active">cps (имп/с)</button>
+ <button data-units="counts" class="fp-units-btn">отсч.</button>
+ <span style="margin-left:14px;">Сглаживание:</span>
+ <button data-smooth="off" class="fp-units-btn active" id="fp-bsmooth-off" title="Сырые данные">○ выкл</button>
+ <button data-smooth="on" class="fp-units-btn" id="fp-bsmooth-on" title="Savitzky-Golay window=5 polyorder=2">● вкл</button>
+ <span class="fp-view-info" id="fp-units-info"></span>
+ </div>
+
+ <!-- / v1.18.18.5 — 4-way spectrum view toggle. Скрыт когда фон
+ не вычитался (`has_background=false`); тогда график показывает
+ только спектр образца. Оба спектра предварительно откалиброваны
+ к единой энергетической оси образца (фон рe-биннирован +
+ масштабирован по live-time в subtract_background). -->
+ <div class="fp-view-toggle" id="fp-view-toggle" style="display:none;">
+ <span class="fp-view-label">Показать:</span>
+ <button data-view="sample" class="fp-view-btn active">Образец</button>
+ <button data-view="bg" class="fp-view-btn">Фон</button>
+ <button data-view="overlay" class="fp-view-btn">Образец + Фон</button>
+ <button data-view="net" class="fp-view-btn">Вычет</button>
+ <span class="fp-view-info" id="fp-view-info"></span>
+ </div>
+
+ <div class="fp-chart"><canvas id="fp-sp" width="860" height="380"></canvas></div>
+ <!-- .4 — floating tooltip для non-labelled peak markers -->
+ <div id="fp-peak-tooltip" class="fp-peak-tooltip"></div>
+ <!-- .3 — fullscreen modal с zoom/pan, reset, и collapsible details.
+ .2/.3 — Y-units (cps/отсч.) + сглаживание в modal header.
+ .6 — все остальные controls (Лог/Линейная Y, 4-way view, Сбросить выбор). -->
+ <div class="fp-modal" id="fp-modal" tabindex="0">
+ <div class="fp-modal-header">
+ <span class="fp-modal-title" id="fp-modal-title">Спектр</span>
+ <span style="font-size:11px;margin-left:6px;">Шкала Y:</span>
+ <button data-modal-yscale="log" class="fp-units-btn active">Лог</button>
+ <button data-modal-yscale="linear" class="fp-units-btn">Лин</button>
+ <span style="font-size:11px;margin-left:6px;">Y:</span>
+ <button data-modal-units="cps" class="fp-units-btn active">cps</button>
+ <button data-modal-units="counts" class="fp-units-btn">отсч.</button>
+ <span style="font-size:11px;margin-left:6px;">Сглаж.:</span>
+ <button data-modal-smooth="off" class="fp-units-btn active">○ выкл</button>
+ <button data-modal-smooth="on" class="fp-units-btn">● вкл</button>
+ <span style="font-size:11px;margin-left:6px;" class="fp-modal-view-grp" id="fp-modal-view-grp" hidden>Показать:</span>
+ <button data-modal-view="sample" class="fp-units-btn active fp-modal-view-btn" hidden>Образец</button>
+ <button data-modal-view="bg" class="fp-units-btn fp-modal-view-btn" hidden>Фон</button>
+ <button data-modal-view="overlay" class="fp-units-btn fp-modal-view-btn" hidden>Образец + Фон</button>
+ <button data-modal-view="net" class="fp-units-btn fp-modal-view-btn" hidden>Вычет</button>
+ <button data-action="clear-selection" title="Сбросить выбранный пик">⊘ Сброс пика</button>
+ <button data-action="reset-zoom" title="Восстановить исходный масштаб">⤧ Сброс масшт.</button>
+ <button data-action="toggle-details" title="Свернуть/развернуть детали">≡ Детали</button>
+ <button data-action="close" title="Закрыть (ESC)">✕ Закрыть</button>
+ <span class="fp-modal-hint">Колесо мыши — масштаб · правая кнопка мыши — сдвиг по X · ESC — закрыть</span>
+ </div>
+ <div class="fp-modal-chart"><canvas id="fp-sp-modal"></canvas></div>
+ <div class="fp-modal-details" id="fp-modal-details">
+ <div class="empty">Выберите пик на графике или строку в таблице, чтобы увидеть детали.</div>
+ </div>
+ </div>
+ <p class="fp-hint">Кликните по пику или строке таблицы — связанные элементы подсветятся. Заголовки колонок таблицы сортируют.</p>
+
+ <div class="fp-detail" id="fp-detail">
+ <div class="empty">Выберите пик на графике или строку в таблице, чтобы увидеть детали.</div>
+ </div>
+
+ <div class="fp-tbl-wrap">
+ <table class="fp-tbl">
+ <thead>
+ <tr><th data-col="iso">Изотоп</th><th data-col="line">Линия (изм/спр), кэВ</th><th data-col="t">T½</th><th data-col="a">A, Бк/кг</th><th data-col="cmt">Комментарий</th></tr>
+ </thead>
+ <tbody id="fp-tbody"></tbody>
+ </table>
+ </div>
+
+ <h2 style="font-size:17px;font-weight:500;margin:28px 0 10px;">Разложение мультиплетов (связанная подгонка по библиотечным интенсивностям)</h2>
+ <div class="fp-mp-block">
+ <h3>Мультиплет M1 — связанная подгонка Ac-228 911.2 + Ac-228 964.8 + Ac-228 969.0 + Tl-208 860.6 кэВ</h3>
+ <div class="fp-mp-meta">χ²/ν = 9.10 · ROI 113 кан · ступенчато-линейный континуум · закрытие Δ = -1.2% · фаза А χ²/ν = 4.41</div>
+ <div class="fp-chart-mp"><canvas id="mp-M1c" width="860" height="340"></canvas></div>
+ <p class="fp-mp-note"><b>Ac-228 911.2</b> — I=25.80%, S=16001; <b>Ac-228 964.8</b> — I=4.99%, S=3095; <b>Ac-228 969.0</b> — I=15.80%, S=9799; <b>Tl-208 860.6</b> — I=4.50%, S=2234.</p>
+ </div>
+ <div class="fp-mp-block">
+ <h3>Мультиплет M2 — связанная подгонка Ac-228 1588.2 + Bi-212 1620.5 + Ac-228 1630.6 кэВ</h3>
+ <div class="fp-mp-meta">χ²/ν = 1.00 · ROI 109 кан · ступенчато-линейный континуум · закрытие Δ = -0.6% · фаза А χ²/ν = 0.96</div>
+ <div class="fp-chart-mp"><canvas id="mp-M2c" width="860" height="340"></canvas></div>
+ <p class="fp-mp-note"><b>Ac-228 1588.2</b> — I=3.22%, S=2592; <b>Bi-212 1620.5</b> — I=1.49%, S=0; <b>Ac-228 1630.6</b> — I=1.60%, S=1288.</p>
+ </div>
+ <div class="fp-mp-block">
+ <h3>Мультиплет M3 — связанная подгонка Tl-208 510.8 + Tl-208 583.2 + bg:Bi-214 609.3 + bg:Bi-207 569.7 кэВ</h3>
+ <div class="fp-mp-meta">χ²/ν = 8.76 · ROI 108 кан · ступенчато-линейный континуум · закрытие Δ = 15.3%</div>
+ <div class="fp-chart-mp"><canvas id="mp-M3c" width="860" height="340"></canvas></div>
+ <p class="fp-mp-note"><b>Tl-208 510.8</b> — I=8.10%, S=819; <b>Tl-208 583.2</b> — I=30.60%, S=27203; <b>bg:Bi-214 609.3</b> — I=45.49%, S=0; <b>bg:Bi-207 569.7</b> — I=97.74%, S=1979.</p>
+ </div>
+
+ <div class="fp-summary">
+ <div class="label">Итоговая активность Pb-212</div>
+ <div class="val">2224 ± 16 Бк/кг</div>
+ <div class="note">Лучшая нуклид-линия: Pb-212 (1 совпадающих линий). Метод σ по правилу .</div>
+ </div>
+
+ <div class="fp-notes">
+ <h3>Что определяет цепочку Th-232</h3>
+ <p>Подтверждение цепочки Th-232 строится на присутствии Tl-208 2614.51 (rank 1), σ=48.3, Ac-228 911.20 (rank 7), σ=40.7. В условиях секулярного равновесия активности дочерних совпадают с материнским нуклидом.</p>
+
+ <h3>Связанная подгонка мультиплетов</h3>
+ <p>Линии одного нуклида в мультиплете связываются через <b>одну свободную активность</b>; их площади распределяются по библиотечным интенсивностям. Решается как линейная задача наименьших квадратов с неотрицательными переменными (NNLS / lsq_linear).</p>
+
+ <h3>Линия 2614 кэВ — на границе кривой эффективности</h3>
+ <p>Tl-208 2614 кэВ сидит на верхнем краю Зоны 2 полинома EFA. По правилу σε вычисляется из ковариации полинома и может быть значительно больше табличного значения.</p>
+
+ <h3>Зона 70-90 кэВ — без покомпонентного разложения</h3>
+ <p>Кластер 73-90 кэВ — композит Pb K-РИ от внутренней конверсии Pb-212 239 + Tl-208/Bi-212 + Th-228 84.4 + флуоресценция Pb. На NaI c ПШПВ ≈ 12 кэВ при шаге 2-3 кэВ покомпонентное разделение физически невозможно. Кластер не входит в расчёт активности.</p>
+
+ <h3>Заметки пайплайна</h3>
+ <ul>
+ <li>Источник модели ПШПВ: модель по умолчанию NaI 63×63</li>
+ <li>: расширенные окна идентификации (доминантная цепочка): Pb-212@238.6=±67.9кэВ</li>
+ <li>Шаг 5α: Th-232 цепочка ДОМИНИРУЕТ — Th-232: правило определяющей линии: Tl-208 2614.51 совпала при σ=48.3. Tl-208 / Pb-212 / Ac-228 / Bi-212 подтверждены как кандидаты с сильным приоритетом.</li>
+ </ul>
+
+ <h3>Заключение</h3>
+ <p><b>Идентифицированы нуклиды:</b> Tl-208, Ac-228, Pb-212. Подробности — в таблице характеристических линий выше.</p>
+ </div>
+
+ <div style="margin:36px 0 12px;padding:14px 16px;background:var(--bg-secondary);border-radius:var(--radius-md);font-size:12px;color:var(--text-secondary);line-height:1.55;">
+ <div style="font-size:11.5px;text-transform:uppercase;letter-spacing:0.04em;color:var(--text-tertiary);margin-bottom:4px;">Стоимость анализа (оценка) — </div>
+ <div style="color:var(--text-primary);font-weight:500;">~16 665 токенов или 8.3% от бесплатной 5-часовой сессии</div>
+ <div style="margin-top:8px;color:var(--text-tertiary);font-size:11px;font-style:italic;">Авто-оценка: итог = сумма по этапам. Поэтапная разбивка приведена в текстовом отчёте, раздел «Оценка стоимости анализа».</div>
+ </div>
+ 
+<hr/>
+<section class="passport-comparison">
+  <h2>Сравнение с паспортной активностью</h2>
+  <p><em>Источник паспорта: автоматически извлечено из поля COMMENT файла .spe.</em></p>
+  <p><em>Параметры пересчёта: масса образца 0.550 кг, дата измерения 1999-08-10.</em></p>
+  <p><em>Decay-correction:</em> Th-232: ref-дата не указана → decay-correction опущен.</p>
+  <table class="passport-tbl">
+    <thead><tr><th>Нуклид</th><th>Измерено, Бк</th><th>Паспорт, Бк</th><th>Отклонение, %</th><th>Совпадение</th></tr></thead>
+    <tbody>
+      <tr><td>Th-232</td><td>—</td><td>1.210e+03</td><td>—</td><td><em>нет измерения</em></td></tr>
+    </tbody>
+  </table>
+  <p><em>Критерий приёмки: |отклонение| ≤ 25% (generic NaI 63×63 default). Точный критерий — U(P=0.95) по ГОСТ Р 8.594–2002.</em></p>
+</section>
+
+<hr/>
+<section class="gost-references">
+  <h2>Список использованной литературы</h2>
+  <p><em>Оформление по ГОСТ Р 7.0.5–2008. В список включён базовый методологический минимум (нормативные документы, методики и монографии), на которых основан настоящий анализ.</em></p>
+  <ol>
+    <li value="1">ГОСТ Р 7.0.5–2008. Библиографическая ссылка. Общие требования и правила составления. — М.: Стандартинформ, 2008.</li>
+    <li value="2">ISO 11929:2019. Determination of the characteristic limits (decision threshold, detection limit and limits of the confidence interval) for measurements of ionizing radiation. — Geneva: ISO, 2019.</li>
+    <li value="7">Алгоритмические основы программ обработки спектрометрической информации SpectraLine. — М.: ООО «ЛСРМ», 2022.</li>
+    <li value="12">Будыка А. К. Спектрометрия ионизирующих излучений. Гамма-спектрометрия: учеб. пособие. — М.: НИЯУ МИФИ, 2021. — 225 с.</li>
+    <li value="19">Gilmore G. R., Hemingway J. D. Practical Gamma-ray Spectrometry. — 3rd ed. — Chichester: Wiley, 2024.</li>
+  </ol>
+</section>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-annotation/3.0.1/chartjs-plugin-annotation.min.js"></script>
+<!-- .3 / v1.18.18.7 — Chart.js zoom plugin (wheel zoom + pan).
+ Загрузка не блокирует основной отчёт: если CDN не отвечает, modal
+ по-прежнему открывается, но без интерактивного zoom. -->
+<script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
+<script>
+function __initReport(){
+ if (typeof Chart === 'undefined') {
+ // Chart.js не загрузился — показываем fallback-сообщение
+ var msg = 'Chart.js не загрузился. Откройте отчёт во внешнем браузере (Safari / Chrome).';
+ document.querySelectorAll('.fp-chart, .fp-chart-mp').forEach(function(el){
+ el.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;padding:20px;text-align:center;color:#a44;font-size:13px;background:#fafafa;border:1px dashed #ccc;border-radius:6px;">'+msg+'</div>';
+ });
+ return;
+ }
+(function(){
+
+const isDark=matchMedia('(prefers-color-scheme: dark)').matches;
+const gridC=isDark?'rgba(255,255,255,0.07)':'rgba(0,0,0,0.06)';
+const lineC=isDark?'#D3D1C7':'#444441';
+const tickC=isDark?'rgba(255,255,255,0.55)':'rgba(0,0,0,0.55)';
+function attachIOSFix(chart, container){
+ let ro;
+ if(window.ResizeObserver){ ro=new ResizeObserver(()=>{try{chart.resize();}catch(e){}}); ro.observe(container); }
+ window.addEventListener('orientationchange', ()=>setTimeout(()=>chart.resize(), 250));
+ window.addEventListener('pageshow', ()=>setTimeout(()=>chart.resize(), 50));
+ document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) setTimeout(()=>chart.resize(), 50); });
+}
+
+ const E=[46.6, 49.7, 52.7, 55.7, 58.7, 61.7, 64.7, 67.7, 70.8, 73.8, 76.8, 79.8, 82.8, 85.9, 88.9, 91.9, 94.9, 98.0, 101.0, 104.0, 107.1, 110.1, 113.1, 116.2, 119.2, 122.2, 125.3, 128.3, 131.4, 134.4, 137.4, 140.5, 143.5, 146.6, 149.6, 152.7, 155.7, 158.8, 161.8, 164.9, 167.9, 171.0, 174.0, 177.1, 180.2, 183.2, 186.3, 189.3, 192.4, 195.5, 198.5, 201.6, 204.7, 207.7, 210.8, 213.9, 217.0, 220.0, 223.1, 226.2, 229.2, 232.3, 235.4, 238.5, 241.6, 244.6, 247.7, 250.8, 253.9, 257.0, 260.1, 263.2, 266.2, 269.3, 272.4, 275.5, 278.6, 281.7, 284.8, 287.9, 291.0, 294.1, 297.2, 300.3, 303.4, 306.5, 309.6, 312.7, 315.8, 318.9, 322.0, 325.1, 328.2, 331.3, 334.4, 337.5, 340.7, 343.8, 346.9, 350.0, 353.1, 356.2, 359.3, 362.5, 365.6, 368.7, 371.8, 374.9, 378.1, 381.2, 384.3, 387.4, 390.6, 393.7, 396.8, 400.0, 403.1, 406.2, 409.4, 412.5, 415.6, 418.8, 421.9, 425.0, 428.2, 431.3, 434.4, 437.6, 440.7, 443.9, 447.0, 450.2, 453.3, 456.4, 459.6, 462.7, 465.9, 469.0, 472.2, 475.3, 478.5, 481.6, 484.8, 487.9, 491.1, 494.3, 497.4, 500.6, 503.7, 506.9, 510.0, 513.2, 516.4, 519.5, 522.7, 525.9, 529.0, 532.2, 535.4, 538.5, 541.7, 544.9, 548.0, 551.2, 554.4, 557.5, 560.7, 563.9, 567.1, 570.2, 573.4, 576.6, 579.8, 582.9, 586.1, 589.3, 592.5, 595.7, 598.8, 602.0, 605.2, 608.4, 611.6, 614.8, 617.9, 621.1, 624.3, 627.5, 630.7, 633.9, 637.1, 640.3, 643.5, 646.6, 649.8, 653.0, 656.2, 659.4, 662.6, 665.8, 669.0, 672.2, 675.4, 678.6, 681.8, 685.0, 688.2, 691.4, 694.6, 697.8, 701.0, 704.2, 707.4, 710.6, 713.8, 717.1, 720.3, 723.5, 726.7, 729.9, 733.1, 736.3, 739.5, 742.7, 745.9, 749.2, 752.4, 755.6, 758.8, 762.0, 765.2, 768.5, 771.7, 774.9, 778.1, 781.3, 784.5, 787.8, 791.0, 794.2, 797.4, 800.7, 803.9, 807.1, 810.3, 813.6, 816.8, 820.0, 823.2, 826.5, 829.7, 832.9, 836.1, 839.4, 842.6, 845.8, 849.1, 852.3, 855.5, 858.8, 862.0, 865.2, 868.5, 871.7, 874.9, 878.2, 881.4, 884.7, 887.9, 891.1, 894.4, 897.6, 900.8, 904.1, 907.3, 910.6, 913.8, 917.1, 920.3, 923.5, 926.8, 930.0, 933.3, 936.5, 939.8, 943.0, 946.3, 949.5, 952.8, 956.0, 959.2, 962.5, 965.7, 969.0, 972.2, 975.5, 978.7, 982.0, 985.2, 988.5, 991.8, 995.0, 998.3, 1001.5, 1004.8, 1008.0, 1011.3, 1014.5, 1017.8, 1021.0, 1024.3, 1027.6, 1030.8, 1034.1, 1037.3, 1040.6, 1043.9, 1047.1, 1050.4, 1053.6, 1056.9, 1060.2, 1063.4, 1066.7, 1069.9, 1073.2, 1076.5, 1079.7, 1083.0, 1086.3, 1089.5, 1092.8, 1096.1, 1099.3, 1102.6, 1105.9, 1109.1, 1112.4, 1115.7, 1118.9, 1122.2, 1125.5, 1128.7, 1132.0, 1135.3, 1138.5, 1141.8, 1145.1, 1148.3, 1151.6, 1154.9, 1158.2, 1161.4, 1164.7, 1168.0, 1171.2, 1174.5, 1177.8, 1181.1, 1184.3, 1187.6, 1190.9, 1194.2, 1197.4, 1200.7, 1204.0, 1207.3, 1210.5, 1213.8, 1217.1, 1220.4, 1223.6, 1226.9, 1230.2, 1233.5, 1236.7, 1240.0, 1243.3, 1246.6, 1249.9, 1253.1, 1256.4, 1259.7, 1263.0, 1266.3, 1269.5, 1272.8, 1276.1, 1279.4, 1282.7, 1285.9, 1289.2, 1292.5, 1295.8, 1299.1, 1302.3, 1305.6, 1308.9, 1312.2, 1315.5, 1318.8, 1322.0, 1325.3, 1328.6, 1331.9, 1335.2, 1338.5, 1341.7, 1345.0, 1348.3, 1351.6, 1354.9, 1358.2, 1361.4, 1364.7, 1368.0, 1371.3, 1374.6, 1377.9, 1381.1, 1384.4, 1387.7, 1391.0, 1394.3, 1397.6, 1400.9, 1404.1, 1407.4, 1410.7, 1414.0, 1417.3, 1420.6, 1423.9, 1427.2, 1430.4, 1433.7, 1437.0, 1440.3, 1443.6, 1446.9, 1450.2, 1453.5, 1456.7, 1460.0, 1463.3, 1466.6, 1469.9, 1473.2, 1476.5, 1479.8, 1483.0, 1486.3, 1489.6, 1492.9, 1496.2, 1499.5, 1502.8, 1506.1, 1509.3, 1512.6, 1515.9, 1519.2, 1522.5, 1525.8, 1529.1, 1532.4, 1535.6, 1538.9, 1542.2, 1545.5, 1548.8, 1552.1, 1555.4, 1558.7, 1561.9, 1565.2, 1568.5, 1571.8, 1575.1, 1578.4, 1581.7, 1585.0, 1588.3, 1591.5, 1594.8, 1598.1, 1601.4, 1604.7, 1608.0, 1611.3, 1614.5, 1617.8, 1621.1, 1624.4, 1627.7, 1631.0, 1634.3, 1637.6, 1640.8, 1644.1, 1647.4, 1650.7, 1654.0, 1657.3, 1660.6, 1663.8, 1667.1, 1670.4, 1673.7, 1677.0, 1680.3, 1683.6, 1686.8, 1690.1, 1693.4, 1696.7, 1700.0, 1703.3, 1706.6, 1709.8, 1713.1, 1716.4, 1719.7, 1723.0, 1726.3, 1729.5, 1732.8, 1736.1, 1739.4, 1742.7, 1746.0, 1749.2, 1752.5, 1755.8, 1759.1, 1762.4, 1765.6, 1768.9, 1772.2, 1775.5, 1778.8, 1782.1, 1785.3, 1788.6, 1791.9, 1795.2, 1798.5, 1801.7, 1805.0, 1808.3, 1811.6, 1814.8, 1818.1, 1821.4, 1824.7, 1828.0, 1831.2, 1834.5, 1837.8, 1841.1, 1844.3, 1847.6, 1850.9, 1854.2, 1857.4, 1860.7, 1864.0, 1867.3, 1870.5, 1873.8, 1877.1, 1880.4, 1883.6, 1886.9, 1890.2, 1893.5, 1896.7, 1900.0, 1903.3, 1906.5, 1909.8, 1913.1, 1916.4, 1919.6, 1922.9, 1926.2, 1929.4, 1932.7, 1936.0, 1939.2, 1942.5, 1945.8, 1949.0, 1952.3, 1955.6, 1958.8, 1962.1, 1965.4, 1968.6, 1971.9, 1975.2, 1978.4, 1981.7, 1985.0, 1988.2, 1991.5, 1994.7, 1998.0, 2001.3, 2004.5, 2007.8, 2011.0, 2014.3, 2017.6, 2020.8, 2024.1, 2027.3, 2030.6, 2033.9, 2037.1, 2040.4, 2043.6, 2046.9, 2050.1, 2053.4, 2056.7, 2059.9, 2063.2, 2066.4, 2069.7, 2072.9, 2076.2, 2079.4, 2082.7, 2085.9, 2089.2, 2092.4, 2095.7, 2098.9, 2102.2, 2105.4, 2108.7, 2111.9, 2115.2, 2118.4, 2121.7, 2124.9, 2128.1, 2131.4, 2134.6, 2137.9, 2141.1, 2144.4, 2147.6, 2150.8, 2154.1, 2157.3, 2160.6, 2163.8, 2167.1, 2170.3, 2173.5, 2176.8, 2180.0, 2183.2, 2186.5, 2189.7, 2192.9, 2196.2, 2199.4, 2202.6, 2205.9, 2209.1, 2212.3, 2215.6, 2218.8, 2222.0, 2225.3, 2228.5, 2231.7, 2235.0, 2238.2, 2241.4, 2244.6, 2247.9, 2251.1, 2254.3, 2257.5, 2260.8, 2264.0, 2267.2, 2270.4, 2273.6, 2276.9, 2280.1, 2283.3, 2286.5, 2289.7, 2293.0, 2296.2, 2299.4, 2302.6, 2305.8, 2309.0, 2312.3, 2315.5, 2318.7, 2321.9, 2325.1, 2328.3, 2331.5, 2334.7, 2337.9, 2341.2, 2344.4, 2347.6, 2350.8, 2354.0, 2357.2, 2360.4, 2363.6, 2366.8, 2370.0, 2373.2, 2376.4, 2379.6, 2382.8, 2386.0, 2389.2, 2392.4, 2395.6, 2398.8, 2402.0, 2405.2, 2408.4, 2411.6, 2414.8, 2418.0, 2421.1, 2424.3, 2427.5, 2430.7, 2433.9, 2437.1, 2440.3, 2443.5, 2446.7, 2449.8, 2453.0, 2456.2, 2459.4, 2462.6, 2465.8, 2468.9, 2472.1, 2475.3, 2478.5, 2481.6, 2484.8, 2488.0, 2491.2, 2494.4, 2497.5, 2500.7, 2503.9, 2507.0, 2510.2, 2513.4, 2516.6, 2519.7, 2522.9, 2526.1, 2529.2, 2532.4, 2535.6, 2538.7, 2541.9, 2545.0, 2548.2, 2551.4, 2554.5, 2557.7, 2560.8, 2564.0, 2567.2, 2570.3, 2573.5, 2576.6, 2579.8, 2582.9, 2586.1, 2589.2, 2592.4, 2595.5, 2598.7, 2601.8, 2605.0, 2608.1, 2611.3, 2614.4, 2617.5, 2620.7, 2623.8, 2627.0, 2630.1, 2633.2, 2636.4, 2639.5, 2642.6, 2645.8, 2648.9, 2652.0, 2655.2, 2658.3, 2661.4, 2664.6, 2667.7, 2670.8, 2674.0, 2677.1, 2680.2, 2683.3, 2686.5, 2689.6, 2692.7, 2695.8, 2698.9, 2702.1, 2705.2, 2708.3, 2711.4, 2714.5, 2717.6, 2720.7, 2723.9, 2727.0, 2730.1, 2733.2, 2736.3, 2739.4, 2742.5, 2745.6, 2748.7, 2751.8, 2754.9, 2758.0, 2761.1, 2764.2, 2767.3, 2770.4, 2773.5, 2776.6, 2779.7, 2782.8, 2785.9, 2789.0, 2792.1, 2795.2, 2798.2, 2801.3, 2804.4, 2807.5, 2810.6, 2813.7, 2816.8, 2819.8, 2822.9, 2826.0, 2829.1, 2832.1, 2835.2, 2838.3, 2841.4, 2844.4, 2847.5, 2850.6, 2853.7, 2856.7, 2859.8, 2862.9, 2865.9, 2869.0, 2872.0, 2875.1, 2878.2, 2881.2, 2884.3, 2887.3, 2890.4, 2893.5, 2896.5, 2899.6, 2902.6, 2905.7, 2908.7, 2911.8, 2914.8, 2917.9, 2920.9, 2923.9, 2927.0, 2930.0, 2933.1, 2936.1, 2939.2, 2942.2, 2945.2, 2948.3, 2951.3, 2954.3, 2957.4, 2960.4, 2963.4, 2966.4, 2969.5, 2972.5, 2975.5, 2978.5, 2981.6, 2984.6, 2987.6, 2990.6, 2993.6, 2996.7, 2999.7];
+ const C=[0, 0, 0, 10274, 11877, 13423, 15074, 18164, 23491, 27891, 27728, 23438, 19268, 17360, 16172, 14150, 11980, 10106, 8903, 8492, 8235, 7684, 7842, 7984, 8435, 8857, 9467, 9612, 9438, 8988, 8578, 8450, 7800, 7798, 7632, 7171, 7157, 6999, 6760, 6774, 6404, 6363, 6311, 6555, 6494, 6642, 6579, 6763, 6863, 7144, 7518, 7879, 8146, 8493, 8341, 8805, 9195, 10615, 12306, 14341, 16424, 17921, 18369, 17382, 15455, 13383, 10734, 8590, 6753, 5612, 4955, 4490, 4351, 4143, 4117, 4080, 3952, 3822, 3529, 3503, 3431, 3456, 3245, 3225, 3284, 3300, 3415, 3457, 3654, 3788, 4076, 4292, 4480, 4452, 4338, 4165, 3948, 3494, 3190, 2836, 2580, 2267, 2068, 1829, 1759, 1606, 1676, 1573, 1641, 1541, 1553, 1609, 1595, 1563, 1611, 1579, 1573, 1591, 1547, 1483, 1528, 1461, 1452, 1438, 1432, 1474, 1481, 1454, 1547, 1547, 1594, 1728, 1655, 1594, 1741, 1695, 1674, 1680, 1601, 1634, 1669, 1572, 1648, 1764, 1769, 1853, 1867, 1874, 1944, 1948, 1857, 1877, 1806, 1797, 1660, 1536, 1506, 1584, 1592, 1533, 1634, 1727, 1936, 1979, 2126, 2330, 2454, 2719, 2823, 2900, 3028, 3071, 2983, 3004, 2837, 2565, 2438, 2257, 1870, 1758, 1591, 1338, 1230, 1088, 986, 907, 820, 856, 793, 777, 819, 792, 795, 764, 764, 762, 729, 763, 774, 824, 773, 780, 798, 790, 788, 808, 842, 883, 904, 878, 922, 949, 989, 976, 1042, 1036, 1037, 1007, 927, 952, 910, 1012, 915, 819, 912, 815, 798, 843, 805, 792, 807, 743, 755, 793, 812, 780, 737, 713, 793, 728, 691, 698, 682, 649, 656, 692, 637, 647, 707, 632, 680, 678, 666, 730, 677, 736, 755, 807, 851, 861, 926, 892, 958, 1001, 1058, 1151, 1165, 1277, 1336, 1337, 1487, 1415, 1425, 1499, 1478, 1476, 1504, 1451, 1441, 1297, 1370, 1278, 1229, 1186, 1145, 1145, 1060, 1091, 1092, 1137, 1074, 1092, 1034, 1014, 926, 845, 805, 793, 718, 625, 581, 532, 483, 420, 371, 359, 296, 304, 278, 265, 221, 205, 227, 235, 200, 201, 218, 234, 241, 226, 205, 264, 234, 228, 207, 216, 208, 232, 255, 261, 231, 232, 248, 214, 212, 227, 220, 222, 236, 201, 201, 199, 201, 196, 205, 186, 170, 198, 176, 189, 189, 186, 177, 171, 136, 173, 151, 153, 162, 163, 179, 157, 140, 140, 156, 138, 164, 166, 161, 145, 186, 153, 176, 154, 174, 157, 140, 165, 145, 126, 145, 141, 149, 148, 151, 141, 143, 152, 168, 166, 162, 149, 133, 150, 133, 123, 147, 140, 141, 149, 130, 122, 144, 117, 137, 128, 136, 132, 149, 138, 145, 139, 140, 132, 144, 138, 137, 130, 145, 128, 130, 133, 161, 166, 157, 149, 121, 140, 155, 153, 118, 156, 170, 163, 133, 118, 122, 140, 136, 163, 146, 147, 132, 151, 154, 149, 156, 148, 132, 146, 158, 157, 165, 158, 161, 157, 143, 165, 150, 172, 147, 154, 163, 159, 181, 175, 176, 169, 164, 169, 160, 205, 204, 208, 198, 227, 225, 235, 202, 226, 219, 227, 237, 227, 248, 211, 233, 274, 242, 217, 216, 204, 187, 202, 214, 182, 187, 197, 165, 156, 143, 151, 157, 169, 146, 127, 118, 131, 133, 108, 109, 119, 127, 121, 109, 110, 108, 103, 113, 92, 92, 109, 99, 104, 88, 83, 82, 106, 86, 106, 90, 103, 99, 122, 100, 93, 101, 98, 90, 93, 93, 86, 91, 86, 84, 96, 75, 100, 88, 112, 97, 96, 87, 94, 99, 90, 104, 94, 88, 95, 84, 96, 107, 96, 108, 83, 99, 93, 93, 120, 73, 97, 94, 90, 93, 118, 89, 77, 93, 110, 99, 98, 82, 96, 86, 101, 97, 85, 89, 101, 103, 92, 95, 108, 80, 92, 90, 100, 93, 100, 95, 107, 91, 100, 96, 95, 88, 81, 108, 90, 124, 95, 100, 121, 108, 102, 97, 101, 90, 115, 98, 107, 113, 104, 113, 132, 101, 134, 135, 148, 134, 156, 117, 143, 146, 149, 157, 157, 165, 154, 182, 158, 177, 147, 165, 190, 198, 147, 180, 147, 178, 163, 148, 144, 142, 141, 144, 148, 164, 148, 121, 149, 118, 134, 119, 116, 120, 120, 132, 131, 126, 114, 125, 114, 109, 97, 107, 124, 109, 133, 111, 119, 122, 113, 127, 97, 106, 114, 121, 102, 114, 134, 132, 119, 97, 120, 126, 129, 133, 117, 100, 125, 119, 116, 112, 116, 111, 113, 110, 116, 110, 103, 116, 120, 101, 112, 88, 98, 89, 88, 88, 97, 85, 85, 72, 82, 84, 77, 93, 58, 67, 81, 66, 68, 64, 46, 63, 55, 66, 59, 70, 64, 62, 62, 54, 64, 67, 73, 47, 71, 65, 57, 67, 62, 76, 71, 58, 72, 64, 76, 76, 59, 76, 78, 73, 77, 76, 93, 90, 95, 103, 104, 118, 132, 131, 152, 147, 170, 158, 160, 166, 170, 173, 213, 187, 223, 203, 190, 224, 236, 231, 234, 247, 246, 247, 269, 244, 241, 258, 252, 228, 253, 237, 228, 237, 241, 199, 178, 173, 171, 152, 139, 138, 102, 116, 120, 91, 103, 107, 69, 83, 66, 64, 56, 58, 48, 29, 37, 21, 41, 33, 35, 20, 27, 21, 26, 25, 33, 19, 26, 23, 26, 18, 22, 21, 18, 11, 21, 13, 14, 14, 14, 16, 16, 18, 19, 17, 17, 17, 14, 20, 13, 13, 14, 11, 10, 18, 15, 13, 18, 8, 17, 15, 16, 17, 9, 14, 10, 14, 7, 9, 9, 12, 14, 10, 10, 14, 8, 12, 12, 6, 9, 12, 5, 17, 7, 14, 16, 10, 6, 3, 11, 11, 10, 9, 6, 9, 5, 11, 9, 8, 12, 10, 6, 8, 8, 6, 4, 5, 7, 7, 9, 4, 4, 10];
+ const peaks=[{"id": "p80", "e": 80.0, "label": "Th-кластер 80 кэВ", "color": "#7F77DD", "feature_kind": "composite_cluster", "is_top": true}, {"id": "p200", "e": 199.5, "label": "Обр.расс. Ac-228 200", "color": "#7F77DD", "feature_kind": "обратное рассеяние (backscatter)", "is_top": false}, {"id": "p209", "e": 209.3, "label": "Ac-228 209", "color": "#7F77DD", "feature_kind": "chain_completeness", "is_top": false}, {"id": "p233", "e": 232.8, "label": "Обр.расс. Tl-208 233", "color": "#7F77DD", "feature_kind": "обратное рассеяние (backscatter)", "is_top": false}, {"id": "p235", "e": 235.4, "label": "Pb-212 235/239", "color": "#7F77DD", "feature_kind": "primary_fep", "is_top": true}, {"id": "p270", "e": 270.2, "label": "Ac-228 270", "color": "#7F77DD", "feature_kind": "chain_completeness", "is_top": false}, {"id": "p277", "e": 277.4, "label": "Ac-228 277", "color": "#7F77DD", "feature_kind": "chain_completeness", "is_top": false}, {"id": "p338", "e": 338.3, "label": "Ac-228 338", "color": "#7F77DD", "feature_kind": "chain_completeness", "is_top": false}, {"id": "p463", "e": 463.0, "label": "Ac-228 463", "color": "#7F77DD", "feature_kind": "chain_completeness", "is_top": false}, {"id": "p501", "e": 500.6, "label": "Tl-208 501/511", "color": "#7F77DD", "feature_kind": "primary_fep", "is_top": false}, {"id": "p580", "e": 579.8, "label": "Tl-208 580/583", "color": "#7F77DD", "feature_kind": "primary_fep", "is_top": true}, {"id": "p712", "e": 711.7, "label": "K_C Ac-228 712", "color": "#7F77DD", "feature_kind": "compton_edge", "is_top": false}, {"id": "p727", "e": 727.3, "label": "Bi-212 727", "color": "#7F77DD", "feature_kind": "chain_completeness", "is_top": false}, {"id": "p763", "e": 763.1, "label": "Tl-208 763", "color": "#7F77DD", "feature_kind": "chain_completeness", "is_top": false}, {"id": "p861", "e": 860.6, "label": "Tl-208 861", "color": "#7F77DD", "feature_kind": "primary_fep", "is_top": false}, {"id": "p907", "e": 907.3, "label": "Ac-228 907/911", "color": "#7F77DD", "feature_kind": "primary_fep", "is_top": true}, {"id": "p965", "e": 964.8, "label": "Ac-228 965", "color": "#7F77DD", "feature_kind": "primary_fep", "is_top": false}, {"id": "p969", "e": 969.0, "label": "Ac-228 969", "color": "#7F77DD", "feature_kind": "primary_fep", "is_top": true}, {"id": "p1588", "e": 1588.2, "label": "Ac-228 1588", "color": "#7F77DD", "feature_kind": "primary_fep", "is_top": false}, {"id": "p1598", "e": 1598.1, "label": "DE Tl-208 1593", "color": "#7F77DD", "feature_kind": "double_escape", "is_top": true}, {"id": "p1631", "e": 1630.6, "label": "Ac-228 1631", "color": "#7F77DD", "feature_kind": "primary_fep", "is_top": false}, {"id": "p2118", "e": 2118.4, "label": "SE Tl-208 2104", "color": "#7F77DD", "feature_kind": "single_escape", "is_top": true}, {"id": "p2382", "e": 2381.8, "label": "K_C Tl-208 2382", "color": "#7F77DD", "feature_kind": "compton_edge", "is_top": false}, {"id": "p2611", "e": 2611.3, "label": "Tl-208 2611/2615", "color": "#7F77DD", "feature_kind": "primary_fep", "is_top": true}];
+ const detail={"p80": {"title": "Th-кластер 80 кэВ", "color": "#7F77DD", "desc": "Композит 73-90 кэВ: Pb K-РИ от внутренней конверсии Pb-212 239 (α_K≈1.4) + ВК Tl-208/Bi-212 + Th-228 84.37 + ≪1% флуоресценция Pb-50 экрана. : не разлагается."}, "p200": {"title": "Обр.расс. Ac-228 200", "color": "#7F77DD", "desc": "Обратнорассеянное излучение от Ac-228 911.2 кэВ (Gilmore §7: E_BS=199.5 кэВ)."}, "p209": {"title": "Ac-228 209", "color": "#7F77DD", "desc": "Подтверждена по равновесию цепочки Th-232"}, "p233": {"title": "Обр.расс. Tl-208 233", "color": "#7F77DD", "desc": "Обратнорассеянное излучение от Tl-208 2614.5 кэВ (Gilmore §7: E_BS=232.8 кэВ)."}, "p235": {"title": "Pb-212 235/239", "color": "#7F77DD", "desc": "Линия Pb-212. Библиотечная интенсивность I_γ = 43.60%. Площадь пика 107635 отсч."}, "p270": {"title": "Ac-228 270", "color": "#7F77DD", "desc": "Подтверждена по равновесию цепочки Th-232"}, "p277": {"title": "Ac-228 277", "color": "#7F77DD", "desc": "Подтверждена по равновесию цепочки Th-232"}, "p338": {"title": "Ac-228 338", "color": "#7F77DD", "desc": "Подтверждена по равновесию цепочки Th-232"}, "p463": {"title": "Ac-228 463", "color": "#7F77DD", "desc": "Подтверждена по равновесию цепочки Th-232"}, "p501": {"title": "Tl-208 501/511", "color": "#7F77DD", "desc": "Линия Tl-208. Библиотечная интенсивность I_γ = 8.10%. Площадь пика 819 отсч."}, "p580": {"title": "Tl-208 580/583", "color": "#7F77DD", "desc": "Линия Tl-208. Библиотечная интенсивность I_γ = 30.60%. Площадь пика 27203 отсч."}, "p712": {"title": "K_C Ac-228 712", "color": "#7F77DD", "desc": "Комптоновский край фотопика Ac-228 911.2 кэВ (Knoll §10: E_CE=711.7 кэВ); плато (plateau) физически присутствует (площадь ФЭП = 16001 > 1000)."}, "p727": {"title": "Bi-212 727", "color": "#7F77DD", "desc": "Подтверждена по равновесию цепочки Th-232"}, "p763": {"title": "Tl-208 763", "color": "#7F77DD", "desc": "Подтверждена по равновесию цепочки Th-232"}, "p861": {"title": "Tl-208 861", "color": "#7F77DD", "desc": "Линия Tl-208. Библиотечная интенсивность I_γ = 4.50%. Площадь пика 2234 отсч."}, "p907": {"title": "Ac-228 907/911", "color": "#7F77DD", "desc": "Линия Ac-228. Библиотечная интенсивность I_γ = 25.80%. Площадь пика 16001 отсч."}, "p965": {"title": "Ac-228 965", "color": "#7F77DD", "desc": "Линия Ac-228. Библиотечная интенсивность I_γ = 0.00%. Площадь пика 3095 отсч."}, "p969": {"title": "Ac-228 969", "color": "#7F77DD", "desc": "Линия Ac-228. Библиотечная интенсивность I_γ = 15.80%. Площадь пика 9799 отсч."}, "p1588": {"title": "Ac-228 1588", "color": "#7F77DD", "desc": "Линия Ac-228. Библиотечная интенсивность I_γ = 0.00%. Площадь пика 2592 отсч."}, "p1598": {"title": "DE Tl-208 1593", "color": "#7F77DD", "desc": "двойное ускользание (double escape) от Tl-208 2615 кэВ (E−1022=1593)"}, "p1631": {"title": "Ac-228 1631", "color": "#7F77DD", "desc": "Линия Ac-228. Библиотечная интенсивность I_γ = 0.00%. Площадь пика 1288 отсч."}, "p2118": {"title": "SE Tl-208 2104", "color": "#7F77DD", "desc": "одиночное ускользание (single escape) от Tl-208 2615 кэВ (E−511=2104)"}, "p2382": {"title": "K_C Tl-208 2382", "color": "#7F77DD", "desc": "Комптоновский край фотопика Tl-208 2614.5 кэВ (Knoll §10: E_CE=2381.8 кэВ); плато (plateau) физически присутствует (площадь ФЭП = 7045 > 1000)."}, "p2611": {"title": "Tl-208 2611/2615", "color": "#7F77DD", "desc": "Линия Tl-208. Библиотечная интенсивность I_γ = 35.85%. Площадь пика 7045 отсч."}};
+ const rows=[{"peak": "p80", "iso": "Th-232", "kls": "fp-phys", "line": "80.0 / —", "t": "—", "a": "—", "cmt": "Композит 73-90 кэВ: Pb K-РИ от внутренней конверсии Pb-212 239 (α_K≈1.4) + ВК Tl-208/Bi-212 + Th-228 84.37 + ≪1% флуоресценция Pb-50 экрана. : не разлагается."}, {"peak": "p200", "iso": "Ac-228", "kls": "fp-phys", "line": "199.5 / —", "t": "—", "a": "—", "cmt": "Обратнорассеянное излучение от Ac-228 911.2 кэВ (Gilmore §7: E_BS=199.5 кэВ)."}, {"peak": "p209", "iso": "Ac-228", "kls": "fp-long", "line": "— / 209.3", "t": "6.15 ч", "a": "присутствует по цепочке", "cmt": ": присутствует по равновесию цепочки"}, {"peak": "p233", "iso": "Tl-208", "kls": "fp-phys", "line": "232.8 / —", "t": "—", "a": "—", "cmt": "Обратнорассеянное излучение от Tl-208 2614.5 кэВ (Gilmore §7: E_BS=232.8 кэВ)."}, {"peak": "p235", "iso": "Pb-212", "kls": "fp-long", "line": "235.4 / 238.6", "t": "10.6 ч", "a": "2224 ± 16", "cmt": "I_γ=43.60%, σ=0.177 cps"}, {"peak": "p270", "iso": "Ac-228", "kls": "fp-long", "line": "— / 270.2", "t": "6.15 ч", "a": "присутствует по цепочке", "cmt": ": присутствует по равновесию цепочки"}, {"peak": "p277", "iso": "Ac-228", "kls": "fp-long", "line": "— / 277.4", "t": "6.15 ч", "a": "присутствует по цепочке", "cmt": ": присутствует по равновесию цепочки"}, {"peak": "p338", "iso": "Ac-228", "kls": "fp-long", "line": "— / 338.3", "t": "6.15 ч", "a": "присутствует по цепочке", "cmt": ": присутствует по равновесию цепочки"}, {"peak": "p463", "iso": "Ac-228", "kls": "fp-long", "line": "— / 463.0", "t": "6.15 ч", "a": "присутствует по цепочке", "cmt": ": присутствует по равновесию цепочки"}, {"peak": "p501", "iso": "Tl-208", "kls": "fp-long", "line": "500.6 / 510.8", "t": "3.05 мин", "a": "1689 ± 36", "cmt": "I_γ=8.10%, σ=0.224 cps"}, {"peak": "p580", "iso": "Tl-208", "kls": "fp-long", "line": "579.8 / 583.2", "t": "3.05 мин", "a": "1689 ± 36", "cmt": "I_γ=30.60%, σ=0.484 cps"}, {"peak": "p712", "iso": "Ac-228", "kls": "fp-phys", "line": "711.7 / —", "t": "—", "a": "—", "cmt": "Комптоновский край фотопика Ac-228 911.2 кэВ (Knoll §10: E_CE=711.7 кэВ); плато (plateau) физически присутствует (площадь ФЭП = 16001 > 1000)."}, {"peak": "p727", "iso": "Bi-212", "kls": "fp-long", "line": "— / 727.3", "t": "60.6 мин", "a": "присутствует по цепочке", "cmt": ": присутствует по равновесию цепочки"}, {"peak": "p763", "iso": "Tl-208", "kls": "fp-long", "line": "— / 763.1", "t": "3.05 мин", "a": "присутствует по цепочке", "cmt": ": присутствует по равновесию цепочки"}, {"peak": "p861", "iso": "Tl-208", "kls": "fp-long", "line": "860.6 / 860.6", "t": "3.05 мин", "a": "1689 ± 36", "cmt": "I_γ=4.50%, σ=0.130 cps"}, {"peak": "p907", "iso": "Ac-228", "kls": "fp-long", "line": "907.3 / 911.2", "t": "6.15 ч", "a": "1759 ± 34", "cmt": "I_γ=25.80%, σ=0.100 cps"}, {"peak": "p965", "iso": "Ac-228", "kls": "fp-long", "line": "964.8 / 964.8", "t": "6.15 ч", "a": "1759 ± 34", "cmt": "I_γ=0.00%, σ=0.019 cps"}, {"peak": "p969", "iso": "Ac-228", "kls": "fp-long", "line": "969.0 / 969.0", "t": "6.15 ч", "a": "1759 ± 34", "cmt": "I_γ=15.80%, σ=0.061 cps"}, {"peak": "p1588", "iso": "Ac-228", "kls": "fp-long", "line": "1588.2 / 1588.2", "t": "6.15 ч", "a": "1759 ± 34", "cmt": "I_γ=0.00%, σ=0.048 cps"}, {"peak": "p1598", "iso": "Tl-208", "kls": "fp-phys", "line": "1598.1 / —", "t": "—", "a": "σ=19.5", "cmt": "двойное ускользание (double escape) от Tl-208 2615 кэВ (E−1022=1593)"}, {"peak": "p1631", "iso": "Ac-228", "kls": "fp-long", "line": "1630.6 / 1630.6", "t": "6.15 ч", "a": "1759 ± 34", "cmt": "I_γ=0.00%, σ=0.024 cps"}, {"peak": "p2118", "iso": "Tl-208", "kls": "fp-phys", "line": "2118.4 / —", "t": "—", "a": "σ=15.8", "cmt": "одиночное ускользание (single escape) от Tl-208 2615 кэВ (E−511=2104)"}, {"peak": "p2382", "iso": "Tl-208", "kls": "fp-phys", "line": "2381.8 / —", "t": "—", "a": "—", "cmt": "Комптоновский край фотопика Tl-208 2614.5 кэВ (Knoll §10: E_CE=2381.8 кэВ); плато (plateau) физически присутствует (площадь ФЭП = 7045 > 1000)."}, {"peak": "p2611", "iso": "Tl-208", "kls": "fp-long", "line": "2611.3 / 2614.5", "t": "3.05 мин", "a": "1689 ± 36", "cmt": "I_γ=35.85%, σ=0.035 cps"}];
+ const multiplets=[{"id": "M1c", "cluster_id": "M1", "title": "Мультиплет M1 — связанная подгонка Ac-228 911.2 + Ac-228 964.8 + Ac-228 969.0 + Tl-208 860.6 кэВ", "chi2_per_dof": 9.104, "closure_pct": -1.19, "roi_low_ch": 225, "roi_high_ch": 338, "n_channels": 113, "E_keV": [749.16, 752.37, 755.59, 758.8, 762.02, 765.23, 768.45, 771.67, 774.89, 778.11, 781.33, 784.55, 787.77, 790.99, 794.21, 797.43, 800.66, 803.88, 807.1, 810.33, 813.55, 816.78, 820.01, 823.23, 826.46, 829.69, 832.92, 836.15, 839.38, 842.61, 845.84, 849.07, 852.3, 855.54, 858.77, 862.0, 865.24, 868.47, 871.71, 874.94, 878.18, 881.42, 884.65, 887.89, 891.13, 894.37, 897.61, 900.85, 904.09, 907.33, 910.57, 913.81, 917.05, 920.3, 923.54, 926.78, 930.03, 933.27, 936.52, 939.76, 943.01, 946.26, 949.5, 952.75, 956.0, 959.25, 962.5, 965.74, 968.99, 972.24, 975.5, 978.75, 982.0, 985.25, 988.5, 991.75, 995.01, 998.26, 1001.52, 1004.77, 1008.03, 1011.28, 1014.54, 1017.79, 1021.05, 1024.31, 1027.56, 1030.82, 1034.08, 1037.34, 1040.6, 1043.86, 1047.12, 1050.38, 1053.64, 1056.9, 1060.16, 1063.42, 1066.68, 1069.94, 1073.21, 1076.47, 1079.73, 1083.0, 1086.26, 1089.53, 1092.79, 1096.06, 1099.32, 1102.59, 1105.85, 1109.12, 1112.39], "data": [815.3239029510507, 798.7810370122504, 843.2351040982443, 805.938634838697, 792.7363666774268, 807.1349765319478, 743.458819217914, 755.6131679102068, 793.0875548651586, 812.8414189418264, 780.1434572347515, 737.4396359159949, 713.1724913029448, 793.3609809470703, 728.9498580538632, 691.9451228338858, 698.210150837844, 682.751656777477, 649.895664917312, 656.9214934572354, 692.975813072196, 637.4811084118405, 647.1658392935021, 707.8671819883593, 632.8075040349792, 680.1566423282189, 678.2985595256931, 666.4083189360794, 730.4020497302358, 677.350720937721, 736.7257290175564, 755.4795304206558, 807.5209041236083, 851.2174309606851, 861.7017928255646, 926.25178436128, 892.2309543979442, 958.7313850262682, 1001.3215715958289, 1058.6983210467724, 1151.7963004457724, 1165.4518700416556, 1277.027535326186, 1336.6636188301295, 1337.5202688854, 1487.8032576995117, 1415.6650537542605, 1425.4172546366874, 1499.5947582586048, 1478.5849860690164, 1476.920447773234, 1504.1414707091387, 1451.7178872912014, 1441.2665160568426, 1297.270609145554, 1370.7045319644417, 1278.8170245899494, 1229.7705592442712, 1186.0130535084802, 1145.6464151291998, 1145.2041362373916, 1060.651695041776, 1091.6158130097429, 1092.9565609053625, 1137.6202229249088, 1074.2565094413467, 1092.7444147790243, 1034.9392840425596, 1014.641295024843, 926.6215280135995, 845.9577777777778, 805.5145050084101, 793.6789922499579, 718.0443441366026, 625.2986857865668, 581.5151742702382, 532.3865447705591, 483.9382413872378, 420.3030802735964, 371.6688565828385, 359.43415109441025, 296.72556992912956, 304.91172005050277, 278.48620365727794, 265.8562226376815, 221.31950293048976, 205.85779847142055, 227.82784259471168, 235.93657808672617, 200.87043922536847, 201.14554556033136, 218.51379642267298, 234.04279817618385, 241.64806155725648, 226.14482242371702, 205.3237593159831, 264.1775185983686, 234.99015076353632, 228.67174303039485, 207.63223263224174, 216.25673662918746, 208.5724611546952, 232.04444444444445, 255.57118258269662, 261.26744454664447, 231.69119921339646, 232.34447158933295, 248.3691281353365, 214.00213662200147, 212.22724686896962, 227.56199008939507, 220.39621305477615, 222.87397567295957], "continuum": [686.211, 681.462, 676.711, 671.96, 667.207, 662.454, 657.7, 652.945, 648.189, 643.432, 638.674, 633.916, 629.156, 624.396, 619.635, 614.872, 610.11, 605.346, 600.581, 595.816, 591.049, 586.282, 581.514, 576.745, 571.976, 567.205, 562.434, 557.662, 552.889, 548.115, 543.341, 538.565, 533.789, 529.012, 524.235, 519.456, 514.677, 509.897, 505.116, 500.334, 495.552, 490.769, 485.985, 481.2, 476.415, 471.629, 466.842, 462.054, 457.266, 452.477, 447.687, 442.896, 438.105, 433.313, 428.52, 423.727, 418.933, 414.138, 409.342, 404.546, 399.749, 394.952, 390.153, 385.354, 380.555, 375.755, 370.954, 366.152, 361.35, 356.547, 351.743, 346.939, 342.134, 337.328, 332.522, 327.716, 322.908, 318.1, 313.291, 308.482, 303.672, 298.862, 294.051, 289.239, 284.427, 279.614, 274.8, 269.986, 265.171, 260.356, 255.54, 250.724, 245.907, 241.089, 236.271, 231.453, 226.634, 221.814, 216.993, 212.173, 207.351, 202.529, 197.707, 192.884, 188.061, 183.237, 178.412, 173.587, 168.762, 163.935, 159.109, 154.282, 149.454], "total": [743.407, 739.277, 735.229, 731.274, 727.424, 723.695, 720.102, 716.663, 713.4, 710.336, 707.498, 704.917, 702.626, 700.666, 699.08, 697.919, 697.239, 697.107, 697.593, 698.783, 700.768, 703.656, 707.566, 712.634, 719.015, 726.884, 736.44, 747.909, 761.549, 777.653, 796.558, 817.815, 839.029, 859.505, 878.888, 897.141, 914.599, 931.979, 950.339, 971.003, 995.46, 1025.262, 1061.944, 1106.97, 1161.713, 1227.48, 1304.835, 1379.264, 1440.392, 1483.349, 1504.733, 1503.084, 1479.097, 1435.544, 1376.914, 1308.848, 1237.472, 1168.746, 1107.918, 1059.163, 1025.429, 1008.476, 1009.065, 1025.508, 1051.933, 1076.533, 1093.58, 1098.826, 1089.405, 1064.072, 1023.23, 968.757, 903.66, 831.637, 756.601, 682.239, 611.678, 547.258, 490.455, 441.911, 401.566, 368.825, 342.758, 322.27, 306.246, 293.653, 283.599, 275.357, 268.365, 262.206, 256.584, 251.297, 246.214, 241.249, 236.352, 231.493, 226.653, 221.823, 216.998, 212.175, 207.352, 202.53, 197.707, 192.884, 188.061, 183.237, 178.412, 173.587, 168.762, 163.935, 159.109, 154.282, 149.454], "components": [{"nuclide": "Ac-228", "E_keV": 911.2, "I_pct": 25.8, "area": 16001.2, "g_plus_cont": [715.8, 711.354, 706.946, 702.583, 698.271, 694.016, 689.826, 685.71, 681.678, 677.742, 673.913, 670.207, 666.64, 663.23, 659.999, 656.971, 654.172, 651.633, 649.389, 647.479, 645.949, 644.847, 644.233, 644.171, 644.735, 646.007, 648.083, 651.069, 655.088, 660.276, 666.789, 674.802, 684.514, 696.149, 709.961, 726.235, 745.292, 767.497, 793.261, 823.046, 857.382, 896.866, 942.181, 994.106, 1053.532, 1121.48, 1198.395, 1269.767, 1325.299, 1360.221, 1371.217, 1356.87, 1317.862, 1256.883, 1178.271, 1087.454, 990.277, 892.357, 798.532, 712.504, 636.671, 572.164, 519.022, 476.463, 443.176, 417.598, 398.135, 383.317, 371.887, 362.836, 355.392, 348.996, 343.262, 337.93, 332.834, 327.872, 322.985, 318.137, 313.308, 308.49, 303.676, 298.863, 294.051, 289.239, 284.427, 279.614, 274.8, 269.986, 265.171, 260.356, 255.54, 250.724, 245.907, 241.089, 236.271, 231.453, 226.634, 221.814, 216.993, 212.173, 207.351, 202.529, 197.707, 192.884, 188.061, 183.237, 178.412, 173.587, 168.762, 163.935, 159.109, 154.282, 149.454], "g_base": [686.211, 681.462, 676.711, 671.96, 667.207, 662.454, 657.7, 652.945, 648.189, 643.432, 638.674, 633.916, 629.156, 624.396, 619.635, 614.872, 610.11, 605.346, 600.581, 595.816, 591.049, 586.282, 581.514, 576.745, 571.976, 567.205, 562.434, 557.662, 552.889, 548.115, 543.341, 538.565, 533.789, 529.012, 524.235, 519.456, 514.677, 509.897, 505.116, 500.334, 495.552, 490.769, 485.985, 481.2, 476.415, 471.629, 466.842, 462.054, 457.266, 452.477, 447.687, 442.896, 438.105, 433.313, 428.52, 423.727, 418.933, 414.138, 409.342, 404.546, 399.749, 394.952, 390.153, 385.354, 380.555, 375.755, 370.954, 366.152, 361.35, 356.547, 351.743, 346.939, 342.134, 337.328, 332.522, 327.716, 322.908, 318.1, 313.291, 308.482, 303.672, 298.862, 294.051, 289.239, 284.427, 279.614, 274.8, 269.986, 265.171, 260.356, 255.54, 250.724, 245.907, 241.089, 236.271, 231.453, 226.634, 221.814, 216.993, 212.173, 207.351, 202.529, 197.707, 192.884, 188.061, 183.237, 178.412, 173.587, 168.762, 163.935, 159.109, 154.282, 149.454]}, {"nuclide": "Ac-228", "E_keV": 964.77, "I_pct": 4.99, "area": 3094.8, "g_plus_cont": [691.405, 686.664, 681.923, 677.182, 672.442, 667.702, 662.964, 658.226, 653.49, 648.756, 644.023, 639.293, 634.566, 629.842, 625.122, 620.406, 615.696, 610.991, 606.294, 601.604, 596.923, 592.253, 587.594, 582.949, 578.319, 573.706, 569.113, 564.543, 559.998, 555.481, 550.998, 546.551, 542.147, 537.79, 533.487, 529.245, 525.073, 520.979, 516.973, 513.068, 509.276, 505.613, 502.095, 498.741, 495.573, 492.616, 489.896, 487.445, 485.297, 483.492, 482.075, 481.094, 480.607, 480.676, 481.372, 482.777, 484.981, 488.087, 492.212, 497.489, 504.071, 512.131, 521.867, 531.772, 539.259, 543.433, 543.605, 539.371, 530.669, 517.783, 501.309, 482.081, 461.073, 439.284, 417.643, 396.929, 377.719, 360.372, 345.041, 331.705, 320.214, 310.337, 301.802, 294.338, 287.693, 281.651, 276.038, 270.718, 265.593, 260.593, 255.669, 250.793, 245.943, 241.107, 236.28, 231.457, 226.635, 221.815, 216.994, 212.173, 207.351, 202.529, 197.707, 192.884, 188.061, 183.237, 178.412, 173.587, 168.762, 163.935, 159.109, 154.282, 149.454], "g_base": [686.211, 681.462, 676.711, 671.96, 667.207, 662.454, 657.7, 652.945, 648.189, 643.432, 638.674, 633.916, 629.156, 624.396, 619.635, 614.872, 610.11, 605.346, 600.581, 595.816, 591.049, 586.282, 581.514, 576.745, 571.976, 567.205, 562.434, 557.662, 552.889, 548.115, 543.341, 538.565, 533.789, 529.012, 524.235, 519.456, 514.677, 509.897, 505.116, 500.334, 495.552, 490.769, 485.985, 481.2, 476.415, 471.629, 466.842, 462.054, 457.266, 452.477, 447.687, 442.896, 438.105, 433.313, 428.52, 423.727, 418.933, 414.138, 409.342, 404.546, 399.749, 394.952, 390.153, 385.354, 380.555, 375.755, 370.954, 366.152, 361.35, 356.547, 351.743, 346.939, 342.134, 337.328, 332.522, 327.716, 322.908, 318.1, 313.291, 308.482, 303.672, 298.862, 294.051, 289.239, 284.427, 279.614, 274.8, 269.986, 265.171, 260.356, 255.54, 250.724, 245.907, 241.089, 236.271, 231.453, 226.634, 221.814, 216.993, 212.173, 207.351, 202.529, 197.707, 192.884, 188.061, 183.237, 178.412, 173.587, 168.762, 163.935, 159.109, 154.282, 149.454]}, {"nuclide": "Ac-228", "E_keV": 968.97, "I_pct": 15.8, "area": 9799.2, "g_plus_cont": [702.593, 697.866, 693.141, 688.419, 683.7, 678.984, 674.272, 669.565, 664.863, 660.167, 655.478, 650.797, 646.125, 641.464, 636.815, 632.179, 627.559, 622.957, 618.375, 613.815, 609.282, 604.778, 600.307, 595.874, 591.483, 587.141, 582.854, 578.629, 574.474, 570.399, 566.414, 562.531, 558.763, 555.125, 551.634, 548.31, 545.175, 542.253, 539.572, 537.163, 535.063, 533.311, 531.953, 531.041, 530.632, 530.792, 531.596, 533.127, 535.48, 538.76, 543.089, 548.6, 555.446, 563.799, 573.85, 585.817, 599.944, 616.509, 635.824, 658.245, 684.177, 714.081, 748.482, 787.981, 830.606, 867.01, 893.747, 908.442, 909.548, 896.547, 870.016, 831.557, 783.594, 729.081, 671.168, 612.869, 556.79, 504.95, 458.688, 418.68, 385.02, 357.349, 335.007, 317.171, 302.98, 291.615, 282.361, 274.625, 267.944, 261.969, 256.455, 251.228, 246.178, 241.231, 236.344, 231.489, 226.651, 221.822, 216.997, 212.174, 207.352, 202.53, 197.707, 192.884, 188.061, 183.237, 178.412, 173.587, 168.762, 163.935, 159.109, 154.282, 149.454], "g_base": [686.211, 681.462, 676.711, 671.96, 667.207, 662.454, 657.7, 652.945, 648.189, 643.432, 638.674, 633.916, 629.156, 624.396, 619.635, 614.872, 610.11, 605.346, 600.581, 595.816, 591.049, 586.282, 581.514, 576.745, 571.976, 567.205, 562.434, 557.662, 552.889, 548.115, 543.341, 538.565, 533.789, 529.012, 524.235, 519.456, 514.677, 509.897, 505.116, 500.334, 495.552, 490.769, 485.985, 481.2, 476.415, 471.629, 466.842, 462.054, 457.266, 452.477, 447.687, 442.896, 438.105, 433.313, 428.52, 423.727, 418.933, 414.138, 409.342, 404.546, 399.749, 394.952, 390.153, 385.354, 380.555, 375.755, 370.954, 366.152, 361.35, 356.547, 351.743, 346.939, 342.134, 337.328, 332.522, 327.716, 322.908, 318.1, 313.291, 308.482, 303.672, 298.862, 294.051, 289.239, 284.427, 279.614, 274.8, 269.986, 265.171, 260.356, 255.54, 250.724, 245.907, 241.089, 236.271, 231.453, 226.634, 221.814, 216.993, 212.173, 207.351, 202.529, 197.707, 192.884, 188.061, 183.237, 178.412, 173.587, 168.762, 163.935, 159.109, 154.282, 149.454]}, {"nuclide": "Tl-208", "E_keV": 860.6, "I_pct": 4.5, "area": 2234.3, "g_plus_cont": [692.243, 687.778, 683.352, 678.968, 674.633, 670.355, 666.139, 661.996, 657.935, 653.968, 650.107, 646.366, 642.763, 639.317, 636.047, 632.98, 630.141, 627.563, 625.279, 623.331, 621.762, 620.624, 619.974, 619.876, 620.406, 621.645, 623.691, 626.653, 630.655, 635.842, 642.379, 649.626, 654.973, 657.477, 656.509, 651.718, 643.089, 630.94, 615.881, 598.728, 580.394, 561.778, 543.67, 526.683, 511.22, 497.478, 485.473, 475.087, 466.113, 458.305, 451.413, 445.208, 439.497, 434.126, 428.981, 423.98, 419.068, 414.208, 409.378, 404.563, 399.757, 394.955, 390.155, 385.355, 380.555, 375.755, 370.954, 366.152, 361.35, 356.547, 351.743, 346.939, 342.134, 337.328, 332.522, 327.716, 322.908, 318.1, 313.291, 308.482, 303.672, 298.862, 294.051, 289.239, 284.427, 279.614, 274.8, 269.986, 265.171, 260.356, 255.54, 250.724, 245.907, 241.089, 236.271, 231.453, 226.634, 221.814, 216.993, 212.173, 207.351, 202.529, 197.707, 192.884, 188.061, 183.237, 178.412, 173.587, 168.762, 163.935, 159.109, 154.282, 149.454], "g_base": [686.211, 681.462, 676.711, 671.96, 667.207, 662.454, 657.7, 652.945, 648.189, 643.432, 638.674, 633.916, 629.156, 624.396, 619.635, 614.872, 610.11, 605.346, 600.581, 595.816, 591.049, 586.282, 581.514, 576.745, 571.976, 567.205, 562.434, 557.662, 552.889, 548.115, 543.341, 538.565, 533.789, 529.012, 524.235, 519.456, 514.677, 509.897, 505.116, 500.334, 495.552, 490.769, 485.985, 481.2, 476.415, 471.629, 466.842, 462.054, 457.266, 452.477, 447.687, 442.896, 438.105, 433.313, 428.52, 423.727, 418.933, 414.138, 409.342, 404.546, 399.749, 394.952, 390.153, 385.354, 380.555, 375.755, 370.954, 366.152, 361.35, 356.547, 351.743, 346.939, 342.134, 337.328, 332.522, 327.716, 322.908, 318.1, 313.291, 308.482, 303.672, 298.862, 294.051, 289.239, 284.427, 279.614, 274.8, 269.986, 265.171, 260.356, 255.54, 250.724, 245.907, 241.089, 236.271, 231.453, 226.634, 221.814, 216.993, 212.173, 207.351, 202.529, 197.707, 192.884, 188.061, 183.237, 178.412, 173.587, 168.762, 163.935, 159.109, 154.282, 149.454]}], "phase_A_chi2_per_dof": 4.41}, {"id": "M2c", "cluster_id": "M2", "title": "Мультиплет M2 — связанная подгонка Ac-228 1588.2 + Bi-212 1620.5 + Ac-228 1630.6 кэВ", "chi2_per_dof": 1.005, "closure_pct": -0.64, "roi_low_ch": 434, "roi_high_ch": 543, "n_channels": 109, "E_keV": [1430.44, 1433.73, 1437.02, 1440.3, 1443.59, 1446.88, 1450.16, 1453.45, 1456.74, 1460.03, 1463.31, 1466.6, 1469.89, 1473.18, 1476.46, 1479.75, 1483.04, 1486.33, 1489.61, 1492.9, 1496.19, 1499.48, 1502.77, 1506.05, 1509.34, 1512.63, 1515.92, 1519.21, 1522.49, 1525.78, 1529.07, 1532.36, 1535.65, 1538.93, 1542.22, 1545.51, 1548.8, 1552.08, 1555.37, 1558.66, 1561.95, 1565.24, 1568.52, 1571.81, 1575.1, 1578.39, 1581.68, 1584.96, 1588.25, 1591.54, 1594.83, 1598.11, 1601.4, 1604.69, 1607.98, 1611.26, 1614.55, 1617.84, 1621.12, 1624.41, 1627.7, 1630.98, 1634.27, 1637.56, 1640.84, 1644.13, 1647.42, 1650.7, 1653.99, 1657.28, 1660.56, 1663.85, 1667.13, 1670.42, 1673.71, 1676.99, 1680.28, 1683.56, 1686.85, 1690.13, 1693.42, 1696.7, 1699.99, 1703.27, 1706.55, 1709.84, 1713.12, 1716.41, 1719.69, 1722.97, 1726.26, 1729.54, 1732.82, 1736.11, 1739.39, 1742.67, 1745.96, 1749.24, 1752.52, 1755.8, 1759.08, 1762.37, 1765.65, 1768.93, 1772.21, 1775.49, 1778.77, 1782.05, 1785.33], "data": [133.85690073124522, 118.89455276390687, 122.24715618114271, 140.21640924490367, 136.91266062718282, 163.74899459250173, 146.47405351084126, 147.1442894789355, 132.86174412344937, 151.13024732703101, 154.505171284691, 149.6137272762006, 156.41355073537127, 148.9975700856097, 132.16105672751664, 146.45086709661157, 158.77947439736232, 157.95020497053332, 165.18084049759426, 158.49950653310722, 161.06245813038697, 157.7863818385222, 143.02411757662543, 165.00008008047897, 150.9425617012293, 172.20639966144583, 147.5628998270326, 154.78832192960954, 163.87191048659793, 159.2325697490562, 181.7399058286206, 175.8837760423112, 176.5718483889985, 169.56107626787525, 164.38152932307668, 169.91333333333333, 160.028105803955, 205.78533503853978, 204.6725211679777, 208.68659582404024, 198.76727219843156, 227.2171909120842, 225.17897673494753, 235.7927873729422, 202.05905576558519, 226.17694628560176, 219.22556852827762, 227.71768311899126, 237.53326744712393, 227.00842759777694, 248.3554890270523, 211.81157215382913, 233.72114036257375, 274.5175403062928, 242.7837708086917, 217.2530743175745, 216.1411913406145, 204.2627533581036, 187.9435399884068, 202.07658346054342, 214.98343010312902, 182.96975482660994, 187.2274008375536, 197.28391589094807, 165.91333333333333, 156.08238666086038, 143.43393171456856, 151.43438868511456, 157.86670634886835, 169.5837794307191, 146.53386159995193, 127.55925925925926, 118.74011382106058, 131.3058804494568, 133.66382319513318, 108.7472846796382, 109.7451463503379, 119.5812503498847, 127.2660971110276, 121.47181848159617, 109.09153484932818, 110.76981946693026, 108.3947327319328, 103.26619062533348, 113.80421358994661, 92.6196914857974, 92.94675735081572, 109.18542875080747, 99.88203687690554, 104.20007244790911, 88.14258619312763, 83.30255902184732, 82.63648563120601, 106.61385381414387, 86.07380194236539, 106.01626422840779, 90.63205360325134, 103.60275751273262, 99.05388925438565, 122.46369595856049, 100.59037037037037, 93.51035000520017, 101.0069367995549, 98.32795132300592, 90.2137068998494, 93.55643894559147, 93.84837122019401, 86.37973078269725, 91.68517637427632], "continuum": [138.683, 138.231, 137.778, 137.325, 136.872, 136.419, 135.967, 135.514, 135.061, 134.608, 134.155, 133.702, 133.249, 132.797, 132.344, 131.891, 131.438, 130.985, 130.532, 130.079, 129.626, 129.173, 128.72, 128.267, 127.815, 127.362, 126.909, 126.456, 126.003, 125.55, 125.097, 124.644, 124.191, 123.738, 123.285, 122.832, 122.379, 121.926, 121.473, 121.02, 120.568, 120.115, 119.662, 119.209, 118.756, 118.303, 117.85, 117.397, 116.944, 116.491, 116.039, 115.586, 115.133, 114.68, 114.227, 113.774, 113.321, 112.869, 112.416, 111.963, 111.51, 111.057, 110.605, 110.152, 109.699, 109.246, 108.794, 108.341, 107.888, 107.436, 106.983, 106.53, 106.078, 105.625, 105.173, 104.72, 104.267, 103.815, 103.362, 102.91, 102.457, 102.005, 101.552, 101.1, 100.647, 100.195, 99.743, 99.29, 98.838, 98.385, 97.933, 97.481, 97.029, 96.576, 96.124, 95.672, 95.22, 94.768, 94.315, 93.863, 93.411, 92.959, 92.507, 92.055, 91.603, 91.151, 90.699, 90.247, 89.795], "total": [145.608, 145.404, 145.221, 145.061, 144.926, 144.818, 144.74, 144.693, 144.682, 144.708, 144.775, 144.886, 145.046, 145.258, 145.526, 145.856, 146.253, 146.723, 147.271, 147.904, 148.63, 149.456, 150.39, 151.443, 152.623, 153.942, 155.411, 157.043, 158.852, 160.852, 163.059, 165.492, 168.168, 171.11, 174.34, 177.881, 181.761, 186.009, 190.657, 195.739, 201.234, 206.652, 211.782, 216.516, 220.752, 224.402, 227.394, 229.679, 231.23, 232.048, 232.159, 231.615, 230.492, 228.81, 226.43, 223.394, 219.765, 215.615, 211.016, 206.042, 200.769, 195.267, 189.607, 183.852, 178.065, 172.3, 166.608, 161.036, 155.624, 150.408, 145.419, 140.681, 136.214, 132.034, 128.148, 124.563, 121.275, 118.281, 115.57, 113.129, 110.943, 108.993, 107.258, 105.72, 104.356, 103.146, 102.071, 101.111, 100.249, 99.469, 98.758, 98.103, 97.494, 96.921, 96.377, 95.856, 95.352, 94.862, 94.382, 93.91, 93.444, 92.982, 92.522, 92.065, 91.61, 91.156, 90.702, 90.249, 89.797], "components": [{"nuclide": "Ac-228", "E_keV": 1588.2, "I_pct": 3.22, "area": 2592.4, "g_plus_cont": [143.844, 143.602, 143.378, 143.174, 142.991, 142.831, 142.697, 142.589, 142.511, 142.465, 142.454, 142.481, 142.549, 142.661, 142.821, 143.034, 143.304, 143.636, 144.034, 144.505, 145.055, 145.69, 146.418, 147.246, 148.183, 149.238, 150.421, 151.743, 153.215, 154.85, 156.662, 158.666, 160.877, 163.315, 165.997, 168.946, 172.184, 175.736, 179.629, 183.893, 188.502, 192.959, 197.048, 200.654, 203.668, 205.992, 207.549, 208.278, 208.143, 207.133, 205.262, 202.569, 199.117, 194.986, 190.275, 185.096, 179.563, 173.798, 167.917, 162.03, 156.239, 150.629, 145.276, 140.235, 135.548, 131.242, 127.329, 123.809, 120.672, 117.898, 115.463, 113.337, 111.488, 109.884, 108.492, 107.283, 106.227, 105.298, 104.474, 103.736, 103.064, 102.447, 101.871, 101.328, 100.808, 100.308, 99.821, 99.344, 98.874, 98.41, 97.95, 97.492, 97.036, 96.581, 96.127, 95.674, 95.221, 94.768, 94.316, 93.864, 93.411, 92.959, 92.507, 92.055, 91.603, 91.151, 90.699, 90.247, 89.795], "g_base": [138.683, 138.231, 137.778, 137.325, 136.872, 136.419, 135.967, 135.514, 135.061, 134.608, 134.155, 133.702, 133.249, 132.797, 132.344, 131.891, 131.438, 130.985, 130.532, 130.079, 129.626, 129.173, 128.72, 128.267, 127.815, 127.362, 126.909, 126.456, 126.003, 125.55, 125.097, 124.644, 124.191, 123.738, 123.285, 122.832, 122.379, 121.926, 121.473, 121.02, 120.568, 120.115, 119.662, 119.209, 118.756, 118.303, 117.85, 117.397, 116.944, 116.491, 116.039, 115.586, 115.133, 114.68, 114.227, 113.774, 113.321, 112.869, 112.416, 111.963, 111.51, 111.057, 110.605, 110.152, 109.699, 109.246, 108.794, 108.341, 107.888, 107.436, 106.983, 106.53, 106.078, 105.625, 105.173, 104.72, 104.267, 103.815, 103.362, 102.91, 102.457, 102.005, 101.552, 101.1, 100.647, 100.195, 99.743, 99.29, 98.838, 98.385, 97.933, 97.481, 97.029, 96.576, 96.124, 95.672, 95.22, 94.768, 94.315, 93.863, 93.411, 92.959, 92.507, 92.055, 91.603, 91.151, 90.699, 90.247, 89.795]}, {"nuclide": "Bi-212", "E_keV": 1620.5, "I_pct": 1.49, "area": 0.0, "g_plus_cont": [138.683, 138.231, 137.778, 137.325, 136.872, 136.419, 135.967, 135.514, 135.061, 134.608, 134.155, 133.702, 133.249, 132.797, 132.344, 131.891, 131.438, 130.985, 130.532, 130.079, 129.626, 129.173, 128.72, 128.267, 127.815, 127.362, 126.909, 126.456, 126.003, 125.55, 125.097, 124.644, 124.191, 123.738, 123.285, 122.832, 122.379, 121.926, 121.473, 121.02, 120.568, 120.115, 119.662, 119.209, 118.756, 118.303, 117.85, 117.397, 116.944, 116.491, 116.039, 115.586, 115.133, 114.68, 114.227, 113.774, 113.321, 112.869, 112.416, 111.963, 111.51, 111.057, 110.605, 110.152, 109.699, 109.246, 108.794, 108.341, 107.888, 107.436, 106.983, 106.53, 106.078, 105.625, 105.173, 104.72, 104.267, 103.815, 103.362, 102.91, 102.457, 102.005, 101.552, 101.1, 100.647, 100.195, 99.743, 99.29, 98.838, 98.385, 97.933, 97.481, 97.029, 96.576, 96.124, 95.672, 95.22, 94.768, 94.315, 93.863, 93.411, 92.959, 92.507, 92.055, 91.603, 91.151, 90.699, 90.247, 89.795], "g_base": [138.683, 138.231, 137.778, 137.325, 136.872, 136.419, 135.967, 135.514, 135.061, 134.608, 134.155, 133.702, 133.249, 132.797, 132.344, 131.891, 131.438, 130.985, 130.532, 130.079, 129.626, 129.173, 128.72, 128.267, 127.815, 127.362, 126.909, 126.456, 126.003, 125.55, 125.097, 124.644, 124.191, 123.738, 123.285, 122.832, 122.379, 121.926, 121.473, 121.02, 120.568, 120.115, 119.662, 119.209, 118.756, 118.303, 117.85, 117.397, 116.944, 116.491, 116.039, 115.586, 115.133, 114.68, 114.227, 113.774, 113.321, 112.869, 112.416, 111.963, 111.51, 111.057, 110.605, 110.152, 109.699, 109.246, 108.794, 108.341, 107.888, 107.436, 106.983, 106.53, 106.078, 105.625, 105.173, 104.72, 104.267, 103.815, 103.362, 102.91, 102.457, 102.005, 101.552, 101.1, 100.647, 100.195, 99.743, 99.29, 98.838, 98.385, 97.933, 97.481, 97.029, 96.576, 96.124, 95.672, 95.22, 94.768, 94.315, 93.863, 93.411, 92.959, 92.507, 92.055, 91.603, 91.151, 90.699, 90.247, 89.795]}, {"nuclide": "Ac-228", "E_keV": 1630.6, "I_pct": 1.6, "area": 1288.2, "g_plus_cont": [140.448, 140.032, 139.62, 139.212, 138.807, 138.406, 138.01, 137.618, 137.232, 136.851, 136.476, 136.108, 135.747, 135.393, 135.049, 134.713, 134.387, 134.072, 133.769, 133.478, 133.201, 132.939, 132.692, 132.464, 132.254, 132.065, 131.898, 131.756, 131.639, 131.551, 131.494, 131.47, 131.482, 131.534, 131.627, 131.767, 131.957, 132.2, 132.502, 132.867, 133.3, 133.808, 134.396, 135.071, 135.84, 136.712, 137.695, 138.798, 140.031, 141.407, 142.935, 144.631, 146.508, 148.504, 150.381, 152.072, 153.524, 154.686, 155.515, 155.975, 156.04, 155.695, 154.936, 153.77, 152.216, 150.304, 148.073, 145.568, 142.841, 139.946, 136.939, 133.874, 130.804, 127.775, 124.829, 122.0, 119.316, 116.797, 114.458, 112.303, 110.336, 108.55, 106.94, 105.492, 104.195, 103.034, 101.993, 101.057, 100.212, 99.444, 98.742, 98.092, 97.487, 96.916, 96.374, 95.854, 95.351, 94.861, 94.382, 93.91, 93.444, 92.981, 92.522, 92.065, 91.61, 91.156, 90.702, 90.249, 89.797], "g_base": [138.683, 138.231, 137.778, 137.325, 136.872, 136.419, 135.967, 135.514, 135.061, 134.608, 134.155, 133.702, 133.249, 132.797, 132.344, 131.891, 131.438, 130.985, 130.532, 130.079, 129.626, 129.173, 128.72, 128.267, 127.815, 127.362, 126.909, 126.456, 126.003, 125.55, 125.097, 124.644, 124.191, 123.738, 123.285, 122.832, 122.379, 121.926, 121.473, 121.02, 120.568, 120.115, 119.662, 119.209, 118.756, 118.303, 117.85, 117.397, 116.944, 116.491, 116.039, 115.586, 115.133, 114.68, 114.227, 113.774, 113.321, 112.869, 112.416, 111.963, 111.51, 111.057, 110.605, 110.152, 109.699, 109.246, 108.794, 108.341, 107.888, 107.436, 106.983, 106.53, 106.078, 105.625, 105.173, 104.72, 104.267, 103.815, 103.362, 102.91, 102.457, 102.005, 101.552, 101.1, 100.647, 100.195, 99.743, 99.29, 98.838, 98.385, 97.933, 97.481, 97.029, 96.576, 96.124, 95.672, 95.22, 94.768, 94.315, 93.863, 93.411, 92.959, 92.507, 92.055, 91.603, 91.151, 90.699, 90.247, 89.795]}], "phase_A_chi2_per_dof": 0.96}, {"id": "M3c", "cluster_id": "", "title": "Мультиплет M3 — связанная подгонка Tl-208 510.8 + Tl-208 583.2 + bg:Bi-214 609.3 + bg:Bi-207 569.7 кэВ", "chi2_per_dof": 8.76, "closure_pct": 15.27, "roi_low_ch": 112, "roi_high_ch": 220, "n_channels": 108, "E_keV": [390.57, 393.7, 396.83, 399.96, 403.09, 406.22, 409.35, 412.49, 415.62, 418.76, 421.89, 425.03, 428.17, 431.3, 434.44, 437.58, 440.72, 443.87, 447.01, 450.15, 453.3, 456.44, 459.59, 462.74, 465.88, 469.03, 472.18, 475.33, 478.49, 481.64, 484.79, 487.94, 491.1, 494.25, 497.41, 500.57, 503.73, 506.89, 510.04, 513.21, 516.37, 519.53, 522.69, 525.86, 529.02, 532.19, 535.35, 538.52, 541.69, 544.85, 548.02, 551.19, 554.36, 557.54, 560.71, 563.88, 567.06, 570.23, 573.41, 576.58, 579.76, 582.94, 586.12, 589.29, 592.47, 595.66, 598.84, 602.02, 605.2, 608.39, 611.57, 614.76, 617.94, 621.13, 624.31, 627.5, 630.69, 633.88, 637.07, 640.26, 643.45, 646.65, 649.84, 653.03, 656.23, 659.42, 662.62, 665.81, 669.01, 672.21, 675.41, 678.61, 681.81, 685.01, 688.21, 691.41, 694.61, 697.82, 701.02, 704.23, 707.43, 710.64, 713.84, 717.05, 720.26, 723.47, 726.68, 729.89], "data": [1595.2085781661376, 1563.4803764736566, 1611.5521808857998, 1579.2920956721864, 1573.1996836057187, 1591.7284178137681, 1547.2430290755433, 1483.5265803652926, 1528.275288772068, 1461.7905646509103, 1452.8105728789394, 1438.8141302851318, 1432.180584217797, 1474.7273156456322, 1481.4760409135024, 1454.308974833657, 1547.8843969644324, 1547.1025569683873, 1594.93303046515, 1728.459552318737, 1655.496563961031, 1594.5444714992866, 1741.7920074305111, 1695.0525925925926, 1674.5333600550427, 1680.184599262248, 1601.5868238150795, 1634.9748089190193, 1669.6065734589681, 1572.3115033662807, 1648.8307108464512, 1764.1244870823286, 1769.8812222862068, 1853.6767929383545, 1867.6300959396362, 1874.2028019807974, 1944.6621932766018, 1948.9306688480028, 1857.37668282717, 1877.0070212454839, 1806.1126440739627, 1797.6594941610986, 1660.0988874535187, 1536.712045963327, 1506.1982809779595, 1584.407132002973, 1592.4592525226353, 1533.6005419602202, 1634.224537520195, 1727.2776845795192, 1936.8257383778569, 1979.9915737509177, 2126.2104933976716, 2330.850035173427, 2454.7094434690466, 2719.6012067160864, 2823.647252658715, 2900.9821595874832, 3028.721362476987, 3071.6842180071976, 2983.8016225762035, 3004.0155088821753, 2837.7857155844813, 2565.902132951308, 2438.9596696325016, 2257.289251706239, 1870.2171209894625, 1758.8250968930158, 1591.6551263905467, 1338.2282570718974, 1230.414148305282, 1088.7287405448967, 986.6804006233109, 907.6580728916449, 820.6870608972885, 856.0938378615232, 793.3597646910591, 777.8679711054548, 819.6468549136561, 792.9620995025539, 795.6718859971567, 764.9447583522999, 764.1450209268805, 762.7723088979876, 729.3582124753352, 763.5045993720173, 774.2405961819205, 824.9488745323883, 773.872747409496, 780.5999985823116, 798.1739152888092, 790.2999808662263, 788.1542081296261, 808.3220310121187, 842.1005989733129, 883.336596103772, 904.5795695557447, 878.9290955773081, 922.7785506662173, 949.4210324323185, 989.7965593163716, 976.3127922314175, 1042.5388196433519, 1036.5085690651626, 1037.5811395647909, 1007.8874637603236, 927.5683258193312, 952.5148612432222], "continuum": [1308.429, 1314.929, 1321.428, 1327.928, 1334.428, 1340.928, 1347.427, 1353.927, 1360.427, 1366.927, 1373.427, 1379.926, 1386.426, 1392.926, 1399.426, 1405.925, 1412.425, 1418.925, 1425.425, 1431.925, 1438.424, 1444.924, 1451.424, 1457.924, 1464.423, 1470.923, 1477.423, 1483.923, 1490.423, 1496.922, 1503.422, 1509.922, 1516.422, 1522.921, 1529.421, 1535.921, 1542.421, 1548.921, 1555.42, 1561.92, 1568.42, 1574.92, 1581.419, 1587.919, 1594.419, 1600.919, 1607.419, 1613.918, 1620.418, 1626.918, 1633.418, 1639.917, 1646.417, 1652.917, 1659.417, 1665.917, 1672.416, 1678.916, 1685.416, 1691.916, 1698.415, 1704.915, 1711.415, 1717.915, 1724.415, 1730.914, 1737.414, 1743.914, 1750.414, 1756.913, 1763.413, 1769.913, 1776.413, 1782.913, 1789.412, 1795.912, 1802.412, 1808.912, 1815.411, 1821.911, 1828.411, 1834.911, 1841.411, 1847.91, 1854.41, 1860.91, 1867.41, 1873.909, 1880.409, 1886.909, 1893.409, 1899.909, 1906.408, 1912.908, 1919.408, 1925.908, 1932.407, 1938.907, 1945.407, 1951.907, 1958.407, 1964.906, 1971.406, 1977.906, 1984.406, 1990.905, 1997.405, 2003.905], "total": [1308.429, 1314.929, 1321.428, 1327.928, 1334.428, 1340.928, 1347.427, 1353.927, 1360.427, 1366.927, 1373.427, 1379.926, 1386.426, 1392.926, 1399.427, 1405.928, 1412.43, 1418.936, 1425.446, 1431.965, 1438.5, 1445.059, 1451.66, 1458.322, 1465.072, 1471.947, 1478.987, 1486.234, 1493.729, 1501.492, 1509.533, 1517.827, 1526.322, 1534.91, 1543.476, 1551.869, 1559.95, 1567.605, 1574.778, 1581.502, 1587.901, 1594.229, 1600.867, 1608.338, 1617.298, 1628.569, 1643.051, 1661.832, 1685.975, 1716.427, 1754.19, 1799.702, 1852.925, 1913.291, 1978.873, 2047.372, 2115.745, 2179.812, 2235.932, 2280.055, 2309.373, 2321.812, 2316.822, 2295.432, 2259.726, 2212.891, 2159.192, 2102.532, 2046.659, 1994.489, 1948.623, 1910.048, 1879.497, 1856.49, 1840.477, 1830.292, 1824.891, 1823.185, 1824.212, 1827.181, 1831.475, 1836.638, 1842.357, 1848.414, 1854.67, 1861.04, 1867.473, 1873.939, 1880.423, 1886.915, 1893.411, 1899.91, 1906.409, 1912.908, 1919.408, 1925.908, 1932.407, 1938.907, 1945.407, 1951.907, 1958.407, 1964.906, 1971.406, 1977.906, 1984.406, 1990.905, 1997.405, 2003.905], "components": [{"nuclide": "Tl-208", "E_keV": 510.77, "I_pct": 8.1, "area": 819.1, "g_plus_cont": [1308.429, 1314.929, 1321.428, 1327.928, 1334.428, 1340.928, 1347.427, 1353.927, 1360.427, 1366.927, 1373.427, 1379.926, 1386.426, 1392.926, 1399.427, 1405.928, 1412.43, 1418.936, 1425.446, 1431.965, 1438.5, 1445.059, 1451.66, 1458.322, 1465.072, 1471.947, 1478.987, 1486.234, 1493.729, 1501.492, 1509.533, 1517.827, 1526.322, 1534.91, 1543.476, 1551.869, 1559.95, 1567.605, 1574.778, 1581.502, 1587.901, 1594.229, 1600.867, 1608.338, 1617.298, 1628.569, 1643.051, 1661.832, 1685.975, 1716.427, 1754.19, 1799.702, 1852.925, 1913.291, 1978.873, 2047.372, 2115.745, 2179.812, 2235.932, 2280.055, 2309.373, 2321.812, 2316.822, 2295.432, 2259.726, 2212.891, 2159.192, 2102.532, 2046.659, 1994.489, 1948.623, 1910.048, 1879.497, 1856.49, 1840.477, 1830.292, 1824.891, 1823.185, 1824.212, 1827.181, 1831.475, 1836.638, 1842.357, 1848.414, 1854.67, 1861.04, 1867.473, 1873.939, 1880.423, 1886.915, 1893.411, 1899.91, 1906.409, 1912.908, 1919.408, 1925.908, 1932.407, 1938.907, 1945.407, 1951.907, 1958.407, 1964.906, 1971.406, 1977.906, 1984.406, 1990.905, 1997.405, 2003.905], "g_base": [1308.429, 1314.929, 1321.428, 1327.928, 1334.428, 1340.928, 1347.427, 1353.927, 1360.427, 1366.927, 1373.427, 1379.926, 1386.426, 1392.926, 1399.426, 1405.925, 1412.425, 1418.925, 1425.425, 1431.925, 1438.424, 1444.924, 1451.424, 1457.924, 1464.423, 1470.923, 1477.423, 1483.923, 1490.423, 1496.923, 1503.424, 1509.925, 1516.429, 1522.937, 1529.453, 1535.987, 1542.551, 1549.172, 1555.892, 1562.786, 1569.965, 1577.604, 1585.964, 1595.424, 1606.472, 1619.797, 1636.173, 1656.621, 1682.157, 1713.72, 1752.336, 1798.474, 1852.139, 1912.805, 1978.581, 2047.203, 2115.651, 2179.761, 2235.906, 2280.041, 2309.367, 2321.809, 2316.82, 2295.432, 2259.726, 2212.891, 2159.192, 2102.532, 2046.659, 1994.489, 1948.623, 1910.048, 1879.497, 1856.49, 1840.477, 1830.292, 1824.891, 1823.185, 1824.212, 1827.181, 1831.475, 1836.638, 1842.357, 1848.414, 1854.67, 1861.04, 1867.473, 1873.939, 1880.423, 1886.915, 1893.411, 1899.91, 1906.409, 1912.908, 1919.408, 1925.908, 1932.407, 1938.907, 1945.407, 1951.907, 1958.407, 1964.906, 1971.406, 1977.906, 1984.406, 1990.905, 1997.405, 2003.905]}, {"nuclide": "Tl-208", "E_keV": 583.19, "I_pct": 30.6, "area": 27202.8, "g_plus_cont": [1308.429, 1314.929, 1321.428, 1327.928, 1334.428, 1340.928, 1347.427, 1353.927, 1360.427, 1366.927, 1373.427, 1379.926, 1386.426, 1392.926, 1399.427, 1405.928, 1412.43, 1418.936, 1425.446, 1431.965, 1438.5, 1445.059, 1451.66, 1458.322, 1465.072, 1471.947, 1478.987, 1486.234, 1493.729, 1501.492, 1509.533, 1517.827, 1526.322, 1534.91, 1543.476, 1551.869, 1559.95, 1567.605, 1574.778, 1581.502, 1587.901, 1594.229, 1600.867, 1608.338, 1617.298, 1628.569, 1643.051, 1661.832, 1685.975, 1716.427, 1754.19, 1799.702, 1852.925, 1913.291, 1978.873, 2047.372, 2115.745, 2179.812, 2235.932, 2280.055, 2309.373, 2321.812, 2316.822, 2295.432, 2259.726, 2212.891, 2159.192, 2102.532, 2046.659, 1994.489, 1948.623, 1910.048, 1879.497, 1856.49, 1840.477, 1830.292, 1824.891, 1823.185, 1824.212, 1827.181, 1831.475, 1836.638, 1842.357, 1848.414, 1854.67, 1861.04, 1867.473, 1873.939, 1880.423, 1886.915, 1893.411, 1899.91, 1906.409, 1912.908, 1919.408, 1925.908, 1932.407, 1938.907, 1945.407, 1951.907, 1958.407, 1964.906, 1971.406, 1977.906, 1984.406, 1990.905, 1997.405, 2003.905], "g_base": [1308.429, 1314.929, 1321.428, 1327.928, 1334.428, 1340.928, 1347.427, 1353.927, 1360.427, 1366.927, 1373.427, 1379.926, 1386.426, 1392.926, 1399.427, 1405.928, 1412.43, 1418.936, 1425.446, 1431.965, 1438.5, 1445.059, 1451.66, 1458.322, 1465.072, 1471.947, 1478.987, 1486.234, 1493.729, 1501.492, 1509.533, 1517.826, 1526.32, 1534.904, 1543.462, 1551.839, 1559.887, 1567.476, 1574.525, 1581.013, 1586.988, 1592.571, 1597.942, 1603.316, 1608.936, 1615.023, 1621.766, 1629.297, 1637.668, 1646.836, 1656.695, 1667.028, 1677.553, 1687.957, 1697.875, 1707.004, 1715.093, 1721.97, 1727.589, 1732.023, 1735.43, 1738.068, 1740.232, 1742.236, 1744.325, 1746.72, 1749.598, 1753.028, 1757.03, 1761.569, 1766.595, 1772.021, 1777.77, 1783.759, 1789.925, 1796.213, 1802.583, 1809.006, 1815.462, 1821.938, 1828.424, 1834.917, 1841.414, 1847.912, 1854.411, 1860.91, 1867.41, 1873.91, 1880.409, 1886.909, 1893.409, 1899.909, 1906.408, 1912.908, 1919.408, 1925.908, 1932.407, 1938.907, 1945.407, 1951.907, 1958.407, 1964.906, 1971.406, 1977.906, 1984.406, 1990.905, 1997.405, 2003.905]}, {"nuclide": "bg:Bi-214", "E_keV": 609.31, "I_pct": 45.49, "area": 0.0, "g_plus_cont": [1308.429, 1314.929, 1321.428, 1327.928, 1334.428, 1340.928, 1347.427, 1353.927, 1360.427, 1366.927, 1373.427, 1379.926, 1386.426, 1392.926, 1399.427, 1405.928, 1412.43, 1418.936, 1425.446, 1431.965, 1438.5, 1445.059, 1451.66, 1458.322, 1465.072, 1471.947, 1478.987, 1486.234, 1493.729, 1501.492, 1509.533, 1517.827, 1526.322, 1534.91, 1543.476, 1551.869, 1559.95, 1567.605, 1574.778, 1581.502, 1587.901, 1594.229, 1600.867, 1608.338, 1617.298, 1628.569, 1643.051, 1661.832, 1685.975, 1716.427, 1754.19, 1799.702, 1852.925, 1913.291, 1978.873, 2047.372, 2115.745, 2179.812, 2235.932, 2280.055, 2309.373, 2321.812, 2316.822, 2295.432, 2259.726, 2212.891, 2159.192, 2102.532, 2046.659, 1994.489, 1948.623, 1910.048, 1879.497, 1856.49, 1840.477, 1830.292, 1824.891, 1823.185, 1824.212, 1827.181, 1831.475, 1836.638, 1842.357, 1848.414, 1854.67, 1861.04, 1867.473, 1873.939, 1880.423, 1886.915, 1893.411, 1899.91, 1906.409, 1912.908, 1919.408, 1925.908, 1932.407, 1938.907, 1945.407, 1951.907, 1958.407, 1964.906, 1971.406, 1977.906, 1984.406, 1990.905, 1997.405, 2003.905], "g_base": [1308.429, 1314.929, 1321.428, 1327.928, 1334.428, 1340.928, 1347.427, 1353.927, 1360.427, 1366.927, 1373.427, 1379.926, 1386.426, 1392.926, 1399.427, 1405.928, 1412.43, 1418.936, 1425.446, 1431.965, 1438.5, 1445.059, 1451.66, 1458.322, 1465.072, 1471.947, 1478.987, 1486.234, 1493.729, 1501.492, 1509.533, 1517.827, 1526.322, 1534.91, 1543.476, 1551.869, 1559.95, 1567.605, 1574.778, 1581.502, 1587.901, 1594.229, 1600.867, 1608.338, 1617.298, 1628.569, 1643.051, 1661.832, 1685.975, 1716.427, 1754.19, 1799.702, 1852.925, 1913.291, 1978.873, 2047.372, 2115.745, 2179.812, 2235.932, 2280.055, 2309.373, 2321.812, 2316.822, 2295.432, 2259.726, 2212.891, 2159.192, 2102.532, 2046.659, 1994.489, 1948.623, 1910.048, 1879.497, 1856.49, 1840.477, 1830.292, 1824.891, 1823.185, 1824.212, 1827.181, 1831.475, 1836.638, 1842.357, 1848.414, 1854.67, 1861.04, 1867.473, 1873.939, 1880.423, 1886.915, 1893.411, 1899.91, 1906.409, 1912.908, 1919.408, 1925.908, 1932.407, 1938.907, 1945.407, 1951.907, 1958.407, 1964.906, 1971.406, 1977.906, 1984.406, 1990.905, 1997.405, 2003.905]}, {"nuclide": "bg:Bi-207", "E_keV": 569.69, "I_pct": 97.74, "area": 1979.0, "g_plus_cont": [1308.429, 1314.929, 1321.428, 1327.928, 1334.428, 1340.928, 1347.427, 1353.927, 1360.427, 1366.927, 1373.427, 1379.926, 1386.426, 1392.926, 1399.427, 1405.928, 1412.43, 1418.936, 1425.446, 1431.965, 1438.5, 1445.059, 1451.66, 1458.322, 1465.072, 1471.947, 1478.987, 1486.234, 1493.729, 1501.492, 1509.533, 1517.827, 1526.322, 1534.91, 1543.476, 1551.869, 1559.95, 1567.605, 1574.778, 1581.502, 1587.901, 1594.229, 1600.867, 1608.338, 1617.298, 1628.569, 1643.051, 1661.832, 1685.975, 1716.427, 1754.19, 1799.702, 1852.925, 1913.291, 1978.873, 2047.372, 2115.745, 2179.812, 2235.932, 2280.055, 2309.373, 2321.812, 2316.822, 2295.432, 2259.726, 2212.891, 2159.192, 2102.532, 2046.659, 1994.489, 1948.623, 1910.048, 1879.497, 1856.49, 1840.477, 1830.292, 1824.891, 1823.185, 1824.212, 1827.181, 1831.475, 1836.638, 1842.357, 1848.414, 1854.67, 1861.04, 1867.473, 1873.939, 1880.423, 1886.915, 1893.411, 1899.91, 1906.409, 1912.908, 1919.408, 1925.908, 1932.407, 1938.907, 1945.407, 1951.907, 1958.407, 1964.906, 1971.406, 1977.906, 1984.406, 1990.905, 1997.405, 2003.905], "g_base": [1308.429, 1314.929, 1321.428, 1327.928, 1334.428, 1340.928, 1347.427, 1353.927, 1360.427, 1366.927, 1373.427, 1379.926, 1386.426, 1392.926, 1399.427, 1405.928, 1412.43, 1418.936, 1425.446, 1431.965, 1438.5, 1445.059, 1451.66, 1458.322, 1465.072, 1471.947, 1478.987, 1486.234, 1493.728, 1501.492, 1509.532, 1517.825, 1526.318, 1534.901, 1543.457, 1551.834, 1559.882, 1567.481, 1574.56, 1581.124, 1587.27, 1593.203, 1599.248, 1605.855, 1613.607, 1623.237, 1635.582, 1651.665, 1672.542, 1699.215, 1732.767, 1773.82, 1822.576, 1878.737, 1940.705, 2006.453, 2073.163, 2136.809, 2193.786, 2239.961, 2272.365, 2288.663, 2288.006, 2271.112, 2239.816, 2197.086, 2147.008, 2093.418, 2040.043, 1989.833, 1945.441, 1907.94, 1878.14, 1855.644, 1839.964, 1829.991, 1824.719, 1823.09, 1824.161, 1827.154, 1831.462, 1836.631, 1842.354, 1848.413, 1854.669, 1861.04, 1867.473, 1873.939, 1880.423, 1886.915, 1893.411, 1899.91, 1906.409, 1912.908, 1919.408, 1925.908, 1932.407, 1938.907, 1945.407, 1951.907, 1958.407, 1964.906, 1971.406, 1977.906, 1984.406, 1990.905, 1997.405, 2003.905]}], "phase_A_chi2_per_dof": null}];
+ // / v1.18.18.5 — payload для 4-way toggle (sample/bg/overlay/net).
+ // `has_background` решает виден ли переключатель.
+ const CHART={"E": [46.6, 49.7, 52.7, 55.7, 58.7, 61.7, 64.7, 67.7, 70.8, 73.8, 76.8, 79.8, 82.8, 85.9, 88.9, 91.9, 94.9, 98.0, 101.0, 104.0, 107.1, 110.1, 113.1, 116.2, 119.2, 122.2, 125.3, 128.3, 131.4, 134.4, 137.4, 140.5, 143.5, 146.6, 149.6, 152.7, 155.7, 158.8, 161.8, 164.9, 167.9, 171.0, 174.0, 177.1, 180.2, 183.2, 186.3, 189.3, 192.4, 195.5, 198.5, 201.6, 204.7, 207.7, 210.8, 213.9, 217.0, 220.0, 223.1, 226.2, 229.2, 232.3, 235.4, 238.5, 241.6, 244.6, 247.7, 250.8, 253.9, 257.0, 260.1, 263.2, 266.2, 269.3, 272.4, 275.5, 278.6, 281.7, 284.8, 287.9, 291.0, 294.1, 297.2, 300.3, 303.4, 306.5, 309.6, 312.7, 315.8, 318.9, 322.0, 325.1, 328.2, 331.3, 334.4, 337.5, 340.7, 343.8, 346.9, 350.0, 353.1, 356.2, 359.3, 362.5, 365.6, 368.7, 371.8, 374.9, 378.1, 381.2, 384.3, 387.4, 390.6, 393.7, 396.8, 400.0, 403.1, 406.2, 409.4, 412.5, 415.6, 418.8, 421.9, 425.0, 428.2, 431.3, 434.4, 437.6, 440.7, 443.9, 447.0, 450.2, 453.3, 456.4, 459.6, 462.7, 465.9, 469.0, 472.2, 475.3, 478.5, 481.6, 484.8, 487.9, 491.1, 494.3, 497.4, 500.6, 503.7, 506.9, 510.0, 513.2, 516.4, 519.5, 522.7, 525.9, 529.0, 532.2, 535.4, 538.5, 541.7, 544.9, 548.0, 551.2, 554.4, 557.5, 560.7, 563.9, 567.1, 570.2, 573.4, 576.6, 579.8, 582.9, 586.1, 589.3, 592.5, 595.7, 598.8, 602.0, 605.2, 608.4, 611.6, 614.8, 617.9, 621.1, 624.3, 627.5, 630.7, 633.9, 637.1, 640.3, 643.5, 646.6, 649.8, 653.0, 656.2, 659.4, 662.6, 665.8, 669.0, 672.2, 675.4, 678.6, 681.8, 685.0, 688.2, 691.4, 694.6, 697.8, 701.0, 704.2, 707.4, 710.6, 713.8, 717.1, 720.3, 723.5, 726.7, 729.9, 733.1, 736.3, 739.5, 742.7, 745.9, 749.2, 752.4, 755.6, 758.8, 762.0, 765.2, 768.5, 771.7, 774.9, 778.1, 781.3, 784.5, 787.8, 791.0, 794.2, 797.4, 800.7, 803.9, 807.1, 810.3, 813.6, 816.8, 820.0, 823.2, 826.5, 829.7, 832.9, 836.1, 839.4, 842.6, 845.8, 849.1, 852.3, 855.5, 858.8, 862.0, 865.2, 868.5, 871.7, 874.9, 878.2, 881.4, 884.7, 887.9, 891.1, 894.4, 897.6, 900.8, 904.1, 907.3, 910.6, 913.8, 917.1, 920.3, 923.5, 926.8, 930.0, 933.3, 936.5, 939.8, 943.0, 946.3, 949.5, 952.8, 956.0, 959.2, 962.5, 965.7, 969.0, 972.2, 975.5, 978.7, 982.0, 985.2, 988.5, 991.8, 995.0, 998.3, 1001.5, 1004.8, 1008.0, 1011.3, 1014.5, 1017.8, 1021.0, 1024.3, 1027.6, 1030.8, 1034.1, 1037.3, 1040.6, 1043.9, 1047.1, 1050.4, 1053.6, 1056.9, 1060.2, 1063.4, 1066.7, 1069.9, 1073.2, 1076.5, 1079.7, 1083.0, 1086.3, 1089.5, 1092.8, 1096.1, 1099.3, 1102.6, 1105.9, 1109.1, 1112.4, 1115.7, 1118.9, 1122.2, 1125.5, 1128.7, 1132.0, 1135.3, 1138.5, 1141.8, 1145.1, 1148.3, 1151.6, 1154.9, 1158.2, 1161.4, 1164.7, 1168.0, 1171.2, 1174.5, 1177.8, 1181.1, 1184.3, 1187.6, 1190.9, 1194.2, 1197.4, 1200.7, 1204.0, 1207.3, 1210.5, 1213.8, 1217.1, 1220.4, 1223.6, 1226.9, 1230.2, 1233.5, 1236.7, 1240.0, 1243.3, 1246.6, 1249.9, 1253.1, 1256.4, 1259.7, 1263.0, 1266.3, 1269.5, 1272.8, 1276.1, 1279.4, 1282.7, 1285.9, 1289.2, 1292.5, 1295.8, 1299.1, 1302.3, 1305.6, 1308.9, 1312.2, 1315.5, 1318.8, 1322.0, 1325.3, 1328.6, 1331.9, 1335.2, 1338.5, 1341.7, 1345.0, 1348.3, 1351.6, 1354.9, 1358.2, 1361.4, 1364.7, 1368.0, 1371.3, 1374.6, 1377.9, 1381.1, 1384.4, 1387.7, 1391.0, 1394.3, 1397.6, 1400.9, 1404.1, 1407.4, 1410.7, 1414.0, 1417.3, 1420.6, 1423.9, 1427.2, 1430.4, 1433.7, 1437.0, 1440.3, 1443.6, 1446.9, 1450.2, 1453.5, 1456.7, 1460.0, 1463.3, 1466.6, 1469.9, 1473.2, 1476.5, 1479.8, 1483.0, 1486.3, 1489.6, 1492.9, 1496.2, 1499.5, 1502.8, 1506.1, 1509.3, 1512.6, 1515.9, 1519.2, 1522.5, 1525.8, 1529.1, 1532.4, 1535.6, 1538.9, 1542.2, 1545.5, 1548.8, 1552.1, 1555.4, 1558.7, 1561.9, 1565.2, 1568.5, 1571.8, 1575.1, 1578.4, 1581.7, 1585.0, 1588.3, 1591.5, 1594.8, 1598.1, 1601.4, 1604.7, 1608.0, 1611.3, 1614.5, 1617.8, 1621.1, 1624.4, 1627.7, 1631.0, 1634.3, 1637.6, 1640.8, 1644.1, 1647.4, 1650.7, 1654.0, 1657.3, 1660.6, 1663.8, 1667.1, 1670.4, 1673.7, 1677.0, 1680.3, 1683.6, 1686.8, 1690.1, 1693.4, 1696.7, 1700.0, 1703.3, 1706.6, 1709.8, 1713.1, 1716.4, 1719.7, 1723.0, 1726.3, 1729.5, 1732.8, 1736.1, 1739.4, 1742.7, 1746.0, 1749.2, 1752.5, 1755.8, 1759.1, 1762.4, 1765.6, 1768.9, 1772.2, 1775.5, 1778.8, 1782.1, 1785.3, 1788.6, 1791.9, 1795.2, 1798.5, 1801.7, 1805.0, 1808.3, 1811.6, 1814.8, 1818.1, 1821.4, 1824.7, 1828.0, 1831.2, 1834.5, 1837.8, 1841.1, 1844.3, 1847.6, 1850.9, 1854.2, 1857.4, 1860.7, 1864.0, 1867.3, 1870.5, 1873.8, 1877.1, 1880.4, 1883.6, 1886.9, 1890.2, 1893.5, 1896.7, 1900.0, 1903.3, 1906.5, 1909.8, 1913.1, 1916.4, 1919.6, 1922.9, 1926.2, 1929.4, 1932.7, 1936.0, 1939.2, 1942.5, 1945.8, 1949.0, 1952.3, 1955.6, 1958.8, 1962.1, 1965.4, 1968.6, 1971.9, 1975.2, 1978.4, 1981.7, 1985.0, 1988.2, 1991.5, 1994.7, 1998.0, 2001.3, 2004.5, 2007.8, 2011.0, 2014.3, 2017.6, 2020.8, 2024.1, 2027.3, 2030.6, 2033.9, 2037.1, 2040.4, 2043.6, 2046.9, 2050.1, 2053.4, 2056.7, 2059.9, 2063.2, 2066.4, 2069.7, 2072.9, 2076.2, 2079.4, 2082.7, 2085.9, 2089.2, 2092.4, 2095.7, 2098.9, 2102.2, 2105.4, 2108.7, 2111.9, 2115.2, 2118.4, 2121.7, 2124.9, 2128.1, 2131.4, 2134.6, 2137.9, 2141.1, 2144.4, 2147.6, 2150.8, 2154.1, 2157.3, 2160.6, 2163.8, 2167.1, 2170.3, 2173.5, 2176.8, 2180.0, 2183.2, 2186.5, 2189.7, 2192.9, 2196.2, 2199.4, 2202.6, 2205.9, 2209.1, 2212.3, 2215.6, 2218.8, 2222.0, 2225.3, 2228.5, 2231.7, 2235.0, 2238.2, 2241.4, 2244.6, 2247.9, 2251.1, 2254.3, 2257.5, 2260.8, 2264.0, 2267.2, 2270.4, 2273.6, 2276.9, 2280.1, 2283.3, 2286.5, 2289.7, 2293.0, 2296.2, 2299.4, 2302.6, 2305.8, 2309.0, 2312.3, 2315.5, 2318.7, 2321.9, 2325.1, 2328.3, 2331.5, 2334.7, 2337.9, 2341.2, 2344.4, 2347.6, 2350.8, 2354.0, 2357.2, 2360.4, 2363.6, 2366.8, 2370.0, 2373.2, 2376.4, 2379.6, 2382.8, 2386.0, 2389.2, 2392.4, 2395.6, 2398.8, 2402.0, 2405.2, 2408.4, 2411.6, 2414.8, 2418.0, 2421.1, 2424.3, 2427.5, 2430.7, 2433.9, 2437.1, 2440.3, 2443.5, 2446.7, 2449.8, 2453.0, 2456.2, 2459.4, 2462.6, 2465.8, 2468.9, 2472.1, 2475.3, 2478.5, 2481.6, 2484.8, 2488.0, 2491.2, 2494.4, 2497.5, 2500.7, 2503.9, 2507.0, 2510.2, 2513.4, 2516.6, 2519.7, 2522.9, 2526.1, 2529.2, 2532.4, 2535.6, 2538.7, 2541.9, 2545.0, 2548.2, 2551.4, 2554.5, 2557.7, 2560.8, 2564.0, 2567.2, 2570.3, 2573.5, 2576.6, 2579.8, 2582.9, 2586.1, 2589.2, 2592.4, 2595.5, 2598.7, 2601.8, 2605.0, 2608.1, 2611.3, 2614.4, 2617.5, 2620.7, 2623.8, 2627.0, 2630.1, 2633.2, 2636.4, 2639.5, 2642.6, 2645.8, 2648.9, 2652.0, 2655.2, 2658.3, 2661.4, 2664.6, 2667.7, 2670.8, 2674.0, 2677.1, 2680.2, 2683.3, 2686.5, 2689.6, 2692.7, 2695.8, 2698.9, 2702.1, 2705.2, 2708.3, 2711.4, 2714.5, 2717.6, 2720.7, 2723.9, 2727.0, 2730.1, 2733.2, 2736.3, 2739.4, 2742.5, 2745.6, 2748.7, 2751.8, 2754.9, 2758.0, 2761.1, 2764.2, 2767.3, 2770.4, 2773.5, 2776.6, 2779.7, 2782.8, 2785.9, 2789.0, 2792.1, 2795.2, 2798.2, 2801.3, 2804.4, 2807.5, 2810.6, 2813.7, 2816.8, 2819.8, 2822.9, 2826.0, 2829.1, 2832.1, 2835.2, 2838.3, 2841.4, 2844.4, 2847.5, 2850.6, 2853.7, 2856.7, 2859.8, 2862.9, 2865.9, 2869.0, 2872.0, 2875.1, 2878.2, 2881.2, 2884.3, 2887.3, 2890.4, 2893.5, 2896.5, 2899.6, 2902.6, 2905.7, 2908.7, 2911.8, 2914.8, 2917.9, 2920.9, 2923.9, 2927.0, 2930.0, 2933.1, 2936.1, 2939.2, 2942.2, 2945.2, 2948.3, 2951.3, 2954.3, 2957.4, 2960.4, 2963.4, 2966.4, 2969.5, 2972.5, 2975.5, 2978.5, 2981.6, 2984.6, 2987.6, 2990.6, 2993.6, 2996.7, 2999.7], "C_net": [0, 0, 0, 10275, 11877, 13424, 15075, 18165, 23492, 27892, 27729, 23439, 19269, 17361, 16172, 14150, 11981, 10107, 8903, 8493, 8235, 7685, 7842, 7985, 8436, 8857, 9468, 9612, 9438, 8989, 8578, 8450, 7801, 7799, 7632, 7172, 7157, 7000, 6760, 6774, 6405, 6363, 6312, 6555, 6494, 6642, 6580, 6764, 6864, 7145, 7519, 7879, 8146, 8494, 8342, 8806, 9196, 10615, 12307, 14342, 16424, 17921, 18370, 17382, 15456, 13383, 10735, 8591, 6754, 5613, 4955, 4491, 4352, 4144, 4118, 4080, 3952, 3822, 3529, 3503, 3432, 3457, 3245, 3226, 3284, 3301, 3416, 3457, 3654, 3788, 4077, 4293, 4480, 4453, 4339, 4166, 3949, 3494, 3190, 2837, 2581, 2268, 2069, 1830, 1759, 1606, 1676, 1573, 1642, 1542, 1553, 1610, 1595, 1563, 1612, 1579, 1573, 1592, 1547, 1484, 1528, 1462, 1453, 1439, 1432, 1475, 1481, 1454, 1548, 1547, 1595, 1728, 1655, 1595, 1742, 1695, 1675, 1680, 1602, 1635, 1670, 1572, 1649, 1764, 1770, 1854, 1868, 1874, 1945, 1949, 1857, 1877, 1806, 1798, 1660, 1537, 1506, 1584, 1592, 1534, 1634, 1727, 1937, 1980, 2126, 2331, 2455, 2720, 2824, 2901, 3029, 3072, 2984, 3004, 2838, 2566, 2439, 2257, 1870, 1759, 1592, 1338, 1230, 1089, 987, 908, 821, 856, 793, 778, 820, 793, 796, 765, 764, 763, 729, 764, 774, 825, 774, 781, 798, 790, 788, 808, 842, 883, 905, 879, 923, 949, 990, 976, 1043, 1037, 1038, 1008, 928, 953, 910, 1012, 916, 819, 912, 815, 799, 843, 806, 793, 807, 743, 756, 793, 813, 780, 737, 713, 793, 729, 692, 698, 683, 650, 657, 693, 637, 647, 708, 633, 680, 678, 666, 730, 677, 737, 755, 808, 851, 862, 926, 892, 959, 1001, 1059, 1152, 1165, 1277, 1337, 1338, 1488, 1416, 1425, 1500, 1479, 1477, 1504, 1452, 1441, 1297, 1371, 1279, 1230, 1186, 1146, 1145, 1061, 1092, 1093, 1138, 1074, 1093, 1035, 1015, 927, 846, 806, 794, 718, 625, 582, 532, 484, 420, 372, 359, 297, 305, 278, 266, 221, 206, 228, 236, 201, 201, 219, 234, 242, 226, 205, 264, 235, 229, 208, 216, 209, 232, 256, 261, 232, 232, 248, 214, 212, 228, 220, 223, 237, 201, 201, 200, 202, 197, 206, 186, 170, 199, 177, 190, 190, 187, 177, 171, 137, 173, 152, 154, 163, 164, 180, 158, 140, 141, 156, 138, 165, 167, 162, 146, 186, 153, 177, 155, 174, 158, 140, 165, 146, 126, 146, 142, 150, 149, 151, 142, 143, 153, 168, 166, 163, 150, 134, 151, 134, 123, 147, 141, 142, 150, 131, 122, 144, 118, 138, 129, 136, 133, 150, 138, 145, 139, 141, 132, 145, 139, 138, 130, 145, 129, 131, 134, 161, 166, 158, 149, 122, 141, 156, 153, 119, 156, 170, 164, 134, 119, 122, 140, 137, 164, 146, 147, 133, 151, 155, 150, 156, 149, 132, 146, 159, 158, 165, 158, 161, 158, 143, 165, 151, 172, 148, 155, 164, 159, 182, 176, 177, 170, 164, 170, 160, 206, 205, 209, 199, 227, 225, 236, 202, 226, 219, 228, 238, 227, 248, 212, 234, 275, 243, 217, 216, 204, 188, 202, 215, 183, 187, 197, 166, 156, 143, 151, 158, 170, 147, 128, 119, 131, 134, 109, 110, 120, 127, 121, 109, 111, 108, 103, 114, 93, 93, 109, 100, 104, 88, 83, 83, 107, 86, 106, 91, 104, 99, 122, 101, 94, 101, 98, 90, 94, 94, 86, 92, 87, 84, 97, 75, 101, 88, 113, 98, 96, 87, 94, 99, 91, 105, 95, 88, 95, 84, 96, 108, 97, 109, 83, 99, 93, 94, 120, 74, 97, 94, 91, 93, 119, 89, 78, 94, 110, 100, 98, 83, 96, 86, 102, 97, 86, 89, 102, 104, 92, 95, 109, 81, 93, 90, 100, 93, 100, 95, 107, 91, 100, 97, 96, 88, 81, 108, 90, 124, 95, 101, 122, 109, 102, 98, 101, 91, 115, 99, 108, 114, 105, 113, 132, 101, 134, 135, 149, 134, 156, 118, 143, 146, 150, 157, 157, 165, 154, 183, 158, 177, 148, 166, 191, 199, 148, 180, 147, 178, 163, 148, 145, 143, 141, 145, 148, 164, 148, 122, 149, 119, 134, 119, 117, 121, 121, 132, 131, 127, 115, 126, 115, 110, 98, 107, 125, 110, 133, 112, 120, 122, 113, 128, 98, 107, 115, 122, 102, 115, 134, 133, 120, 98, 121, 126, 129, 134, 117, 101, 125, 119, 117, 113, 117, 111, 113, 110, 116, 111, 103, 116, 120, 101, 112, 88, 98, 90, 89, 88, 98, 85, 85, 73, 82, 84, 78, 94, 58, 67, 82, 66, 69, 64, 47, 63, 55, 67, 60, 71, 65, 62, 62, 54, 65, 68, 73, 48, 72, 65, 57, 67, 63, 77, 71, 59, 72, 65, 77, 76, 60, 77, 79, 74, 78, 77, 94, 91, 95, 103, 105, 118, 133, 132, 152, 147, 170, 158, 160, 166, 170, 174, 213, 187, 224, 204, 191, 225, 236, 231, 235, 248, 246, 248, 270, 244, 241, 259, 253, 229, 253, 237, 228, 238, 242, 200, 178, 173, 171, 153, 140, 138, 102, 116, 121, 92, 104, 108, 70, 84, 67, 64, 57, 58, 49, 30, 37, 22, 42, 34, 35, 20, 27, 21, 26, 25, 33, 19, 26, 23, 26, 18, 22, 21, 18, 11, 22, 13, 14, 15, 14, 16, 17, 18, 20, 18, 17, 17, 14, 21, 13, 13, 14, 11, 10, 19, 15, 13, 19, 8, 18, 16, 16, 17, 9, 14, 10, 15, 7, 9, 9, 13, 15, 10, 10, 15, 8, 13, 13, 6, 9, 12, 5, 17, 8, 14, 16, 10, 6, 4, 11, 11, 10, 9, 6, 9, 5, 11, 9, 9, 12, 10, 6, 8, 8, 6, 4, 5, 7, 7, 9, 4, 5, 10], "C_gross": [0.0, 0.0, 0.0, 10439.0, 12062.0, 13616.0, 15265.0, 18340.0, 23663.0, 28064.0, 27901.0, 23602.0, 19436.0, 17519.0, 16317.0, 14296.0, 12127.0, 10253.0, 9055.0, 8646.0, 8391.0, 7844.0, 8007.0, 8145.0, 8591.0, 9016.0, 9629.0, 9775.0, 9602.0, 9154.0, 8738.0, 8608.0, 7955.0, 7955.0, 7792.0, 7322.0, 7313.0, 7157.0, 6916.0, 6924.0, 6560.0, 6525.0, 6471.0, 6713.0, 6650.0, 6794.0, 6722.0, 6912.0, 7008.0, 7288.0, 7664.0, 8022.0, 8287.0, 8635.0, 8483.0, 8948.0, 9342.0, 10762.0, 12459.0, 14496.0, 16578.0, 18075.0, 18516.0, 17521.0, 15587.0, 13508.0, 10855.0, 8705.0, 6867.0, 5727.0, 5067.0, 4602.0, 4462.0, 4250.0, 4227.0, 4191.0, 4059.0, 3930.0, 3637.0, 3611.0, 3538.0, 3556.0, 3342.0, 3322.0, 3377.0, 3397.0, 3504.0, 3546.0, 3745.0, 3878.0, 4167.0, 4382.0, 4567.0, 4543.0, 4429.0, 4256.0, 4039.0, 3582.0, 3276.0, 2922.0, 2665.0, 2347.0, 2144.0, 1905.0, 1831.0, 1674.0, 1745.0, 1642.0, 1709.0, 1607.0, 1619.0, 1672.0, 1659.0, 1623.0, 1673.0, 1641.0, 1633.0, 1651.0, 1608.0, 1541.0, 1583.0, 1519.0, 1508.0, 1494.0, 1487.0, 1531.0, 1537.0, 1510.0, 1602.0, 1601.0, 1648.0, 1782.0, 1707.0, 1650.0, 1792.0, 1746.0, 1727.0, 1735.0, 1656.0, 1689.0, 1724.0, 1627.0, 1702.0, 1817.0, 1826.0, 1904.0, 1921.0, 1932.0, 1997.0, 2007.0, 1912.0, 1930.0, 1857.0, 1845.0, 1708.0, 1584.0, 1551.0, 1628.0, 1636.0, 1577.0, 1677.0, 1769.0, 1980.0, 2020.0, 2168.0, 2374.0, 2497.0, 2763.0, 2866.0, 2942.0, 3070.0, 3113.0, 3027.0, 3049.0, 2882.0, 2611.0, 2484.0, 2301.0, 1914.0, 1804.0, 1636.0, 1382.0, 1271.0, 1129.0, 1026.0, 945.0, 856.0, 890.0, 828.0, 812.0, 853.0, 826.0, 826.0, 797.0, 798.0, 797.0, 763.0, 793.0, 805.0, 855.0, 804.0, 810.0, 830.0, 821.0, 818.0, 839.0, 874.0, 913.0, 934.0, 911.0, 955.0, 978.0, 1022.0, 1010.0, 1073.0, 1065.0, 1068.0, 1038.0, 959.0, 985.0, 940.0, 1039.0, 943.0, 846.0, 940.0, 846.0, 827.0, 872.0, 834.0, 820.0, 835.0, 770.0, 783.0, 821.0, 841.0, 807.0, 765.0, 740.0, 818.0, 757.0, 718.0, 723.0, 707.0, 675.0, 682.0, 718.0, 663.0, 672.0, 731.0, 660.0, 706.0, 704.0, 690.0, 754.0, 701.0, 761.0, 778.0, 831.0, 875.0, 887.0, 951.0, 917.0, 984.0, 1026.0, 1083.0, 1176.0, 1189.0, 1299.0, 1360.0, 1360.0, 1511.0, 1439.0, 1448.0, 1523.0, 1502.0, 1502.0, 1528.0, 1476.0, 1466.0, 1321.0, 1394.0, 1302.0, 1253.0, 1209.0, 1167.0, 1168.0, 1083.0, 1113.0, 1117.0, 1160.0, 1095.0, 1114.0, 1057.0, 1038.0, 949.0, 868.0, 826.0, 812.0, 739.0, 646.0, 604.0, 551.0, 503.0, 441.0, 391.0, 379.0, 316.0, 325.0, 298.0, 285.0, 241.0, 226.0, 246.0, 256.0, 219.0, 219.0, 237.0, 251.0, 259.0, 243.0, 223.0, 281.0, 253.0, 247.0, 225.0, 234.0, 226.0, 249.0, 273.0, 280.0, 250.0, 249.0, 268.0, 232.0, 232.0, 247.0, 240.0, 242.0, 255.0, 219.0, 220.0, 217.0, 219.0, 213.0, 223.0, 205.0, 188.0, 216.0, 194.0, 206.0, 204.0, 200.0, 194.0, 188.0, 153.0, 190.0, 167.0, 167.0, 178.0, 180.0, 194.0, 172.0, 156.0, 156.0, 170.0, 152.0, 179.0, 180.0, 174.0, 158.0, 199.0, 166.0, 190.0, 166.0, 186.0, 170.0, 153.0, 179.0, 159.0, 139.0, 158.0, 154.0, 163.0, 161.0, 163.0, 153.0, 156.0, 165.0, 180.0, 177.0, 174.0, 161.0, 144.0, 162.0, 147.0, 136.0, 158.0, 152.0, 152.0, 160.0, 140.0, 131.0, 153.0, 127.0, 148.0, 140.0, 148.0, 144.0, 160.0, 149.0, 156.0, 150.0, 151.0, 144.0, 157.0, 150.0, 149.0, 142.0, 157.0, 141.0, 143.0, 147.0, 175.0, 179.0, 172.0, 165.0, 139.0, 159.0, 172.0, 172.0, 138.0, 174.0, 190.0, 185.0, 154.0, 139.0, 145.0, 163.0, 160.0, 186.0, 169.0, 171.0, 156.0, 173.0, 175.0, 169.0, 174.0, 167.0, 149.0, 162.0, 172.0, 171.0, 178.0, 170.0, 171.0, 167.0, 152.0, 173.0, 158.0, 179.0, 154.0, 162.0, 171.0, 165.0, 188.0, 181.0, 182.0, 175.0, 169.0, 175.0, 165.0, 211.0, 210.0, 213.0, 204.0, 232.0, 229.0, 241.0, 207.0, 231.0, 224.0, 232.0, 242.0, 232.0, 254.0, 217.0, 239.0, 279.0, 247.0, 221.0, 220.0, 209.0, 193.0, 207.0, 219.0, 188.0, 192.0, 201.0, 171.0, 161.0, 148.0, 156.0, 162.0, 174.0, 151.0, 132.0, 123.0, 135.0, 137.0, 113.0, 114.0, 124.0, 132.0, 126.0, 114.0, 116.0, 114.0, 107.0, 118.0, 98.0, 98.0, 114.0, 105.0, 109.0, 94.0, 89.0, 87.0, 112.0, 92.0, 112.0, 96.0, 109.0, 105.0, 128.0, 106.0, 97.0, 107.0, 104.0, 95.0, 98.0, 99.0, 91.0, 96.0, 91.0, 89.0, 101.0, 80.0, 104.0, 92.0, 116.0, 102.0, 100.0, 90.0, 97.0, 103.0, 94.0, 108.0, 99.0, 92.0, 99.0, 88.0, 100.0, 111.0, 100.0, 112.0, 87.0, 102.0, 96.0, 96.0, 124.0, 77.0, 100.0, 97.0, 93.0, 96.0, 122.0, 92.0, 80.0, 97.0, 112.0, 102.0, 101.0, 85.0, 99.0, 89.0, 104.0, 100.0, 89.0, 92.0, 104.0, 106.0, 95.0, 98.0, 112.0, 83.0, 95.0, 93.0, 103.0, 96.0, 103.0, 98.0, 110.0, 94.0, 103.0, 99.0, 98.0, 91.0, 84.0, 111.0, 92.0, 127.0, 98.0, 103.0, 124.0, 111.0, 105.0, 101.0, 104.0, 93.0, 117.0, 101.0, 110.0, 116.0, 107.0, 116.0, 135.0, 104.0, 137.0, 138.0, 151.0, 137.0, 159.0, 121.0, 146.0, 150.0, 153.0, 160.0, 160.0, 168.0, 157.0, 186.0, 161.0, 180.0, 150.0, 169.0, 193.0, 202.0, 150.0, 183.0, 150.0, 181.0, 166.0, 151.0, 148.0, 145.0, 144.0, 147.0, 151.0, 167.0, 151.0, 125.0, 152.0, 122.0, 137.0, 122.0, 119.0, 123.0, 124.0, 135.0, 135.0, 129.0, 117.0, 128.0, 117.0, 112.0, 100.0, 110.0, 127.0, 112.0, 136.0, 114.0, 122.0, 124.0, 115.0, 130.0, 100.0, 109.0, 117.0, 124.0, 104.0, 117.0, 136.0, 135.0, 122.0, 99.0, 123.0, 128.0, 131.0, 136.0, 119.0, 102.0, 127.0, 121.0, 119.0, 115.0, 119.0, 113.0, 115.0, 112.0, 118.0, 112.0, 105.0, 118.0, 122.0, 103.0, 114.0, 90.0, 100.0, 91.0, 90.0, 90.0, 100.0, 87.0, 87.0, 74.0, 84.0, 86.0, 79.0, 95.0, 60.0, 69.0, 83.0, 67.0, 70.0, 66.0, 48.0, 65.0, 57.0, 68.0, 61.0, 72.0, 66.0, 64.0, 64.0, 56.0, 66.0, 69.0, 75.0, 49.0, 73.0, 67.0, 59.0, 68.0, 64.0, 78.0, 72.0, 60.0, 74.0, 66.0, 78.0, 78.0, 61.0, 78.0, 80.0, 75.0, 79.0, 78.0, 95.0, 92.0, 97.0, 105.0, 106.0, 120.0, 134.0, 133.0, 154.0, 149.0, 172.0, 160.0, 163.0, 169.0, 173.0, 176.0, 216.0, 190.0, 226.0, 206.0, 193.0, 227.0, 239.0, 234.0, 238.0, 250.0, 249.0, 251.0, 273.0, 247.0, 244.0, 262.0, 256.0, 231.0, 256.0, 240.0, 230.0, 240.0, 244.0, 202.0, 181.0, 175.0, 173.0, 154.0, 141.0, 140.0, 104.0, 118.0, 122.0, 93.0, 105.0, 109.0, 71.0, 85.0, 68.0, 65.0, 58.0, 59.0, 50.0, 31.0, 38.0, 23.0, 43.0, 35.0, 36.0, 21.0, 28.0, 22.0, 27.0, 26.0, 34.0, 20.0, 27.0, 24.0, 27.0, 19.0, 23.0, 22.0, 19.0, 12.0, 23.0, 14.0, 15.0, 16.0, 15.0, 17.0, 17.0, 19.0, 20.0, 18.0, 18.0, 18.0, 15.0, 21.0, 14.0, 14.0, 15.0, 12.0, 11.0, 19.0, 16.0, 14.0, 19.0, 9.0, 18.0, 16.0, 17.0, 18.0, 10.0, 15.0, 11.0, 15.0, 8.0, 10.0, 10.0, 14.0, 15.0, 11.0, 11.0, 15.0, 9.0, 13.0, 14.0, 7.0, 10.0, 13.0, 6.0, 18.0, 8.0, 15.0, 17.0, 11.0, 7.0, 4.0, 12.0, 12.0, 11.0, 10.0, 7.0, 10.0, 6.0, 12.0, 10.0, 10.0, 13.0, 11.0, 7.0, 9.0, 9.0, 7.0, 5.0, 6.0, 8.0, 8.0, 10.0, 5.0, 5.0, 10.0], "C_bg": [141.97, 148.93, 152.59, 164.5, 184.53, 192.47, 190.12, 175.26, 171.43, 172.08, 172.23, 163.16, 167.26, 158.21, 144.79, 145.77, 146.05, 146.49, 151.65, 153.22, 155.68, 159.33, 164.73, 160.42, 155.37, 158.78, 161.31, 162.68, 163.73, 165.45, 159.96, 157.52, 154.34, 156.04, 159.69, 150.37, 155.84, 157.03, 155.87, 149.6, 155.15, 161.55, 159.09, 157.65, 155.98, 151.72, 142.22, 148.12, 144.05, 143.24, 145.15, 142.91, 140.77, 141.3, 141.34, 142.4, 146.49, 146.91, 152.13, 154.25, 153.74, 153.83, 146.31, 138.55, 131.41, 124.92, 120.21, 114.15, 113.29, 114.24, 111.83, 111.14, 110.39, 106.35, 109.09, 110.66, 106.7, 107.59, 107.83, 107.72, 106.3, 99.22, 96.98, 96.45, 92.67, 96.05, 88.01, 88.91, 90.66, 89.94, 90.08, 89.23, 86.92, 90.15, 90.16, 90.42, 90.21, 87.78, 85.83, 85.38, 84.06, 79.4, 75.48, 75.16, 71.83, 67.63, 68.64, 68.95, 67.1, 65.24, 65.52, 62.09, 63.79, 59.52, 61.45, 61.71, 59.8, 59.27, 60.76, 57.47, 54.72, 57.21, 55.19, 55.19, 54.82, 56.27, 55.52, 55.69, 54.12, 53.9, 53.07, 53.54, 51.5, 55.46, 50.21, 50.95, 52.47, 54.82, 54.41, 54.03, 54.39, 54.69, 53.17, 52.88, 56.12, 50.32, 53.37, 57.8, 52.34, 58.07, 54.62, 52.99, 50.89, 47.34, 47.9, 47.29, 44.8, 43.59, 43.54, 43.4, 42.78, 41.72, 43.17, 40.01, 41.79, 43.15, 42.29, 43.4, 42.35, 41.02, 41.28, 41.32, 43.2, 44.98, 44.21, 45.1, 45.04, 43.71, 43.78, 45.17, 44.34, 43.77, 40.59, 40.27, 39.32, 37.34, 35.31, 33.91, 34.64, 34.13, 33.35, 33.04, 30.33, 32.06, 33.85, 34.23, 33.64, 29.5, 30.76, 30.05, 30.13, 29.4, 31.83, 30.7, 29.85, 30.68, 31.9, 29.66, 29.42, 32.07, 32.22, 28.58, 32.2, 33.69, 30.46, 28.49, 30.42, 30.11, 31.43, 32.49, 29.66, 26.75, 27.04, 26.74, 27.9, 30.68, 28.22, 28.76, 28.06, 27.26, 27.87, 26.54, 27.39, 27.91, 28.16, 26.86, 27.56, 26.83, 24.64, 28.05, 26.05, 24.79, 24.25, 25.1, 25.08, 25.02, 25.52, 24.83, 23.13, 27.19, 25.84, 25.7, 23.59, 23.6, 23.65, 24.27, 22.52, 23.48, 23.78, 25.3, 24.75, 24.77, 25.27, 24.68, 24.3, 24.2, 23.55, 21.97, 23.34, 22.48, 23.2, 23.33, 22.58, 23.41, 23.42, 25.08, 23.86, 24.28, 24.73, 23.73, 23.3, 23.18, 23.23, 22.99, 21.35, 22.8, 22.35, 21.38, 24.04, 22.38, 20.74, 21.26, 22.06, 23.36, 22.38, 22.04, 20.49, 18.32, 20.96, 20.7, 22.48, 18.61, 19.06, 20.7, 19.33, 19.57, 19.27, 20.09, 19.51, 19.14, 19.68, 20.14, 18.17, 20.06, 18.13, 17.85, 18.49, 16.96, 17.35, 16.86, 17.68, 16.82, 18.01, 18.33, 17.37, 17.74, 17.43, 16.96, 17.43, 18.73, 18.31, 16.66, 19.63, 18.0, 19.77, 19.44, 19.6, 19.13, 18.0, 17.92, 18.96, 17.41, 17.34, 16.39, 17.41, 18.76, 17.51, 17.4, 17.4, 16.15, 14.41, 13.19, 16.63, 16.92, 16.3, 16.89, 15.16, 13.44, 15.14, 16.31, 14.3, 14.42, 15.99, 15.27, 13.59, 13.96, 14.25, 13.46, 12.32, 12.14, 12.94, 12.85, 13.02, 11.01, 11.8, 12.01, 12.58, 13.7, 13.35, 12.59, 12.24, 12.03, 13.11, 12.37, 11.79, 11.37, 12.53, 12.09, 11.93, 10.67, 11.26, 11.37, 10.18, 11.06, 13.19, 12.84, 10.92, 11.32, 10.31, 10.48, 9.42, 8.93, 8.9, 9.23, 10.05, 11.4, 11.7, 11.24, 10.12, 10.72, 10.92, 10.66, 10.24, 11.57, 12.17, 11.14, 11.3, 11.63, 11.68, 12.4, 12.07, 13.16, 13.85, 12.68, 14.34, 15.6, 17.3, 18.12, 16.25, 18.78, 19.21, 17.87, 19.74, 21.12, 20.14, 20.11, 22.75, 22.78, 23.09, 22.25, 22.53, 23.86, 23.14, 21.87, 20.49, 19.39, 17.59, 18.0, 16.84, 15.55, 13.22, 13.05, 12.82, 11.5, 9.94, 9.21, 8.98, 8.0, 7.06, 6.79, 6.44, 7.21, 7.13, 5.77, 6.26, 5.12, 5.43, 5.44, 4.62, 5.09, 4.97, 5.21, 5.33, 4.31, 5.23, 4.78, 3.82, 5.21, 4.94, 4.82, 4.77, 4.28, 4.47, 4.99, 5.64, 5.19, 5.28, 4.48, 4.22, 3.75, 3.86, 4.74, 5.06, 4.92, 4.02, 5.03, 4.77, 3.72, 5.09, 4.92, 4.57, 4.57, 4.13, 4.42, 4.47, 4.44, 4.26, 3.69, 3.34, 4.25, 4.25, 4.42, 4.73, 4.53, 4.91, 5.23, 5.61, 3.73, 4.2, 5.38, 5.05, 4.81, 5.12, 4.8, 5.86, 5.7, 4.36, 5.39, 5.93, 5.98, 5.37, 5.4, 5.95, 5.54, 5.41, 3.49, 5.99, 5.67, 4.79, 4.44, 5.15, 4.62, 4.31, 4.23, 4.93, 4.14, 4.64, 3.1, 3.6, 3.17, 4.04, 3.66, 2.85, 2.98, 3.52, 3.31, 3.23, 4.2, 3.65, 3.73, 3.54, 3.56, 3.43, 3.46, 3.45, 3.6, 2.87, 2.75, 2.27, 3.96, 3.26, 2.64, 2.78, 2.49, 2.83, 3.06, 2.79, 2.38, 3.38, 1.76, 2.47, 2.55, 2.47, 2.86, 2.82, 2.33, 2.93, 3.1, 2.62, 2.1, 2.33, 2.86, 2.83, 3.01, 2.43, 2.32, 2.58, 2.6, 2.72, 2.82, 2.67, 2.78, 2.58, 2.86, 2.15, 2.45, 2.78, 2.91, 2.74, 1.78, 2.67, 2.81, 2.33, 2.21, 2.11, 2.81, 3.01, 2.6, 2.32, 1.98, 2.34, 2.5, 2.34, 2.33, 2.94, 2.75, 2.54, 2.58, 2.81, 2.43, 2.57, 2.79, 3.11, 2.52, 3.86, 3.5, 2.73, 2.72, 2.93, 2.79, 3.02, 2.85, 2.95, 2.25, 3.22, 2.19, 3.08, 2.45, 2.56, 2.5, 2.68, 2.78, 2.71, 3.02, 2.4, 2.66, 2.14, 2.9, 2.66, 2.78, 3.28, 2.8, 3.28, 2.91, 2.65, 2.42, 2.36, 3.16, 2.56, 3.54, 2.42, 2.39, 2.26, 2.31, 2.36, 2.42, 2.63, 2.35, 2.36, 2.62, 2.02, 2.09, 1.92, 1.62, 2.15, 2.06, 2.12, 2.05, 2.18, 1.97, 2.05, 2.0, 2.27, 2.05, 1.46, 2.15, 1.66, 1.61, 2.13, 1.58, 1.48, 1.8, 1.77, 2.1, 2.1, 2.36, 1.71, 1.77, 1.86, 1.95, 1.4, 1.58, 1.8, 1.95, 1.7, 1.75, 1.89, 1.63, 1.41, 1.04, 1.84, 2.25, 1.7, 1.8, 1.48, 1.86, 1.51, 1.36, 1.49, 1.58, 1.57, 1.48, 0.92, 1.31, 1.74, 1.47, 1.62, 1.64, 1.12, 1.43, 1.12, 1.46, 1.74, 1.77, 1.55, 1.34, 1.21, 1.73, 1.29, 1.06, 1.73, 1.53, 0.59, 1.05, 1.02, 0.99, 1.47, 1.71, 1.42, 1.29, 1.53, 1.37, 1.24, 1.41, 1.45, 1.45, 1.15, 1.37, 1.39, 1.84, 1.62, 1.34, 1.62, 1.1, 1.14, 1.61, 1.65, 1.94, 1.88, 2.58, 2.63, 2.82, 2.15, 2.53, 2.82, 2.42, 2.19, 2.22, 2.05, 2.51, 2.59, 3.03, 2.47, 2.66, 3.19, 3.05, 2.55, 2.69, 3.03, 3.03, 2.27, 2.65, 2.75, 1.82, 2.5, 2.03, 2.3, 2.56, 1.99, 1.8, 1.45, 1.22, 1.66, 1.93, 1.51, 1.1, 1.21, 1.06, 1.08, 1.07, 1.17, 1.34, 0.89, 1.02, 0.52, 1.36, 1.04, 0.52, 1.01, 1.34, 1.08, 0.83, 0.69, 0.76, 0.65, 0.61, 0.64, 0.8, 0.68, 0.75, 0.68, 0.64, 0.78, 0.81, 0.75, 0.85, 0.82, 1.08, 0.99, 0.6, 1.03, 0.81, 0.72, 0.37, 0.98, 0.3, 0.27, 0.85, 0.96, 0.56, 0.49, 0.91, 0.88, 0.7, 0.68, 0.55, 0.44, 0.73, 0.59, 0.37, 0.55, 0.5, 0.46, 0.7, 0.64, 0.74, 0.93, 0.84, 0.48, 0.61, 0.99, 0.77, 1.02, 0.38, 0.94, 0.73, 0.4, 0.56, 0.35, 1.02, 0.58, 0.73, 0.76, 0.91, 0.54, 0.45, 0.71, 0.92, 0.78, 0.8, 0.46, 0.9, 0.96, 0.67, 0.86, 0.89, 0.9, 0.8, 0.89, 0.88, 1.0, 0.76, 0.88, 0.67, 0.59, 0.61, 0.57, 0.68, 0.57, 0.65, 0.59, 0.89, 0.76, 0.36, 0.0], "has_background": true, "default_y_units": "cps", "t_sample": 4360.0, "C_net_smooth": [0.0, -880.7143, 2504.8286, 7912.2, 12602.0571, 13323.2, 15121.0286, 18504.6, 23532.4571, 27542.9714, 27402.3429, 23619.4286, 19584.8571, 17361.7714, 15980.1714, 14170.9143, 11986.7429, 10128.5143, 8968.6571, 8476.0286, 8111.3143, 7832.4286, 7752.6, 8041.5714, 8388.1714, 8932.1714, 9398.9143, 9621.0857, 9414.8571, 8994.8286, 8667.9143, 8280.9714, 7970.7143, 7740.3714, 7557.7714, 7285.5714, 7101.6286, 6976.1714, 6843.4857, 6658.5429, 6494.6571, 6308.2286, 6389.2286, 6459.7714, 6573.8857, 6567.0, 6647.3714, 6713.0, 6894.2571, 7146.6286, 7516.6, 7857.3143, 8210.7143, 8348.5429, 8496.8, 8652.3143, 9355.3429, 10544.2, 12338.3714, 14370.8, 16409.5143, 17914.6571, 18293.8857, 17356.9714, 15560.4857, 13253.8286, 10844.3714, 8540.7714, 6805.6, 5619.5143, 4919.0, 4536.0, 4296.7143, 4182.1429, 4108.0571, 4065.7714, 3973.3429, 3771.3429, 3592.6, 3464.1714, 3472.6286, 3391.6, 3291.8, 3226.1714, 3261.9714, 3327.6571, 3381.5429, 3495.4857, 3616.5429, 3826.2286, 4053.6857, 4312.6286, 4453.2571, 4461.4857, 4340.1143, 4183.9143, 3899.0286, 3544.4857, 3160.3429, 2862.7143, 2553.1429, 2295.8571, 2037.9714, 1869.2571, 1711.4286, 1666.0857, 1612.4857, 1631.8, 1588.7714, 1571.5714, 1557.5429, 1595.1714, 1591.3143, 1585.3714, 1588.6857, 1588.5143, 1580.4571, 1580.4286, 1540.2286, 1513.3143, 1495.0857, 1481.6286, 1446.6571, 1436.3429, 1443.1429, 1467.2, 1468.1429, 1485.7143, 1517.1429, 1556.2571, 1623.0286, 1684.2857, 1657.1429, 1646.0, 1688.6857, 1714.1143, 1684.0857, 1654.1143, 1627.9714, 1637.2286, 1632.0286, 1610.1429, 1649.8571, 1735.3714, 1798.7143, 1836.0, 1867.0571, 1891.5714, 1936.1714, 1928.6857, 1892.2286, 1846.4, 1835.7429, 1769.0286, 1665.8286, 1542.1429, 1522.8, 1568.3143, 1573.1429, 1567.3429, 1609.2286, 1761.9714, 1889.5143, 2006.9143, 2134.2286, 2299.9714, 2499.9143, 2682.6286, 2828.8, 2919.3429, 3021.2857, 3047.5714, 3029.6857, 2971.9429, 2823.3429, 2604.6571, 2434.7143, 2202.9143, 1939.6857, 1733.2, 1569.3714, 1373.3143, 1208.4857, 1096.5429, 988.2857, 894.2, 851.0, 824.6286, 804.7429, 789.5714, 800.7143, 806.9714, 785.0286, 773.0571, 764.2571, 751.4286, 745.8, 750.2857, 791.9143, 799.0286, 791.8286, 779.8857, 792.3429, 791.2857, 790.0571, 807.9143, 843.6286, 883.2571, 892.4, 896.6571, 912.6286, 957.8286, 972.3429, 1000.8571, 1022.9429, 1047.1143, 1036.3714, 993.0857, 956.1143, 919.9143, 957.6571, 965.7143, 916.5143, 867.9429, 856.2, 840.0286, 809.2857, 821.9143, 814.7429, 802.2571, 784.7143, 760.8286, 754.9714, 792.5714, 806.2286, 781.2, 732.2, 741.5429, 757.0857, 742.2857, 698.8571, 692.2571, 678.2857, 655.9143, 666.4286, 669.0857, 651.8286, 661.7429, 669.8571, 669.7714, 662.0, 673.9714, 689.9143, 693.7429, 710.0, 717.1143, 765.4571, 806.0286, 841.8286, 882.2286, 896.0, 919.8571, 944.6857, 1002.8857, 1070.4857, 1126.8, 1193.2857, 1264.6571, 1318.5714, 1387.6286, 1430.2286, 1443.2571, 1437.6, 1476.2571, 1488.0, 1487.1143, 1484.4571, 1477.2, 1396.0, 1360.0, 1320.1714, 1300.1714, 1226.8286, 1182.9143, 1159.4571, 1117.5714, 1090.4, 1073.2286, 1112.4571, 1108.4286, 1104.1714, 1069.4286, 1053.9429, 999.4857, 930.5143, 850.0286, 812.7714, 782.0857, 716.2857, 635.6286, 576.3429, 534.3143, 479.7143, 421.1143, 380.8286, 341.6, 316.2, 291.7143, 286.4, 256.4857, 225.8, 210.9714, 226.1143, 226.8286, 209.1429, 201.3429, 217.5429, 235.1143, 238.9143, 220.3429, 226.6857, 240.0857, 247.7714, 221.9714, 215.5429, 208.3714, 215.3429, 231.2286, 255.5714, 254.3143, 238.5143, 236.5429, 235.3143, 222.2286, 214.4, 221.4, 223.0, 228.2286, 224.4, 211.5429, 197.4857, 201.2, 199.3429, 202.4857, 199.4857, 185.3143, 181.7429, 183.4, 188.4857, 185.0286, 191.2, 185.7143, 180.6857, 159.8571, 156.2857, 155.2571, 160.2286, 153.9143, 159.7429, 170.5143, 171.8571, 160.3143, 141.7143, 144.6, 145.2857, 150.6857, 157.4571, 168.8857, 155.9143, 162.8, 163.8, 172.9714, 160.7143, 168.9714, 164.6571, 156.9714, 151.3143, 153.8571, 146.1714, 135.0, 137.4286, 146.8857, 147.1714, 151.2286, 148.0, 143.8857, 143.2571, 154.5429, 164.7429, 168.1429, 161.6286, 147.5143, 142.8286, 141.8286, 134.9429, 131.0571, 138.2571, 144.1714, 144.9143, 143.9143, 132.3714, 130.5714, 129.1714, 132.4857, 127.7143, 135.0857, 131.2, 139.7714, 141.6857, 144.8571, 140.4571, 142.4286, 136.5429, 138.3429, 139.4286, 142.0857, 134.4, 137.2, 136.1714, 134.6571, 127.5714, 139.9143, 156.2857, 165.7429, 160.4857, 142.0571, 131.7714, 137.9143, 155.9143, 143.1429, 135.8, 147.6857, 170.6, 160.3143, 137.0857, 119.5143, 124.8286, 132.5429, 147.8, 152.0857, 154.4, 140.0571, 140.9714, 146.6286, 153.7143, 153.7714, 153.6857, 145.7429, 138.2571, 144.3714, 156.0, 161.7714, 161.0571, 161.4286, 160.1429, 153.2857, 153.4571, 152.6571, 163.9429, 158.6286, 157.0, 153.8857, 159.0286, 167.4857, 174.0286, 180.3714, 174.9429, 169.8286, 167.3429, 161.4286, 175.0, 192.7143, 211.0857, 202.9143, 209.2857, 217.4857, 233.6571, 222.2, 218.4571, 214.3429, 224.3143, 228.6, 231.5714, 239.1714, 230.5143, 225.2, 238.5429, 260.3429, 248.1429, 221.7143, 212.3143, 201.6857, 193.5714, 203.1143, 204.2857, 192.5143, 188.4571, 187.6571, 173.3714, 151.8857, 146.9429, 148.6, 161.9429, 163.2286, 149.8286, 127.5714, 122.5143, 130.0571, 127.7429, 115.0857, 109.5714, 119.8286, 125.5429, 119.8857, 112.3429, 109.1143, 106.7143, 108.6571, 105.3429, 97.9714, 96.0857, 102.2286, 106.0857, 98.5143, 91.1714, 80.8571, 90.5429, 93.7143, 99.8857, 94.0857, 100.3429, 96.1143, 109.1143, 110.8571, 105.9714, 96.0571, 98.5143, 96.9714, 92.8286, 92.9714, 91.7714, 90.0286, 88.7429, 86.9143, 89.5714, 85.5143, 89.5714, 86.9429, 101.2857, 101.7714, 104.2571, 92.3143, 90.5143, 93.4, 95.0571, 97.9429, 98.7429, 96.3714, 91.6857, 88.7429, 89.4857, 96.0, 102.0857, 106.1714, 96.9143, 95.3429, 91.0286, 93.9429, 103.8571, 99.6, 94.2286, 86.6286, 95.8, 89.8, 101.4857, 105.7143, 94.7429, 81.0, 93.9143, 104.8571, 104.7143, 92.6857, 90.8857, 87.4286, 94.2286, 96.6857, 96.5714, 88.0571, 90.4571, 100.4571, 101.2571, 94.8286, 99.2, 97.4286, 92.7429, 85.8857, 94.9714, 94.7714, 97.8857, 95.2857, 101.3429, 98.6, 98.7143, 95.6286, 98.9714, 94.5429, 85.8571, 90.6, 92.9143, 108.1714, 105.7429, 105.1143, 103.4857, 114.3714, 112.6857, 101.4, 100.0571, 95.2571, 101.3714, 103.0857, 106.9714, 106.6286, 110.2286, 108.2571, 117.7143, 117.0, 119.0, 121.9143, 142.4571, 139.7429, 147.9714, 137.1429, 135.8286, 133.7429, 147.8, 151.0286, 154.8571, 160.6, 157.6286, 167.1143, 166.5429, 174.2857, 160.9714, 159.5714, 164.6286, 192.5429, 183.2286, 172.8571, 156.2571, 167.4857, 164.6286, 165.9143, 149.9714, 144.1429, 142.4, 142.1143, 143.2, 153.0571, 158.2571, 144.4857, 136.8286, 130.8286, 134.1714, 123.8857, 123.2857, 117.2571, 118.8571, 124.2571, 129.2571, 132.2, 123.9143, 121.5143, 119.7429, 118.5143, 106.4857, 101.4286, 109.5714, 115.3143, 123.1143, 119.7143, 121.2571, 117.4286, 118.5714, 121.9143, 114.8857, 108.6286, 103.5714, 117.2286, 114.6286, 109.4571, 114.9143, 131.0857, 133.4286, 115.6286, 108.0286, 114.2286, 127.0286, 131.4, 129.9714, 115.6286, 110.3429, 116.0857, 122.4286, 115.6286, 115.4, 113.9143, 113.6571, 110.6857, 112.9143, 113.6, 109.6286, 107.6286, 114.6286, 114.2571, 111.1143, 100.5143, 98.3714, 91.4, 92.7429, 87.4571, 91.8571, 92.0, 90.2286, 80.0286, 78.2286, 79.6857, 81.3429, 86.9143, 79.3429, 69.6571, 66.8286, 74.5429, 72.6, 67.0286, 59.8, 55.7429, 54.3429, 62.1143, 60.4857, 66.1714, 66.2857, 66.7143, 62.9429, 58.7429, 58.6286, 61.8286, 71.6, 63.4857, 61.6286, 62.5714, 65.9429, 61.3714, 61.5143, 69.0, 72.5429, 69.5429, 65.5143, 64.8, 71.0857, 74.4286, 71.7143, 68.2286, 72.2, 78.3143, 76.5714, 74.8286, 82.2286, 88.4286, 93.5714, 95.6, 100.6857, 107.2286, 118.7714, 128.2857, 139.1143, 143.5143, 156.9429, 160.4, 163.0571, 159.6571, 165.3143, 167.1714, 185.5714, 193.4571, 208.2571, 208.2286, 206.0571, 200.4286, 218.4, 234.4571, 233.1429, 237.0571, 244.3143, 246.2571, 255.2, 258.0857, 250.2571, 244.6857, 254.6286, 247.8571, 242.2, 241.4286, 240.0, 231.1714, 239.2857, 232.9143, 205.9143, 178.9429, 173.4286, 167.5714, 154.2857, 144.3714, 126.9429, 114.2571, 113.0857, 112.4286, 102.6286, 102.7143, 97.0286, 85.1714, 73.0286, 72.4, 61.4286, 59.5714, 56.4571, 45.9143, 37.2, 28.0, 32.2857, 33.4286, 39.3143, 29.6, 26.2571, 21.9429, 24.5143, 23.2571, 28.9429, 26.6571, 25.3429, 21.9714, 25.8286, 22.5714, 21.4286, 20.2857, 21.4286, 15.9429, 16.1429, 16.1714, 16.4286, 13.3143, 14.4, 14.7714, 15.5714, 17.0, 18.5143, 19.1429, 18.4286, 17.3429, 15.5429, 17.2571, 16.8857, 15.5714, 12.8286, 13.0571, 10.8286, 12.6571, 15.7429, 15.7714, 15.6571, 13.6, 14.0857, 13.9714, 17.2857, 16.7714, 14.2571, 12.7714, 10.5714, 13.4286, 11.1429, 10.0, 7.4571, 10.0286, 12.9143, 13.5429, 11.0286, 11.4571, 11.4857, 11.5143, 11.7143, 11.3714, 8.3143, 9.0, 8.6571, 10.9143, 10.4857, 12.7143, 12.7143, 14.8, 10.8571, 5.4, 5.9714, 9.1143, 11.4286, 10.2571, 8.1429, 7.8, 6.4286, 8.0, 8.6, 9.7714, 9.7714, 11.0571, 9.5714, 7.3714, 7.3143, 7.8286, 5.9143, 4.4286, 5.0857, 6.4, 8.1143, 7.1143, 5.2857, 5.6, 8.8], "smooth_method": "savitzky_golay", "smooth_window": 5, "smooth_polyorder": 2, "t_bg": 54000.0, "bg_scale": 0.08074074074074074, "bg_peaks": [{"id": "bg226", "e": 226.2, "label": "Pb-212 238.6", "isotope": "Pb-212", "E_lib": 238.6, "intensity": 99.4, "color": "#7F77DD", "is_top": true}, {"id": "bg344", "e": 343.8, "label": "Ac-228 338.3", "isotope": "Ac-228", "E_lib": 338.3, "intensity": 37.8, "color": "#7F77DD", "is_top": true}, {"id": "bg501", "e": 500.6, "label": "Аннигиляция 511.0", "isotope": "Аннигиляция", "E_lib": 511.0, "intensity": 30.1, "color": "#888780", "is_top": true}, {"id": "bg596", "e": 595.7, "label": "Tl-208 583.2", "isotope": "Tl-208", "E_lib": 583.2, "intensity": 30.1, "color": "#7F77DD", "is_top": true}, {"id": "bg1129", "e": 1128.7, "label": "Bi-214 1120.3", "isotope": "Bi-214", "E_lib": 1120.3, "intensity": 8.9, "color": "#7F77DD", "is_top": false}, {"id": "bg1447", "e": 1446.9, "label": "K-40 1460.8", "isotope": "K-40", "E_lib": 1460.8, "intensity": 53.6, "color": "#1D9E75", "is_top": true}, {"id": "bg1749", "e": 1749.2, "label": "Bi-214 1764.5", "isotope": "Bi-214", "E_lib": 1764.5, "intensity": 6.2, "color": "#7F77DD", "is_top": false}, {"id": "bg2599", "e": 2598.7, "label": "Tl-208 2614.5", "isotope": "Tl-208", "E_lib": 2614.5, "intensity": 6.6, "color": "#7F77DD", "is_top": false}], "C_gross_smooth": [0.0, -894.7714, 2545.2, 8038.8286, 12797.6857, 13515.9714, 15308.6286, 18682.1714, 23703.4571, 27715.1429, 27571.7714, 23786.5429, 19748.8571, 17519.0, 16128.0, 14315.5429, 12132.3143, 10275.9714, 9119.1143, 8629.8, 8266.8857, 7992.8857, 7915.4571, 8201.7429, 8544.8857, 9090.0571, 9560.1714, 9783.9143, 9579.4571, 9158.5429, 8829.1143, 8437.8571, 8125.7429, 7897.4, 7713.8286, 7439.9429, 7255.5714, 7133.6857, 6997.8571, 6810.6857, 6649.9143, 6468.1714, 6549.5143, 6617.6, 6730.1429, 6716.7714, 6793.4857, 6857.6571, 7039.3714, 7290.2286, 7660.6571, 8000.4857, 8352.0571, 8489.2857, 8637.7143, 8795.0, 9500.2286, 10692.4, 12489.6857, 14524.7143, 16564.3714, 18067.2, 18440.8286, 17495.5429, 15691.8286, 13378.9143, 10963.6857, 8655.5429, 6918.7714, 5732.7429, 5031.4286, 4647.1714, 4405.6, 4289.6857, 4216.8, 4175.4, 4081.8, 3878.7429, 3700.8571, 3572.2571, 3577.5143, 3491.8, 3388.7143, 3321.2286, 3357.1143, 3420.4857, 3471.9429, 3584.1429, 3706.8571, 3916.7429, 4143.5143, 4401.1143, 4541.4571, 4550.5429, 4430.3714, 4274.0857, 3988.6857, 3632.5714, 3246.5143, 2947.9714, 2636.3714, 2375.0286, 2113.8286, 1943.4857, 1783.0857, 1735.1143, 1681.0571, 1700.5429, 1655.6857, 1637.5143, 1621.9143, 1659.1429, 1653.3429, 1646.7429, 1649.5143, 1649.9143, 1640.6286, 1640.3714, 1599.7714, 1570.8286, 1550.9429, 1537.4286, 1502.3429, 1491.0857, 1498.4, 1522.9429, 1524.4, 1541.2, 1571.7429, 1609.7429, 1676.7143, 1737.1714, 1710.9429, 1698.6857, 1740.4, 1764.4286, 1736.7714, 1708.1714, 1682.4857, 1691.0571, 1686.4571, 1664.3714, 1703.2, 1789.4857, 1852.1429, 1888.1429, 1920.5714, 1946.4857, 1991.9429, 1984.0286, 1948.1714, 1899.4857, 1885.9714, 1817.2286, 1713.1429, 1589.0571, 1567.9714, 1612.4857, 1616.8, 1610.6857, 1651.8, 1804.7429, 1931.2286, 2048.2, 2175.8, 2342.5429, 2542.6, 2725.1143, 2870.8857, 2960.5143, 3062.0286, 3088.9143, 3072.7714, 3016.2571, 2868.0286, 2649.4, 2479.5429, 2247.0857, 1983.9429, 1777.6857, 1613.9714, 1416.5429, 1250.0857, 1136.4571, 1027.1143, 931.2, 886.0, 859.0571, 839.2286, 823.6571, 834.1429, 838.9429, 816.1429, 804.8, 797.9143, 786.0286, 778.3429, 781.1714, 821.7143, 829.5429, 821.2286, 810.0, 823.3143, 822.4571, 820.4, 839.0, 875.0286, 913.3429, 922.2571, 928.0571, 943.8571, 988.2, 1004.1714, 1033.7429, 1053.4571, 1075.8, 1065.6, 1023.4286, 987.2857, 951.4857, 987.4857, 993.3143, 943.1714, 894.9429, 884.9714, 869.4857, 838.6571, 850.2286, 842.7429, 829.7714, 812.1143, 788.0857, 782.1429, 820.4, 833.9714, 808.8, 759.7714, 768.1143, 783.4571, 768.9143, 725.4571, 717.0, 702.7143, 680.5714, 691.4286, 694.4286, 677.4857, 686.2286, 694.4, 695.3143, 688.7714, 699.3714, 714.4286, 717.5714, 734.0857, 740.8571, 788.6286, 829.1143, 865.8286, 907.0571, 921.0857, 944.8571, 969.7714, 1027.6286, 1094.7429, 1150.8857, 1216.6857, 1287.5143, 1340.8, 1410.2286, 1452.8857, 1466.3429, 1460.6, 1499.0857, 1511.6, 1511.3429, 1508.8, 1501.4571, 1420.5714, 1384.0857, 1343.3429, 1323.0857, 1250.0, 1205.2286, 1181.5714, 1139.7143, 1112.3143, 1095.3429, 1135.1714, 1130.9429, 1125.1714, 1090.5143, 1076.0286, 1022.0571, 953.0286, 871.6, 832.5143, 801.2, 736.2571, 657.4, 597.3143, 554.0, 499.1429, 441.0, 400.8571, 360.8286, 335.8, 311.4571, 306.1429, 276.0, 245.6286, 230.3714, 245.3143, 245.6286, 227.8286, 219.2571, 235.2857, 252.3714, 255.7429, 237.6857, 244.0857, 257.6857, 265.5143, 239.7143, 233.1429, 225.7714, 232.6857, 247.9714, 273.1714, 272.6286, 256.4286, 254.6571, 253.7714, 241.6, 233.3714, 241.1714, 242.4857, 247.3143, 242.4857, 229.8857, 215.7143, 218.8857, 215.8286, 218.8286, 216.7429, 203.7143, 199.9143, 200.6571, 205.3143, 200.8571, 205.0286, 199.8286, 196.6571, 176.8571, 172.9714, 171.5714, 175.1429, 167.6857, 174.4857, 185.9143, 186.2857, 174.7429, 157.0286, 159.7714, 159.4571, 164.6857, 171.2857, 181.8857, 168.0, 174.9714, 176.5429, 186.2286, 173.1143, 180.7429, 176.1429, 169.2286, 164.4, 167.4286, 159.6, 147.6571, 149.6, 159.1429, 159.6571, 163.6571, 159.4857, 155.7429, 155.4, 167.0571, 176.4, 179.4, 172.6286, 158.1714, 153.1714, 153.0, 147.6857, 143.7143, 149.8571, 154.7429, 155.2571, 153.5714, 141.6286, 139.4857, 138.0857, 141.6571, 137.6286, 146.2571, 142.8571, 150.7714, 152.1143, 155.5143, 151.6286, 153.0, 147.3143, 149.8286, 151.3429, 153.2571, 145.5714, 148.9429, 148.2571, 146.5714, 139.7429, 153.0, 169.7714, 179.1714, 174.5714, 157.8, 149.1143, 154.9714, 173.2857, 161.2857, 154.6286, 166.3714, 190.3429, 180.9714, 157.1714, 140.2, 147.0571, 155.8857, 170.4571, 174.5143, 177.4, 163.7143, 164.2286, 168.3714, 173.9714, 172.6, 171.9429, 163.4857, 155.5143, 159.7714, 169.6857, 174.6, 173.9714, 173.2571, 170.3143, 162.4571, 162.2, 160.6571, 171.2, 165.2, 163.5143, 160.6286, 165.8571, 173.8286, 179.6857, 185.6286, 179.8571, 174.8286, 172.3429, 166.4286, 180.0, 197.8, 215.7429, 207.4286, 214.0286, 222.2286, 238.1714, 226.8571, 223.5429, 219.4286, 229.0571, 232.7714, 235.6571, 244.2571, 236.0857, 230.6286, 243.2, 264.6, 252.0571, 225.6286, 216.5714, 206.4286, 198.7429, 207.7714, 208.8, 197.2571, 193.2, 192.1714, 178.0286, 156.9714, 152.0286, 153.3429, 166.2, 167.1429, 153.8286, 131.5714, 126.6, 133.7143, 131.2571, 118.7429, 113.5714, 124.0857, 130.2857, 124.9714, 117.2571, 114.5429, 111.9429, 113.1714, 109.4286, 102.7143, 101.1714, 107.2286, 111.0, 103.7714, 97.0857, 86.3429, 95.2286, 98.5429, 105.8, 99.9143, 105.5143, 101.2857, 114.9429, 116.8571, 110.4571, 100.2571, 103.6571, 103.0571, 97.7429, 97.4, 96.5143, 94.8571, 92.9143, 91.1714, 93.9714, 90.2857, 93.6286, 90.8857, 104.5143, 105.3714, 108.0, 96.1429, 93.6857, 96.6571, 98.5429, 101.2, 101.9143, 100.1143, 95.7714, 92.7429, 93.5714, 99.7429, 105.3429, 109.0, 100.2571, 98.8286, 94.4571, 96.4286, 106.7143, 102.7429, 97.6571, 89.6286, 98.4571, 92.3143, 104.1429, 108.8857, 97.4, 83.6, 96.3143, 107.1143, 106.9714, 95.0857, 93.4857, 90.1714, 96.9714, 99.2, 99.2286, 91.2286, 93.2, 102.6286, 103.4286, 97.5714, 102.3714, 100.1714, 94.9143, 88.0571, 97.7143, 97.8571, 100.8857, 98.2857, 104.3429, 101.6, 101.8, 98.3714, 101.1429, 96.7143, 88.6, 93.7714, 95.5714, 110.6857, 108.4857, 107.9429, 105.7429, 116.2, 114.9429, 104.1429, 103.2286, 98.0, 103.6286, 105.0, 108.9714, 108.6286, 112.1429, 110.5143, 120.4571, 120.0857, 122.0, 125.0, 145.1143, 142.2571, 150.6286, 140.2286, 138.7429, 137.0857, 151.2857, 154.3714, 157.7714, 163.6, 160.6286, 170.1143, 169.5429, 177.3714, 163.6286, 162.1714, 166.9429, 195.2286, 185.5429, 175.4571, 158.9143, 170.5714, 167.6286, 168.9143, 153.0571, 146.8, 145.0, 144.4286, 145.8, 155.7143, 161.3429, 147.4857, 139.8286, 133.8286, 137.1714, 126.9714, 126.0286, 119.4286, 121.0286, 126.9143, 132.7714, 135.4286, 126.5143, 123.3429, 121.7429, 120.5143, 108.4, 103.7714, 112.0571, 117.5714, 125.3714, 122.2, 123.6, 119.3429, 120.5714, 123.9143, 116.8857, 110.6286, 105.5714, 119.2286, 116.6286, 111.4571, 116.9143, 133.0857, 135.5143, 117.2857, 109.5429, 115.8857, 129.1143, 133.4, 132.0571, 117.2857, 111.8571, 117.7429, 124.5143, 117.6286, 117.4, 115.9143, 115.6571, 112.6857, 115.0, 115.2571, 111.1429, 109.2857, 116.7143, 116.2571, 113.1143, 102.5143, 100.4571, 93.1429, 93.9143, 88.6286, 93.6, 94.0857, 92.3143, 81.6857, 79.7429, 81.4286, 83.1714, 88.0857, 80.5143, 71.4857, 68.6571, 75.8, 73.4286, 68.3714, 61.2, 57.3429, 56.0857, 63.9429, 61.7429, 67.0857, 67.2, 67.9714, 64.6857, 60.9143, 60.3714, 63.0, 72.8571, 64.9714, 62.8857, 63.7429, 67.7714, 63.2, 62.7714, 69.9143, 73.5429, 70.4571, 66.8571, 66.2857, 72.3429, 75.6857, 73.2, 69.5714, 73.1143, 79.3143, 77.5714, 75.8286, 83.2286, 89.3429, 94.8286, 97.4286, 102.4286, 108.8286, 120.1714, 129.5429, 140.2857, 145.2571, 159.0286, 162.3143, 165.3143, 162.4, 168.4857, 169.8286, 188.0857, 196.2, 211.0857, 210.4857, 207.9714, 202.3429, 220.6571, 237.2, 236.3143, 239.7143, 246.8286, 248.9143, 258.2857, 261.0857, 253.2571, 247.6857, 257.7143, 250.5143, 244.7143, 244.1714, 242.8286, 233.4286, 241.2, 234.8286, 208.2571, 181.4286, 175.8571, 169.2286, 155.4571, 145.5429, 128.6857, 116.4286, 114.8286, 113.6857, 103.5429, 103.7143, 98.0286, 86.1714, 74.0286, 73.4, 62.4286, 60.5714, 57.4571, 46.9143, 38.2, 29.0, 33.2857, 34.4286, 40.3143, 30.6, 27.2571, 22.9429, 25.5143, 24.2571, 29.9429, 27.6571, 26.3429, 22.9714, 26.8286, 23.5714, 22.4286, 21.2857, 22.4286, 16.9429, 17.1429, 17.1714, 17.4286, 14.3143, 15.4, 15.8571, 16.2286, 17.6, 18.9143, 19.4, 18.6, 18.0857, 16.7143, 17.9143, 17.4, 16.2286, 13.9143, 14.0571, 11.9143, 13.3143, 16.2571, 16.5143, 16.4, 14.2, 14.4857, 14.2286, 17.4571, 17.5143, 15.3429, 13.7714, 11.6571, 14.0857, 11.6571, 10.6571, 8.5429, 11.1143, 13.5714, 14.0571, 11.7714, 12.2, 12.0857, 11.8286, 12.3143, 12.0286, 9.4, 10.0, 9.6571, 12.0, 11.1429, 13.2286, 13.3714, 15.8857, 11.9429, 6.0571, 6.4857, 9.7714, 12.5143, 11.2571, 9.1429, 8.8, 7.4286, 9.0, 9.6, 10.7714, 10.7714, 12.0571, 10.5714, 8.3714, 8.3143, 8.8286, 6.9143, 5.4286, 6.0857, 7.4, 9.1143, 8.2, 6.0286, 5.8571, 8.7143], "C_bg_smooth": [143.446, 147.0606, 153.5911, 166.2211, 182.6434, 192.8146, 187.912, 177.8391, 171.2954, 172.4006, 169.5634, 167.3351, 164.2514, 157.3537, 147.6931, 144.402, 145.7329, 147.5931, 150.5537, 153.5783, 155.6577, 160.3603, 162.9789, 160.4003, 156.9591, 158.0034, 161.214, 162.6671, 164.4903, 163.8951, 161.1643, 156.7134, 155.0729, 157.0677, 156.0317, 154.384, 154.04, 157.432, 154.1823, 151.9914, 155.042, 159.8709, 160.044, 157.7451, 156.0049, 149.7237, 146.1637, 144.8114, 145.2303, 143.7826, 144.1969, 143.054, 141.2611, 140.8997, 141.2971, 143.1466, 145.1897, 148.3131, 151.4126, 154.0134, 154.7206, 152.4946, 146.868, 138.6211, 131.3157, 125.2851, 119.3803, 115.002, 113.4426, 113.3614, 112.418, 111.2643, 109.25, 107.8946, 108.7823, 109.3966, 108.0611, 107.0929, 107.938, 108.0106, 105.0271, 100.3883, 97.1369, 95.1326, 95.1549, 92.7123, 90.4486, 88.5011, 90.09, 90.384, 89.9617, 88.5897, 88.2709, 89.1017, 90.5191, 90.5083, 89.8286, 87.924, 86.1206, 85.3886, 83.4986, 79.5046, 76.2917, 74.41, 71.4923, 68.6577, 68.2586, 68.6406, 67.1, 65.9257, 64.2609, 63.7991, 61.7954, 61.2377, 60.8183, 61.3629, 60.0494, 59.9077, 59.7211, 57.5231, 55.9586, 55.8146, 55.9546, 54.7974, 55.3523, 55.658, 56.0154, 55.1971, 54.5529, 53.5683, 53.5603, 52.484, 53.5331, 52.8534, 51.9594, 50.4991, 52.782, 54.2731, 54.5883, 54.1594, 54.4723, 54.2777, 53.2343, 54.1546, 53.5091, 52.4937, 53.6957, 55.0271, 55.8929, 55.3811, 55.7591, 52.8777, 50.3294, 48.2691, 47.5083, 46.9583, 45.0811, 43.6869, 43.4663, 43.3631, 42.5306, 42.5831, 41.7411, 41.288, 41.4849, 42.6366, 43.0031, 42.8849, 42.3509, 41.3354, 40.9483, 41.6629, 43.2437, 44.4091, 44.7946, 44.9037, 44.7837, 43.9457, 44.0766, 44.654, 44.7986, 43.0551, 41.358, 40.0051, 39.2017, 37.3657, 35.2397, 34.3274, 34.268, 34.1497, 33.6594, 32.2077, 31.2917, 31.8106, 33.6863, 34.4889, 32.6517, 30.8989, 29.8917, 30.4237, 29.6526, 30.3163, 30.9249, 30.9091, 30.0806, 30.8994, 31.102, 30.0517, 29.9583, 31.7186, 31.1623, 30.332, 31.6171, 32.9554, 30.7463, 29.2426, 29.562, 30.6037, 31.5791, 31.8523, 29.7054, 27.356, 26.5394, 26.902, 28.5017, 29.3857, 29.2897, 28.2989, 28.0283, 27.6766, 27.2297, 27.1083, 27.1697, 28.0249, 27.746, 27.4583, 27.2686, 26.2223, 26.1889, 26.5791, 26.5789, 24.7309, 24.5011, 24.8351, 25.0997, 25.2214, 25.3546, 24.2651, 24.6677, 25.6651, 26.68, 25.0769, 24.1189, 23.3763, 23.9474, 23.5826, 23.2443, 23.03, 24.2231, 24.7917, 24.984, 24.8969, 25.024, 24.7854, 24.3771, 24.1614, 23.1849, 22.7466, 22.5694, 22.9926, 23.0389, 23.0943, 22.9966, 22.9926, 24.02, 24.3043, 24.3854, 24.2689, 24.43, 23.9254, 23.2897, 23.2074, 23.2857, 22.51, 22.1626, 22.254, 22.1126, 22.4171, 22.9866, 22.5686, 21.0846, 21.08, 22.3171, 22.8714, 22.7889, 21.8309, 20.0751, 19.4463, 19.8757, 21.7826, 20.9663, 19.7329, 19.1517, 19.944, 19.9103, 19.2434, 19.6283, 19.736, 19.588, 19.2849, 19.7966, 19.3994, 19.3674, 18.9329, 18.6614, 18.0523, 17.8746, 17.5506, 16.9223, 17.304, 17.104, 17.39, 17.7949, 18.0711, 17.766, 17.5231, 17.3803, 17.0637, 17.6391, 18.4694, 17.8506, 17.9517, 18.154, 19.1571, 19.0766, 19.758, 19.5066, 18.9809, 18.1406, 18.244, 18.2931, 17.9611, 16.8934, 16.7749, 17.5206, 18.1883, 17.9189, 17.4283, 17.2183, 16.1286, 14.1417, 14.2143, 15.7686, 16.9303, 16.7843, 16.3877, 15.0674, 14.0709, 15.0286, 15.6277, 14.8134, 14.6823, 15.5554, 15.126, 14.0306, 13.8631, 14.1017, 13.4103, 12.4306, 12.302, 12.6811, 13.1577, 12.384, 11.7266, 11.4297, 12.0743, 12.7694, 13.436, 13.3706, 12.6834, 12.1183, 12.3951, 12.6737, 12.5397, 11.6683, 11.7643, 12.0963, 12.3694, 11.5589, 11.1226, 11.1306, 11.0109, 10.5391, 11.3094, 12.7923, 12.5846, 11.5731, 10.7783, 10.7386, 10.1191, 9.5837, 8.9291, 8.8803, 9.2377, 10.1889, 11.2397, 11.7163, 11.0446, 10.5057, 10.5434, 10.8891, 10.522, 10.6163, 11.4346, 11.8511, 11.4691, 11.2511, 11.51, 11.9089, 12.0409, 12.4377, 13.1291, 13.3229, 13.3589, 13.9911, 15.7851, 17.342, 17.3571, 17.4149, 18.1946, 18.8114, 18.614, 19.5831, 20.676, 20.2763, 20.71, 22.0497, 23.1503, 22.7729, 22.4506, 22.7897, 23.4657, 23.2309, 21.8743, 20.6074, 19.0566, 18.1634, 17.5526, 17.0414, 15.1977, 13.6846, 12.948, 12.6589, 11.4811, 10.06, 9.2889, 8.8051, 8.0137, 7.1783, 6.6229, 6.7117, 7.078, 6.8249, 6.3366, 5.6977, 5.534, 5.3254, 5.2129, 4.9629, 4.8474, 5.0926, 5.2563, 4.9786, 4.8577, 4.8726, 4.6086, 4.4089, 4.7111, 5.102, 4.8569, 4.6303, 4.406, 4.4571, 5.0783, 5.394, 5.4531, 5.0349, 4.6669, 4.088, 3.8014, 3.9903, 4.6174, 5.0943, 4.6654, 4.5214, 4.7163, 4.536, 4.3346, 4.634, 4.9911, 4.6831, 4.402, 4.3134, 4.3231, 4.4897, 4.4546, 4.1871, 3.6531, 3.6151, 3.9714, 4.3451, 4.4731, 4.5809, 4.6783, 4.8449, 5.4391, 5.016, 4.2657, 4.2497, 5.0526, 5.1477, 4.9506, 4.8466, 5.1951, 5.6337, 5.3991, 4.9094, 5.1449, 5.9446, 5.854, 5.4917, 5.5166, 5.7169, 5.8237, 4.7003, 4.6429, 5.1757, 5.7703, 4.838, 4.6826, 4.8277, 4.7443, 4.2637, 4.4717, 4.4971, 4.6637, 4.0049, 3.7043, 3.1543, 3.5797, 3.7511, 3.6129, 3.0129, 3.034, 3.3451, 3.3066, 3.5291, 3.7954, 3.9114, 3.6117, 3.612, 3.5026, 3.4737, 3.4257, 3.5563, 3.3831, 3.0809, 2.45, 2.8777, 3.3574, 3.4134, 2.8003, 2.5871, 2.6443, 2.8, 2.9957, 2.688, 2.8583, 2.6103, 2.438, 2.176, 2.5363, 2.6011, 2.7846, 2.6863, 2.5923, 2.8186, 3.0289, 2.6046, 2.2063, 2.3651, 2.7203, 2.9791, 2.8214, 2.544, 2.3637, 2.4986, 2.6394, 2.7294, 2.7566, 2.7626, 2.6634, 2.7737, 2.5626, 2.4054, 2.3857, 2.7689, 2.9434, 2.4717, 2.2291, 2.436, 2.7371, 2.4431, 2.114, 2.2883, 2.708, 2.9371, 2.6797, 2.2386, 2.1223, 2.2731, 2.4494, 2.34, 2.492, 2.7514, 2.7937, 2.5683, 2.6434, 2.6446, 2.5646, 2.5306, 2.8783, 2.78, 3.0746, 3.4383, 3.5103, 2.8766, 2.7226, 2.8194, 2.9177, 2.8966, 2.9991, 2.6466, 2.7763, 2.5694, 2.8209, 2.5914, 2.7217, 2.4469, 2.5626, 2.6603, 2.7251, 2.8694, 2.7526, 2.6974, 2.3411, 2.512, 2.588, 2.7749, 2.8983, 2.9971, 3.1214, 3.0426, 2.9991, 2.6311, 2.3729, 2.6129, 2.7109, 3.1309, 2.9511, 2.7954, 2.264, 2.2994, 2.2937, 2.3489, 2.4869, 2.5083, 2.4203, 2.4517, 2.3937, 2.2291, 2.0026, 1.8471, 1.8266, 1.9597, 2.15, 2.0677, 2.1246, 2.0797, 2.06, 1.9754, 2.108, 2.1903, 1.9189, 1.8123, 1.8003, 1.7877, 1.7617, 1.8591, 1.7129, 1.5434, 1.6731, 1.89, 1.9903, 2.2509, 2.1209, 1.9071, 1.7143, 1.9123, 1.7777, 1.5766, 1.5303, 1.8189, 1.8617, 1.778, 1.774, 1.8103, 1.684, 1.2806, 1.2869, 1.7551, 2.0631, 1.9297, 1.6123, 1.6986, 1.6577, 1.5829, 1.3943, 1.4677, 1.5731, 1.6051, 1.3249, 1.1197, 1.2954, 1.5806, 1.6131, 1.608, 1.4874, 1.3617, 1.1969, 1.2897, 1.4154, 1.7237, 1.7477, 1.5663, 1.2971, 1.3969, 1.4917, 1.3311, 1.2709, 1.5671, 1.3577, 0.9354, 0.846, 1.0183, 1.098, 1.4306, 1.626, 1.4611, 1.374, 1.4271, 1.3837, 1.3, 1.3654, 1.48, 1.3574, 1.282, 1.2543, 1.5383, 1.6934, 1.6191, 1.5097, 1.3869, 1.2277, 1.2026, 1.478, 1.7597, 1.7934, 2.096, 2.3914, 2.7834, 2.5706, 2.4114, 2.4837, 2.6949, 2.486, 2.2371, 2.1094, 2.2077, 2.36, 2.77, 2.7634, 2.6551, 2.7114, 3.0769, 2.9909, 2.6734, 2.6986, 3.0197, 2.8311, 2.5546, 2.5926, 2.4594, 2.2829, 2.1014, 2.2563, 2.306, 2.386, 2.14, 1.7297, 1.4269, 1.3391, 1.6326, 1.8254, 1.5263, 1.2106, 1.1063, 1.114, 1.0509, 1.0854, 1.2257, 1.178, 1.0966, 0.7474, 0.9031, 1.0634, 1.0186, 0.724, 0.9466, 1.2517, 1.1229, 0.83, 0.732, 0.7051, 0.6714, 0.6049, 0.6803, 0.7246, 0.7486, 0.7071, 0.6817, 0.6777, 0.7534, 0.7903, 0.7963, 0.7891, 0.9109, 1.0209, 0.8983, 0.822, 0.8371, 0.9103, 0.582, 0.6674, 0.6209, 0.4697, 0.3591, 0.7609, 0.8846, 0.6183, 0.5843, 0.8037, 0.8791, 0.7497, 0.6457, 0.5286, 0.5437, 0.6289, 0.5789, 0.4651, 0.4754, 0.4974, 0.5329, 0.6109, 0.6854, 0.7657, 0.8974, 0.7757, 0.5657, 0.6623, 0.8254, 0.9783, 0.7243, 0.728, 0.7154, 0.7334, 0.526, 0.3791, 0.6277, 0.7037, 0.7866, 0.6486, 0.8354, 0.7866, 0.6026, 0.4903, 0.7014, 0.8506, 0.8683, 0.6577, 0.6571, 0.798, 0.8914, 0.796, 0.7931, 0.9097, 0.8666, 0.8506, 0.8454, 0.9417, 0.8963, 0.8809, 0.7814, 0.712, 0.6011, 0.5783, 0.6197, 0.6131, 0.6334, 0.5789, 0.7006, 0.8086, 0.7471, 0.3591, 0.0583]};
+
+ const tbody=document.getElementById('fp-tbody');
+ function renderRows(arr){
+ tbody.innerHTML='';
+ arr.forEach((r)=>{
+ const tr=document.createElement('tr'); tr.className='row'; tr.dataset.peak=r.peak;
+ tr.innerHTML='<td><span class="fp-pill '+r.kls+'">'+r.iso+'</span></td>'+
+ '<td class="fp-num">'+r.line+'</td>'+
+ '<td class="fp-num">'+r.t+'</td>'+
+ '<td class="fp-num">'+r.a+'</td>'+
+ '<td>'+r.cmt+'</td>';
+ tr.addEventListener('click',()=>selectPeak(r.peak));
+ tbody.appendChild(tr);
+ });
+ }
+ renderRows(rows);
+
+ let sortState={col:null, asc:true};
+ document.querySelectorAll('.fp-tbl th').forEach(th=>{
+ th.addEventListener('click',()=>{
+ const col=th.dataset.col;
+ const asc=(sortState.col===col)?!sortState.asc:true; sortState={col,asc};
+ const sorted=rows.slice().sort((a,b)=>{
+ const va=(a[col]||'').toString(); const vb=(b[col]||'').toString();
+ const na=parseFloat(va.replace(/[^0-9.\-]/g,'')); const nb=parseFloat(vb.replace(/[^0-9.\-]/g,''));
+ let cmp=0;
+ if(!isNaN(na)&&!isNaN(nb)){cmp=na-nb;} else {cmp=va.localeCompare(vb,'ru');}
+ return asc?cmp:-cmp;
+ });
+ document.querySelectorAll('.fp-tbl th').forEach(x=>x.classList.remove('sorted','asc'));
+ th.classList.add('sorted'); if(asc) th.classList.add('asc');
+ renderRows(sorted);
+ });
+ });
+
+ // ── .7 / v1.18.18.13 — subtle area fill under spectrum line ──
+ // Возвращает rgba-цвет с очень малой alpha (~7%) — заливка под линией
+ // зрительно отделяет «тело» спектра от фона, но не давит на глаза.
+ function lineFill(hex){
+ if (!hex || typeof hex !== 'string') return 'rgba(128,128,128,0.07)';
+ const h = hex.replace('#','').trim();
+ if (h.length < 6) return 'rgba(128,128,128,0.07)';
+ const r = parseInt(h.substring(0,2), 16);
+ const g = parseInt(h.substring(2,4), 16);
+ const b = parseInt(h.substring(4,6), 16);
+ return 'rgba('+r+','+g+','+b+',0.07)';
+ }
+
+ // ── .2 / v1.18.18.7 — Y-units toggle: cps (default) ↔ counts ──
+ // Default 'cps' (per user feedback). t_sample живёт в CHART.t_sample
+ // (всегда заполнено build_chart_payload). При t≤0 fallback на counts.
+ let yMode = (CHART && CHART.default_y_units === 'counts') ? 'counts' : 'cps';
+ // ── .3 / v1.18.18.8 — smoothing toggle (Savitzky-Golay) ──
+ // smoothOn=true → use CHART.C_*_smooth массивы. Default OFF.
+ let smoothOn = false;
+ function pickArr(rawArr, smoothArr){
+ return (smoothOn && smoothArr && smoothArr.length) ? smoothArr : rawArr;
+ }
+ const T_SAMPLE = (CHART && CHART.t_sample > 0) ? CHART.t_sample : 0;
+ const T_BG = (CHART && CHART.t_bg > 0) ? CHART.t_bg : 0;
+ function effectiveT(viewName){
+ if (viewName === 'bg') return T_BG;
+ return T_SAMPLE; // sample / clean / overlay (overlay disables cps anyway)
+ }
+ function applyUnits(rawVal, t){
+ if (yMode === 'cps' && t > 0) return rawVal / t;
+ return rawVal;
+ }
+ function buildDataPoints(arr, t){
+ // arr — counts array; t — live time for cps conversion; null/zero → counts
+ if (!arr || !arr.length) return [];
+ return E.map((e,i) => ({x:e, y: Math.max(applyUnits(arr[i]||0, t), yMode==='cps' ? 1e-4 : 0.5)}));
+ }
+ // ── .4 / v1.18.18.7 — top-5 → full label; rest → tooltip-only ──
+ // peakList: [{id,e,label,color,is_top}]. is_top=true → line + dot + label;
+ // is_top=false → только тонкий маркер с tooltip on hover.
+ function buildAnnots(peakList, cArr, t){
+ const ann = {};
+ if (!peakList || !peakList.length) return ann;
+ peakList.forEach((p) => {
+ const idx = E.findIndex(v => v >= p.e - 3);
+ const rawC = (idx >= 0 ? Math.max(cArr ? (cArr[idx]||0) : 10, 5) : 10);
+ const cval = applyUnits(rawC, t || T_SAMPLE);
+ const isTop = !!p.is_top;
+ ann['ln_'+p.id] = {
+ type:'line', xMin:p.e, xMax:p.e,
+ borderColor: p.color,
+ borderWidth: isTop ? 1.0 : 0.7,
+ borderDash: isTop ? [3,3] : [2,5],
+ };
+ ann['dot_'+p.id] = {
+ type:'point', xValue:p.e, yValue:cval,
+ radius: isTop ? 5 : 3,
+ backgroundColor: p.color,
+ borderColor: isDark?'#222':'#fff',
+ borderWidth: isTop ? 1.5 : 0.8,
+ };
+ if (isTop){
+ // .4 — yValue фиксированно 1.4·data; chart-context может ещё не
+ // существовать при первом buildAnnots (вызывается ДО new Chart, TDZ).
+ ann['lb_'+p.id] = {
+ type:'label', xValue:p.e, yValue: cval * 1.4,
+ backgroundColor:'transparent', color:p.color,
+ content:p.label, font:{size:10,weight:'500'},
+ padding:2, yAdjust:-14, display:true,
+ };
+ }
+ });
+ return ann;
+ }
+ // Initial data + annots — sample-view, default y-units (cps if t_sample>0).
+ let currentView = 'sample';
+ let currentPeakList = peaks;
+ let currentDataArr = C;
+ const data = buildDataPoints(C, T_SAMPLE);
+ const annots = buildAnnots(peaks, C, T_SAMPLE);
+
+ // .2 — Y-axis range/label depends on yMode (cps default).
+ function yAxisDefaults(){
+ if (yMode === 'cps'){
+ return {
+ title: 'Скорость счёта, имп/с',
+ logMin: 1e-4, logMax: 5e2,
+ labelFmt: (v) => v.toExponential(2) + ' имп/с',
+ };
+ }
+ return {
+ title: 'Счёт, отсч.',
+ logMin: 1, logMax: 200000,
+ labelFmt: (v) => v.toFixed(0) + ' отсч.',
+ };
+ }
+ const yDef0 = yAxisDefaults();
+ const canvas=document.getElementById('fp-sp');
+ const chart=new Chart(canvas.getContext('2d'),{
+ type:'line',
+ data:{datasets:[{label:'счёт',data:data,borderColor:lineC,backgroundColor:lineFill(lineC),borderWidth:1,pointRadius:0,fill:'start',tension:0}]},
+ options:{
+ responsive:true,maintainAspectRatio:false,animation:false,
+ parsing:false,normalized:true,resizeDelay:120,
+ devicePixelRatio:window.devicePixelRatio||1,
+ interaction:{mode:'nearest',intersect:false},
+ scales:{
+ x:{type:'linear',min:20,max:3000,title:{display:true,text:'Энергия, кэВ',color:tickC,font:{size:11}},grid:{color:gridC},ticks:{color:tickC,font:{size:10}}},
+ y:{type:'logarithmic',min:yDef0.logMin,max:yDef0.logMax,title:{display:true,text:yDef0.title,color:tickC,font:{size:11}},grid:{color:gridC},ticks:{color:tickC,font:{size:10}}}
+ },
+ plugins:{
+ legend:{display:false},
+ tooltip:{callbacks:{
+ title:(items)=>items[0].parsed.x.toFixed(1)+' кэВ',
+ label:(item)=>{
+ const v = item.parsed.y;
+ return yMode==='cps' ? v.toExponential(2)+' имп/с' : v.toFixed(0)+' отсч.';
+ },
+ }},
+ annotation:{annotations:annots}
+ }
+ }
+ });
+ canvas.__chartInited = true;
+ // Двойной resize: один сразу, второй через requestAnimationFrame
+ try { chart.resize(); requestAnimationFrame(function(){ chart.resize(); }); } catch(e) {}
+ attachIOSFix(chart, canvas.parentElement);
+
+ let activePeak=null;
+ function selectPeak(id){
+ activePeak=(activePeak===id)?null:id;
+ document.querySelectorAll('.fp-tbl tr.row').forEach(tr=>{ tr.classList.toggle('active', tr.dataset.peak===activePeak); });
+ // .4 — non-top peaks have no 'lb_' annotation; null-check всех keys.
+ // Также используем currentPeakList (а не peaks) — в bg-view это CHART.bg_peaks.
+ const _activeList = currentPeakList || peaks;
+ const _ann = chart.options.plugins.annotation.annotations;
+ _activeList.forEach(p=>{
+ const a=p.id===activePeak;
+ if (_ann['ln_'+p.id]) {
+ _ann['ln_'+p.id].borderWidth = a ? 2.5 : (p.is_top ? 1.0 : 0.7);
+ _ann['ln_'+p.id].borderDash = a ? [] : (p.is_top ? [3,3] : [2,5]);
+ }
+ if (_ann['dot_'+p.id]) {
+ _ann['dot_'+p.id].radius = a ? 8 : (p.is_top ? 5 : 3);
+ }
+ if (_ann['lb_'+p.id] && _ann['lb_'+p.id].font) {
+ _ann['lb_'+p.id].font.weight = a ? '700' : '500';
+ }
+ });
+ chart.update('none');
+ const det=document.getElementById('fp-detail');
+ if(activePeak){
+ const d=detail[activePeak];
+ const rel=rows.filter(r=>r.peak===activePeak);
+ const isoList=rel.map(r=>'<span class="iso"><span class="fp-pill '+r.kls+'">'+r.iso+'</span></span>').join('');
+ det.innerHTML='<div class="ttl" style="color:'+d.color+'">'+d.title+'</div>'+
+ (isoList?'<div style="margin-bottom:6px">'+isoList+'</div>':'')+
+ '<div>'+d.desc+'</div>';
+ } else {
+ det.innerHTML='<div class="empty">Выберите пик на графике или строку в таблице, чтобы увидеть детали.</div>';
+ }
+ }
+ canvas.addEventListener('click',(ev)=>{
+ const rect=canvas.getBoundingClientRect();
+ const px=ev.clientX-rect.left;
+ const xVal=chart.scales.x.getValueForPixel(px);
+ if(xVal===undefined) return;
+ let best=null, bestDist=Infinity;
+ peaks.forEach(p=>{const d=Math.abs(p.e-xVal); if(d<bestDist){bestDist=d;best=p;}});
+ if(!best) return;
+ const px1=chart.scales.x.getPixelForValue(best.e);
+ if(Math.abs(px-px1)<25) selectPeak(best.id);
+ });
+ function maxDataPoint(){
+ const ds = chart.data.datasets;
+ let mx = 0;
+ ds.forEach(d => d.data.forEach(p => { if (p && p.y > mx) mx = p.y; }));
+ return mx;
+ }
+ // .6 / v1.18.18.10 — Y-scale handler shared with modal buttons.
+ function setYScale(mode){
+ const yd = yAxisDefaults();
+ if (mode === 'log'){
+ chart.options.scales.y.type='logarithmic';
+ chart.options.scales.y.min = yd.logMin;
+ chart.options.scales.y.max = yd.logMax;
+ } else {
+ chart.options.scales.y.type='linear';
+ chart.options.scales.y.min = 0;
+ chart.options.scales.y.max = Math.max(maxDataPoint(), yMode==='cps' ? 0.01 : 10) * 1.1;
+ }
+ chart.options.scales.y.title.text = yd.title;
+ // Sync main button highlights
+ document.getElementById('fp-blog').classList.toggle('active', mode==='log');
+ document.getElementById('fp-blin').classList.toggle('active', mode==='linear');
+ // Sync modal button highlights
+ document.querySelectorAll('[data-modal-yscale]').forEach(b =>
+ b.classList.toggle('active', b.dataset.modalYscale === mode));
+ chart.update();
+ // Sync modal chart if open
+ if (typeof modalChart !== 'undefined' && modalChart
+ && modalEl && modalEl.classList.contains('open')) {
+ syncModalFromMain();
+ }
+ }
+ document.getElementById('fp-blog').onclick = () => setYScale('log');
+ document.getElementById('fp-blin').onclick = () => setYScale('linear');
+ document.getElementById('fp-bclear').onclick = () => clearSelection();
+ // .6 — clear-selection shared handler (used by main and modal buttons)
+ function clearSelection(){
+ if (activePeak) selectPeak(activePeak);
+ }
+
+ // ── .2 / v1.18.18.7 — cps/counts Y-units toggle ──────────────
+ // Логика: переключение re-render текущего view с новыми scaling.
+ // В overlay режиме cps disabled — нельзя смешивать sample+bg с разным live_time.
+ function setYUnits(mode){
+ if (mode !== 'cps' && mode !== 'counts') return;
+ if (mode === 'cps' && currentView === 'overlay') return; // блок
+ if (mode === 'cps' && T_SAMPLE <= 0) return; // нет t — fallback
+ yMode = mode;
+ document.querySelectorAll('.fp-units-btn').forEach(b =>
+ b.classList.toggle('active', b.dataset.units === mode));
+ // Re-apply current Y scale type (preserves log/lin choice)
+ const isLog = chart.options.scales.y.type === 'logarithmic';
+ if (isLog) document.getElementById('fp-blog').click();
+ else document.getElementById('fp-blin').click();
+ // Re-render current view to apply unit conversion + label positioning
+ if (CHART && CHART.has_background) {
+ setView(currentView);
+ } else {
+ // No bg → simple sample render
+ const arr = pickArr(C, CHART.C_net_smooth);
+ chart.data.datasets[0].data = buildDataPoints(arr, T_SAMPLE);
+ chart.options.plugins.annotation.annotations = buildAnnots(peaks, arr, T_SAMPLE);
+ chart.update('none');
+ }
+ // .2 — sync modal cps/counts buttons too
+ document.querySelectorAll('[data-modal-units]').forEach(b =>
+ b.classList.toggle('active', b.dataset.modalUnits === mode));
+ // Re-render modal chart if open
+ if (typeof modalChart !== 'undefined' && modalChart
+ && modalEl && modalEl.classList.contains('open')) {
+ syncModalFromMain();
+ }
+ const ui = document.getElementById('fp-units-info');
+ if (ui) ui.textContent = (mode === 'cps')
+ ? '(делено на t_sample='+T_SAMPLE.toFixed(0)+' с)'
+ : '(абсолютные отсчёты)';
+ }
+ document.querySelectorAll('.fp-units-btn[data-units]').forEach(btn => {
+ btn.addEventListener('click', () => setYUnits(btn.dataset.units));
+ });
+
+ // ── .3 / v1.18.18.8 — smoothing toggle handler ──────────────
+ function setSmoothing(on){
+ smoothOn = (on === 'on' || on === true);
+ // Highlight buttons (main + modal)
+ document.querySelectorAll('[data-smooth]').forEach(b =>
+ b.classList.toggle('active', (b.dataset.smooth === 'on') === smoothOn));
+ document.querySelectorAll('[data-modal-smooth]').forEach(b =>
+ b.classList.toggle('active', (b.dataset.modalSmooth === 'on') === smoothOn));
+ // Re-render current view (uses pickArr internally)
+ if (CHART && CHART.has_background) {
+ setView(currentView);
+ } else {
+ const arr = pickArr(C, CHART.C_net_smooth);
+ chart.data.datasets[0].data = buildDataPoints(arr, T_SAMPLE);
+ chart.options.plugins.annotation.annotations = buildAnnots(peaks, arr, T_SAMPLE);
+ chart.update('none');
+ }
+ if (typeof modalChart !== 'undefined' && modalChart
+ && modalEl && modalEl.classList.contains('open')) {
+ syncModalFromMain();
+ }
+ }
+ document.querySelectorAll('[data-smooth]').forEach(btn => {
+ btn.addEventListener('click', () => setSmoothing(btn.dataset.smooth));
+ });
+
+ // Initial info text
+ const _ui = document.getElementById('fp-units-info');
+ if (_ui) _ui.textContent = (yMode==='cps')
+ ? '(делено на t_sample='+T_SAMPLE.toFixed(0)+' с)'
+ : '(абсолютные отсчёты)';
+
+ // ── / v1.18.18.5 — 4-way spectrum view toggle ──────────────
+ // Видимость: только когда фон вычитался (CHART.has_background).
+ // Иначе график статичный — net (= gross т.к. вычитания не было).
+ // Все спектры пред-калиброваны на единую энергетическую ось образца:
+ // * sample.counts → E через sample.channel_to_energy
+ // * bg counts re-биннированы на ту же E-сетку + scaled по live-time
+ //.
+ // ── / v1.18.18.5 — 4-way view; .1 — bg-peaks annotations ──
+ // Define setView at outer scope so setYUnits can call it regardless of bg presence.
+ let setView = function(v){ /* no-op fallback */ };
+ if (CHART && CHART.has_background) {
+ const tog = document.getElementById('fp-view-toggle');
+ if (tog) { tog.style.display = 'flex'; }
+ const COL_SAMPLE = isDark ? '#D3D1C7' : '#444441';
+ const COL_BG = isDark ? '#7F77DD' : '#3C3489';
+ const COL_NET = isDark ? '#7AB372' : '#2E7D32';
+ setView = function(view){
+ currentView = view;
+ // Update active button
+ document.querySelectorAll('.fp-view-btn').forEach(b =>
+ b.classList.toggle('active', b.dataset.view === view));
+ document.querySelectorAll('[data-modal-view]').forEach(b =>
+ b.classList.toggle('active', b.dataset.modalView === view));
+ // .2 — disable cps button in overlay (нельзя смешивать с разным live_time)
+ const cpsBtn = document.querySelector('.fp-units-btn[data-units="cps"]');
+ if (cpsBtn) {
+ cpsBtn.disabled = (view === 'overlay');
+ cpsBtn.title = (view === 'overlay')
+ ? 'cps недоступен в режиме overlay — образец и фон имеют разный live_time'
+ : '';
+ if (view === 'overlay' && yMode === 'cps') {
+ // Принудительный fallback на counts
+ yMode = 'counts';
+ document.querySelectorAll('.fp-units-btn').forEach(b =>
+ b.classList.toggle('active', b.dataset.units === 'counts'));
+ const yd = yAxisDefaults();
+ chart.options.scales.y.title.text = yd.title;
+ if (chart.options.scales.y.type === 'logarithmic') {
+ chart.options.scales.y.min = yd.logMin;
+ chart.options.scales.y.max = yd.logMax;
+ }
+ }
+ }
+ // Info text
+ const info = document.getElementById('fp-view-info');
+ if (info) {
+ const ts = CHART.t_sample || 0, tb = CHART.t_bg || 0;
+ const ks = (CHART.bg_scale != null) ? CHART.bg_scale.toFixed(3) : '—';
+ const tooltip = (view === 'net') ? '' :
+ ' (t_sample='+ts.toFixed(0)+' с, t_bg='+tb.toFixed(0)+' с, '+
+ 'k=t_s/t_b='+ks+')';
+ const labelText = {
+ sample: 'спектр образца (gross, до вычитания фона)',
+ bg: 'спектр фона, масштабирован к live-time образца',
+ overlay: 'образец и фон наложены — оба на сетке образца',
+ net: 'спектр после вычитания фона (gross − фон, отсечён ниже 0)',
+ }[view] || view;
+ info.textContent = labelText + tooltip;
+ }
+ // Decide data array + live-time per view.
+ // .3 — pickArr выбирает raw vs smoothed на основе global smoothOn flag.
+ let cArr, tForUnits;
+ const sets = [];
+ if (view === 'sample') {
+ cArr = pickArr(CHART.C_gross, CHART.C_gross_smooth); tForUnits = T_SAMPLE;
+ sets.push({label:'Образец', data:buildDataPoints(cArr, tForUnits),
+ borderColor:COL_SAMPLE, backgroundColor:lineFill(COL_SAMPLE),
+ borderWidth:1, pointRadius:0, fill:'start', tension:0});
+ } else if (view === 'bg') {
+ cArr = pickArr(CHART.C_bg, CHART.C_bg_smooth); tForUnits = T_BG || T_SAMPLE;
+ sets.push({label:'Фон', data:buildDataPoints(cArr, tForUnits),
+ borderColor:COL_BG, backgroundColor:lineFill(COL_BG),
+ borderWidth:1, pointRadius:0, fill:'start', tension:0});
+ } else if (view === 'overlay') {
+ cArr = pickArr(CHART.C_gross, CHART.C_gross_smooth); tForUnits = T_SAMPLE;
+ sets.push({label:'Образец', data:buildDataPoints(pickArr(CHART.C_gross, CHART.C_gross_smooth), T_SAMPLE),
+ borderColor:COL_SAMPLE, borderWidth:1, pointRadius:0, fill:false, tension:0});
+ sets.push({label:'Фон (scaled)', data:buildDataPoints(pickArr(CHART.C_bg, CHART.C_bg_smooth), T_SAMPLE),
+ borderColor:COL_BG, borderWidth:1, borderDash:[4,3],
+ pointRadius:0, fill:false, tension:0});
+ } else { // net
+ cArr = pickArr(CHART.C_net, CHART.C_net_smooth); tForUnits = T_SAMPLE;
+ sets.push({label:'Вычет (gross−bg)', data:buildDataPoints(cArr, tForUnits),
+ borderColor:COL_NET, backgroundColor:lineFill(COL_NET),
+ borderWidth:1, pointRadius:0, fill:'start', tension:0});
+ }
+ chart.data.datasets = sets;
+ chart.options.plugins.legend.display = (view === 'overlay');
+ // .1 — annotations: для bg-view используем CHART.bg_peaks; иначе sample peaks
+ const peakList = (view === 'bg' && Array.isArray(CHART.bg_peaks) && CHART.bg_peaks.length)
+ ? CHART.bg_peaks : peaks;
+ currentPeakList = peakList;
+ currentDataArr = cArr;
+ chart.options.plugins.annotation.annotations = buildAnnots(peakList, cArr, tForUnits);
+ chart.update('none');
+ // .6 hotfix2 — sync modal chart с новым view (если открыт).
+ // setView вызывается ДО объявления `let modalChart`, поэтому
+ // прямой доступ → TDZ ReferenceError (даже через typeof). Try/catch
+ // глотает ошибку до того как modal-блок инициализирован; после —
+ // syncModalFromMain работает нормально.
+ try {
+ if (modalChart && modalEl && modalEl.classList.contains('open')) {
+ syncModalFromMain();
+ }
+ } catch (_e) { /* TDZ at initial setView('sample') — ignore */ }
+ };
+ document.querySelectorAll('.fp-view-btn').forEach(btn => {
+ btn.addEventListener('click', () => setView(btn.dataset.view));
+ });
+ setView('sample');
+ }
+
+ // ── .4 / v1.18.18.7 — floating tooltip for non-labelled markers ──
+ // При hover над dot non-top пика показываем small popup «isotope E кэВ».
+ // Top-5 уже имеют постоянные labels — для них tooltip не нужен (избегаем дублирования).
+ const peakTip = document.getElementById('fp-peak-tooltip');
+ function showPeakTip(peak, clientX, clientY){
+ if (!peakTip || !peak || peak.is_top) return;
+ peakTip.textContent = peak.label;
+ peakTip.style.left = (clientX + 12) + 'px';
+ peakTip.style.top = (clientY - 8) + 'px';
+ peakTip.style.display = 'block';
+ }
+ function hidePeakTip(){ if (peakTip) peakTip.style.display = 'none'; }
+ canvas.addEventListener('mousemove', (ev)=>{
+ const rect = canvas.getBoundingClientRect();
+ const px = ev.clientX - rect.left;
+ const xVal = chart.scales.x.getValueForPixel(px);
+ if (xVal === undefined) { hidePeakTip(); return; }
+ const pkList = currentPeakList || peaks;
+ let best=null, bestDist=Infinity;
+ pkList.forEach(p => { const d=Math.abs(p.e - xVal); if (d<bestDist){bestDist=d; best=p;} });
+ if (!best || best.is_top) { hidePeakTip(); return; }
+ const px1 = chart.scales.x.getPixelForValue(best.e);
+ if (Math.abs(px - px1) < 12) showPeakTip(best, ev.clientX, ev.clientY);
+ else hidePeakTip();
+ });
+ canvas.addEventListener('mouseleave', hidePeakTip);
+
+ // ── .3 / .1 / v1.18.18.8 — Modal popup ─────────────────
+ // Контракт masштаба (per user feedback):
+ // * X zoom: колесо мыши, mode='x' (Y не зумится колесом).
+ // * X pan: правая кнопка мыши + drag (RMB) — только X scale.
+ // * Y axis: ВСЕГДА фиксирован у 0 (linear) или logMin (log). НЕТ pan по Y.
+ // * Y top: auto-fit на max данных в видимом X-окне (после каждого zoom/pan).
+ // * Reset: возврат к исходному X диапазону + autofit Y.
+ // * Limits: zoom-out clamp на original X-range (не вылетаем в негативные кэВ).
+ // * ESC → закрыть; click outside игнорируется.
+ // fallback: если chartjs-plugin-zoom не загрузился — modal открывается без zoom.
+ const ZOOM_AVAILABLE = (typeof Chart !== 'undefined')
+ && Chart.registry && Chart.registry.plugins
+ && Chart.registry.plugins.get('zoom');
+ let modalChart = null;
+ const modalEl = document.getElementById('fp-modal');
+ const expandBtn = document.getElementById('fp-expand');
+ // X-axis original bounds — берутся из CHART.E (общая ось всех views)
+ const X_ORIG_MIN = (E.length > 0) ? E[0] : 20;
+ const X_ORIG_MAX = (E.length > 0) ? E[E.length-1] : 3000;
+
+ // .1 — auto-fit Y to data inside [xLo..xHi]. Y baseline (min)
+ // фиксирован per scale type; Y max = visible_data_max * 1.1.
+ function fitYToVisibleX(ch, xLo, xHi){
+ if (!ch || !ch.data || !ch.data.datasets) return;
+ let mx = 0;
+ ch.data.datasets.forEach(ds => {
+ if (!ds.data) return;
+ ds.data.forEach(p => {
+ if (!p) return;
+ if (p.x >= xLo && p.x <= xHi && p.y > mx) mx = p.y;
+ });
+ });
+ if (mx <= 0) return;
+ const yd = yAxisDefaults();
+ if (ch.options.scales.y.type === 'logarithmic') {
+ ch.options.scales.y.min = yd.logMin;
+ ch.options.scales.y.max = Math.max(mx * 2, yd.logMin * 100);
+ } else {
+ ch.options.scales.y.min = 0;
+ ch.options.scales.y.max = mx * 1.1;
+ }
+ }
+
+ function openModal(){
+ if (!modalEl) return;
+ modalEl.classList.add('open');
+ syncModalDetails();
+ setTimeout(() => {
+ if (!modalChart) createModalChart();
+ else { syncModalFromMain(); try { modalChart.resize(); } catch(e){} }
+ }, 50);
+ if (modalEl.focus) modalEl.focus();
+ }
+ function closeModal(){
+ if (!modalEl) return;
+ modalEl.classList.remove('open');
+ hidePeakTip();
+ }
+ function createModalChart(){
+ const mcv = document.getElementById('fp-sp-modal');
+ if (!mcv) return;
+ // Clone datasets from main chart (current view / units / smoothing)
+ const dataClone = chart.data.datasets.map(ds => ({
+ ...ds, data: ds.data.slice(),
+ }));
+ const annClone = JSON.parse(JSON.stringify(
+ chart.options.plugins.annotation.annotations || {}));
+ const yLogType = chart.options.scales.y.type;
+ const yd = yAxisDefaults();
+ const opts = {
+ responsive:true, maintainAspectRatio:false, animation:false,
+ parsing:false, normalized:true, resizeDelay:120,
+ devicePixelRatio:window.devicePixelRatio||1,
+ interaction:{mode:'nearest', intersect:false},
+ scales:{
+ x:{type:'linear', min:X_ORIG_MIN, max:X_ORIG_MAX,
+ title:{display:true,text:'Энергия, кэВ',color:tickC,font:{size:11}},
+ grid:{color:gridC},ticks:{color:tickC,font:{size:10}}},
+ y:{type:yLogType, min:yd.logMin, max:yd.logMax,
+ title:{display:true,text:yd.title,color:tickC,font:{size:11}},
+ grid:{color:gridC},ticks:{color:tickC,font:{size:10}}},
+ },
+ plugins:{
+ legend:{display: chart.options.plugins.legend.display === true},
+ tooltip:{callbacks:{
+ title:(items)=>items[0].parsed.x.toFixed(1)+' кэВ',
+ label:(item)=>{
+ const v = item.parsed.y;
+ return yMode==='cps' ? v.toExponential(2)+' имп/с' : v.toFixed(0)+' отсч.';
+ },
+ }},
+ annotation:{annotations: annClone},
+ },
+ };
+ // .1 — zoom plugin: mode='x', limits original (clamp zoom-out)
+ if (ZOOM_AVAILABLE){
+ opts.plugins.zoom = {
+ pan: { enabled: false }, // RMB handled manually below
+ zoom: { wheel: { enabled: true, speed: 0.1 }, drag: { enabled: false }, mode: 'x',
+ onZoomComplete: ({chart: c}) => fitYToVisibleX(c, c.scales.x.min, c.scales.x.max) },
+ limits: {
+ x: { min: 'original', max: 'original' },
+ y: { min: 'original', max: 'original' },
+ },
+ };
+ }
+ modalChart = new Chart(mcv.getContext('2d'), {
+ type:'line', data:{datasets: dataClone}, options: opts,
+ });
+ // Initial fit Y to full X range
+ fitYToVisibleX(modalChart, X_ORIG_MIN, X_ORIG_MAX);
+ modalChart.update();
+ try { modalChart.resize(); requestAnimationFrame(()=>modalChart.resize()); } catch(e){}
+ attachIOSFix(modalChart, mcv.parentElement);
+
+ // .5 / v1.18.18.9 — click handler в modal: тот же контракт что и
+ // на main chart (find nearest peak by X-pixel proximity → selectPeak).
+ // Реализован через mousedown + mouseup tracking чтобы не путаться с pan.
+ let leftMouseDownX = null;
+ mcv.addEventListener('mousedown', (ev) => {
+ if (ev.button === 0) leftMouseDownX = ev.clientX;
+ });
+ mcv.addEventListener('mouseup', (ev) => {
+ if (ev.button !== 0 || leftMouseDownX === null) { leftMouseDownX = null; return; }
+ const dragDist = Math.abs(ev.clientX - leftMouseDownX);
+ leftMouseDownX = null;
+ // Не считаем click если был drag (>5 px)
+ if (dragDist > 5) return;
+ const rect = mcv.getBoundingClientRect();
+ const px = ev.clientX - rect.left;
+ const xVal = modalChart.scales.x.getValueForPixel(px);
+ if (xVal === undefined || xVal === null) return;
+ const pkList = currentPeakList || peaks;
+ let best = null, bestDist = Infinity;
+ pkList.forEach(p => { const d = Math.abs(p.e - xVal); if (d < bestDist) { bestDist = d; best = p; } });
+ if (!best) return;
+ const px1 = modalChart.scales.x.getPixelForValue(best.e);
+ if (Math.abs(px - px1) < 25) selectPeak(best.id);
+ });
+
+ // .1 — RMB pan: ТОЛЬКО X-axis (Y baseline фиксирован).
+ // После каждого pan: clamp X в [X_ORIG_MIN, X_ORIG_MAX], auto-fit Y.
+ let panDragging = false, panStartX = 0, scaleXMinStart=0, scaleXMaxStart=0;
+ mcv.addEventListener('contextmenu', (e)=>e.preventDefault());
+ mcv.addEventListener('mousedown', (e)=>{
+ if (e.button !== 2) return;
+ e.preventDefault();
+ panDragging = true;
+ panStartX = e.clientX;
+ scaleXMinStart = modalChart.scales.x.min;
+ scaleXMaxStart = modalChart.scales.x.max;
+ });
+ window.addEventListener('mousemove', (e)=>{
+ if (!panDragging) return;
+ const rect = mcv.getBoundingClientRect();
+ const dx = (e.clientX - panStartX) / rect.width;
+ const xRange = scaleXMaxStart - scaleXMinStart;
+ let newMin = scaleXMinStart - dx * xRange;
+ let newMax = scaleXMaxStart - dx * xRange;
+ // Clamp to original X range — нельзя пан за пределы
+ if (newMin < X_ORIG_MIN) { const shift = X_ORIG_MIN - newMin; newMin += shift; newMax += shift; }
+ if (newMax > X_ORIG_MAX) { const shift = newMax - X_ORIG_MAX; newMin -= shift; newMax -= shift; }
+ newMin = Math.max(newMin, X_ORIG_MIN);
+ newMax = Math.min(newMax, X_ORIG_MAX);
+ modalChart.options.scales.x.min = newMin;
+ modalChart.options.scales.x.max = newMax;
+ fitYToVisibleX(modalChart, newMin, newMax);
+ modalChart.update('none');
+ });
+ window.addEventListener('mouseup', (e)=>{
+ if (e.button === 2 && panDragging){
+ panDragging = false;
+ e.preventDefault();
+ }
+ });
+ }
+ // .2/.3 — re-sync modal chart's datasets/annotations from main
+ // (called whenever main view, units, or smoothing changes).
+ function syncModalFromMain(){
+ if (!modalChart) return;
+ modalChart.data.datasets = chart.data.datasets.map(ds => ({
+ ...ds, data: ds.data.slice(),
+ }));
+ modalChart.options.plugins.annotation.annotations = JSON.parse(JSON.stringify(
+ chart.options.plugins.annotation.annotations || {}));
+ modalChart.options.plugins.legend.display = chart.options.plugins.legend.display === true;
+ // Sync Y axis (log/linear + title)
+ const yd = yAxisDefaults();
+ modalChart.options.scales.y.type = chart.options.scales.y.type;
+ modalChart.options.scales.y.title.text = yd.title;
+ // Re-fit Y to current visible X
+ fitYToVisibleX(modalChart, modalChart.scales.x.min, modalChart.scales.x.max);
+ modalChart.update('none');
+ }
+ function resetModalZoom(){
+ if (!modalChart) return;
+ if (ZOOM_AVAILABLE && typeof modalChart.resetZoom === 'function') {
+ try { modalChart.resetZoom(); } catch(e){}
+ }
+ modalChart.options.scales.x.min = X_ORIG_MIN;
+ modalChart.options.scales.x.max = X_ORIG_MAX;
+ fitYToVisibleX(modalChart, X_ORIG_MIN, X_ORIG_MAX);
+ modalChart.update();
+ }
+ function syncModalDetails(){
+ const md = document.getElementById('fp-modal-details');
+ const src = document.getElementById('fp-detail');
+ if (md && src) md.innerHTML = src.innerHTML;
+ }
+ // Hook into selectPeak so modal details + annotations stay in sync
+ const _origSelectPeak = selectPeak;
+ selectPeak = function(id){
+ _origSelectPeak(id);
+ syncModalDetails();
+ if (modalChart && modalEl && modalEl.classList.contains('open')){
+ modalChart.options.plugins.annotation.annotations = JSON.parse(JSON.stringify(
+ chart.options.plugins.annotation.annotations || {}));
+ modalChart.update('none');
+ }
+ };
+ if (expandBtn) expandBtn.addEventListener('click', openModal);
+ if (modalEl){
+ modalEl.addEventListener('click', (e)=>{
+ const act = e.target && e.target.dataset && e.target.dataset.action;
+ if (act === 'close') closeModal();
+ else if (act === 'reset-zoom') resetModalZoom();
+ else if (act === 'clear-selection') clearSelection();
+ else if (act === 'toggle-details'){
+ const md = document.getElementById('fp-modal-details');
+ if (md) md.classList.toggle('collapsed');
+ }
+ // .2 — modal cps/counts buttons
+ const u = e.target && e.target.dataset && e.target.dataset.modalUnits;
+ if (u) setYUnits(u);
+ // .3 — modal smoothing buttons
+ const s = e.target && e.target.dataset && e.target.dataset.modalSmooth;
+ if (s) setSmoothing(s);
+ // .6 — modal Лог/Линейная Y buttons
+ const ys = e.target && e.target.dataset && e.target.dataset.modalYscale;
+ if (ys) setYScale(ys);
+ // .6 — modal 4-way view toggle buttons
+ const vw = e.target && e.target.dataset && e.target.dataset.modalView;
+ if (vw) setView(vw);
+ });
+ }
+ // .6 — show modal view-toggle group only when has_background
+ if (CHART && CHART.has_background) {
+ const grp = document.getElementById('fp-modal-view-grp');
+ if (grp) grp.hidden = false;
+ document.querySelectorAll('.fp-modal-view-btn').forEach(b => b.hidden = false);
+ }
+ document.addEventListener('keydown', (e)=>{
+ if (e.key === 'Escape' && modalEl && modalEl.classList.contains('open')) closeModal();
+ });
+
+ // Multiplet charts (с накоплением площадей)
+ const compColors=['rgba(60,52,137,0.45)','rgba(90,77,172,0.45)','rgba(127,119,221,0.45)','rgba(153,60,29,0.45)'];
+ const compBorders=['#3C3489','#5A4DAC','#7F77DD','#993C1D'];
+ multiplets.forEach(m=>{
+ const cv=document.getElementById('mp-'+m.id);
+ if(!cv) return;
+ const datasets=[];
+ // (0) Континуум — общая база для всех компонентов; должен идти ПЕРВЫМ чтобы все компоненты могли ссылаться на его индекс при fill
+ const contDatasetIdx = 0;
+ datasets.push({
+ label:'Континуум (ступенч.-лин.)',
+ data: m.E_keV.map((e,i)=>({x:e, y:m.continuum[i]})),
+ borderColor:'#888', borderWidth:1, borderDash:[3,3], pointRadius:0, fill:false, tension:0.2, order:5
+ });
+ // (1..K) Компоненты — НЕ-СТОПКОВАЯ заливка: каждый Гаусс рисуется независимо от континуума до (континуум + ТОЛЬКО эта компонента)
+ m.components.forEach((c,k)=>{
+ if(c.area === 0) return; // пропускаем нулевые компоненты
+ // g_only = g_plus_cont - g_base (площадь только этой Гауссовой компоненты на каждом канале)
+ const peakY = m.E_keV.map((e,i)=>({x:e, y: m.continuum[i] + (c.g_plus_cont[i] - c.g_base[i])}));
+ datasets.push({
+ label: c.nuclide+' '+c.E_keV.toFixed(2)+' кэВ (I='+c.I_pct+'%): S='+c.area.toFixed(0),
+ data: peakY,
+ borderColor: compBorders[k % compBorders.length],
+ backgroundColor: compColors[k % compColors.length],
+ borderWidth:1.2, pointRadius:0,
+ fill: contDatasetIdx, // заливка от ЭТОЙ кривой до континуума (НЕ стопковая)
+ tension:0.2, order: 3+k
+ });
+ });
+ // Сумма + континуум — общая модель сверху
+ datasets.push({
+ label:'Сумма + континуум',
+ data: m.E_keV.map((e,i)=>({x:e, y:m.total[i]})),
+ borderColor:'#D85A30', borderWidth:1.6, borderDash:[6,3], pointRadius:0, fill:false, tension:0.2, order:2
+ });
+ // Данные — самым верхним слоем
+ datasets.push({
+ label:'Данные',
+ data: m.E_keV.map((e,i)=>({x:e, y:m.data[i]})),
+ borderColor: lineC, backgroundColor:'transparent',
+ borderWidth:1.3, pointRadius:0, stepped:'middle', tension:0, fill:false, order:1
+ });
+
+ // Вертикальные маркеры на ТОЧНЫХ библиотечных энергиях каждого компонента
+ const lineAnnots={};
+ m.components.forEach((c,k)=>{
+ if(c.area === 0) return;
+ const col = compBorders[k % compBorders.length];
+ lineAnnots['ml_'+m.id+'_'+k] = {
+ type:'line', xMin:c.E_keV, xMax:c.E_keV,
+ borderColor: col, borderWidth: 1.1, borderDash:[]
+ };
+ lineAnnots['mb_'+m.id+'_'+k] = {
+ type:'label', xValue: c.E_keV, yValue: 0,
+ yAdjust: -18,
+ position:{x:'center', y:'end'},
+ content: c.E_keV.toFixed(2),
+ font:{size:9, weight:'500'},
+ color: col,
+ backgroundColor: isDark ? 'rgba(40,40,40,0.92)' : 'rgba(255,255,255,0.92)',
+ borderColor: col, borderWidth: 0.6, borderRadius: 3, padding: 2
+ };
+ });
+
+ const ch=new Chart(cv.getContext('2d'),{
+ type:'line', data:{datasets:datasets},
+ options:{
+ responsive:true, maintainAspectRatio:false, animation:false,
+ parsing:false, normalized:true, resizeDelay:120,
+ devicePixelRatio:window.devicePixelRatio||1,
+ interaction:{mode:'index', intersect:false},
+ scales:{
+ x:{type:'linear', title:{display:true, text:'Энергия, кэВ', color:tickC, font:{size:11}}, grid:{color:gridC}, ticks:{color:tickC, font:{size:10}}},
+ y:{type:'linear', title:{display:true, text:'Счёт', color:tickC, font:{size:11}}, grid:{color:gridC}, ticks:{color:tickC, font:{size:10}}}
+ },
+ plugins:{
+ legend:{position:'top', labels:{font:{size:10}, color:tickC, boxWidth:14, boxHeight:8, padding:6}},
+ tooltip:{callbacks:{title:(items)=>items[0].parsed.x.toFixed(1)+' кэВ'}},
+ annotation:{annotations: lineAnnots}
+ }
+ }
+ });
+ cv.__chartInited = true;
+ try { ch.resize(); requestAnimationFrame(function(){ ch.resize(); }); } catch(e) {}
+ attachIOSFix(ch, cv.parentElement);
+ });
+})();
+}
+// Telegram iOS WebView: ждём полной загрузки + небольшая задержка для пересчёта размеров контейнеров,
+// затем многократно пробуем resize через ResizeObserver/IntersectionObserver
+if (document.readyState === 'complete') {
+ setTimeout(__initReport, 200);
+} else {
+ window.addEventListener('load', function(){ setTimeout(__initReport, 200); });
+}
+// Дополнительный fallback на случай очень медленного CDN
+setTimeout(function(){
+ // Если контейнеры до сих пор пусты — пробуем перезапустить
+ var firstCanvas = document.getElementById('fp-sp');
+ if (firstCanvas && !firstCanvas.__chartInited && typeof Chart !== 'undefined') {
+ try { __initReport(); } catch(e) {}
+ }
+}, 1500);
+</script>
+</body>
+</html>
