@@ -312,7 +312,21 @@ html,body{margin:0;padding:0;background:var(--bg-primary);color:var(--text-prima
  <div class="note">Лучшая нуклид-линия: Pb-212 (1 совпадающих линий). Метод σ по правилу .</div>
  </div>
 
- <div class="fp-notes">
+ 
+<hr/>
+<section class="passport-comparison">
+  <h2>Сравнение с паспортной активностью</h2>
+  <p><em>Параметры пересчёта: масса образца 0.550 кг, дата измерения 1999-08-10.</em></p>
+  <p><em>Decay-correction:</em> Th-232: ref-дата не указана → decay-correction опущен.</p>
+  <table class="passport-tbl">
+    <thead><tr><th>Нуклид</th><th>Измерено, Бк</th><th>Паспорт, Бк</th><th>Отклонение, %</th><th>Совпадение</th></tr></thead>
+    <tbody>
+      <tr><td>Th-232</td><td>1.223e+03 <em style="font-size:11px;color:var(--text-tertiary)">(по дочернему Pb-212 в равновесии цепочки)</em></td><td>1.210e+03</td><td>+1.1</td><td>✓</td></tr>
+    </tbody>
+  </table>
+  <p><em>Критерий приёмки: |отклонение| ≤ 25% (generic NaI 63×63 default). Точный критерий — U(P=0.95) по ГОСТ Р 8.594–2002.</em></p>
+</section>
+<div class="fp-notes">
  <h3>Что определяет цепочку Th-232</h3>
  <p>Подтверждение цепочки Th-232 строится на присутствии Tl-208 2614.51 (rank 1), σ=48.3, Ac-228 911.20 (rank 7), σ=40.7. В условиях секулярного равновесия активности дочерних совпадают с материнским нуклидом.</p>
 
@@ -343,26 +357,10 @@ html,body{margin:0;padding:0;background:var(--bg-primary);color:var(--text-prima
  </div>
  
 <hr/>
-<section class="passport-comparison">
-  <h2>Сравнение с паспортной активностью</h2>
-  <p><em>Источник паспорта: автоматически извлечено из поля COMMENT файла .spe.</em></p>
-  <p><em>Параметры пересчёта: масса образца 0.550 кг, дата измерения 1999-08-10.</em></p>
-  <p><em>Decay-correction:</em> Th-232: ref-дата не указана → decay-correction опущен.</p>
-  <table class="passport-tbl">
-    <thead><tr><th>Нуклид</th><th>Измерено, Бк</th><th>Паспорт, Бк</th><th>Отклонение, %</th><th>Совпадение</th></tr></thead>
-    <tbody>
-      <tr><td>Th-232</td><td>—</td><td>1.210e+03</td><td>—</td><td><em>нет измерения</em></td></tr>
-    </tbody>
-  </table>
-  <p><em>Критерий приёмки: |отклонение| ≤ 25% (generic NaI 63×63 default). Точный критерий — U(P=0.95) по ГОСТ Р 8.594–2002.</em></p>
-</section>
-
-<hr/>
 <section class="gost-references">
   <h2>Список использованной литературы</h2>
-  <p><em>Оформление по ГОСТ Р 7.0.5–2008. В список включён базовый методологический минимум (нормативные документы, методики и монографии), на которых основан настоящий анализ.</em></p>
+  <p><em>В список включён базовый методологический минимум — нормативные документы, методики и монографии, на которых основан настоящий анализ.</em></p>
   <ol>
-    <li value="1">ГОСТ Р 7.0.5–2008. Библиографическая ссылка. Общие требования и правила составления. — М.: Стандартинформ, 2008.</li>
     <li value="2">ISO 11929:2019. Determination of the characteristic limits (decision threshold, detection limit and limits of the confidence interval) for measurements of ionizing radiation. — Geneva: ISO, 2019.</li>
     <li value="7">Алгоритмические основы программ обработки спектрометрической информации SpectraLine. — М.: ООО «ЛСРМ», 2022.</li>
     <li value="12">Будыка А. К. Спектрометрия ионизирующих излучений. Гамма-спектрометрия: учеб. пособие. — М.: НИЯУ МИФИ, 2021. — 225 с.</li>
@@ -808,12 +806,16 @@ function attachIOSFix(chart, container){
  borderColor:COL_BG, backgroundColor:lineFill(COL_BG),
  borderWidth:1, pointRadius:0, fill:'start', tension:0});
  } else if (view === 'overlay') {
+ // .1 / v1.18.19.1 — overlay две заливки: sample (grey) и bg (purple),
+ // обе одинаково субтильные (alpha 0.07) — visual contrast по цвету, не по плотности.
  cArr = pickArr(CHART.C_gross, CHART.C_gross_smooth); tForUnits = T_SAMPLE;
  sets.push({label:'Образец', data:buildDataPoints(pickArr(CHART.C_gross, CHART.C_gross_smooth), T_SAMPLE),
- borderColor:COL_SAMPLE, borderWidth:1, pointRadius:0, fill:false, tension:0});
+ borderColor:COL_SAMPLE, backgroundColor:lineFill(COL_SAMPLE),
+ borderWidth:1, pointRadius:0, fill:'start', tension:0});
  sets.push({label:'Фон (scaled)', data:buildDataPoints(pickArr(CHART.C_bg, CHART.C_bg_smooth), T_SAMPLE),
- borderColor:COL_BG, borderWidth:1, borderDash:[4,3],
- pointRadius:0, fill:false, tension:0});
+ borderColor:COL_BG, backgroundColor:lineFill(COL_BG),
+ borderWidth:1, borderDash:[4,3],
+ pointRadius:0, fill:'start', tension:0});
  } else { // net
  cArr = pickArr(CHART.C_net, CHART.C_net_smooth); tForUnits = T_SAMPLE;
  sets.push({label:'Вычет (gross−bg)', data:buildDataPoints(cArr, tForUnits),
