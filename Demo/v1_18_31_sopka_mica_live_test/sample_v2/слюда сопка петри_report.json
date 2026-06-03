@@ -1,0 +1,2652 @@
+{
+  "schema_version": "0.4",
+  "skill_version": "v1.18.31",
+  "header": {
+    "filename": "слюда сопка петри.spe",
+    "sample_filename": "слюда сопка петри.spe",
+    "source_path": "слюда сопка петри.spe",
+    "background_filename": "",
+    "background_path": "",
+    "sample_id": "банка 350 мл черника",
+    "operator": null,
+    "start_datetime": "2026-05-31T23:54:03",
+    "live_time_s": 34422.587,
+    "real_time_s": 34453.0,
+    "dead_time_pct": 0.08827388035874684,
+    "geometry": "Petri",
+    "geometry_canonical": "petri_60mL",
+    "detector_type": "NaI",
+    "detector_id": "AS2 PRO NaI 40*40",
+    "detector_canonical": "NaI",
+    "device_guid": null,
+    "background_present": false,
+    "background_subtracted": false,
+    "background_status": "absent_no_subtraction",
+    "environment": "natural",
+    "sample_type_hint": "",
+    "sample_type_canonical": "",
+    "filename_isotope_hints": [],
+    "filename_chains_claimed": [],
+    "analysis_mode": "sample_anchor_rank",
+    "energy_ceiling_keV": 3000.0,
+    "energy_max_keV_kept": 2999.6975696917557,
+    "n_channels": 7599,
+    "n_channels_raw": 8192,
+    "dropped_high_energy_count": 0
+  },
+  "calibration": {
+    "energy_cal": {
+      "degree": 3,
+      "coefficients": [
+        -12.3604503428214,
+        0.376316951455658,
+        8.6106e-06,
+        -7.8491e-10
+      ],
+      "source": "stored"
+    },
+    "fwhm_cal": {
+      "model": "FWHM^2 = a + b*E + c*E^2",
+      "coefficients": [
+        0.0,
+        2.950048,
+        0.0005764
+      ],
+      "source": "default_NaI_63x63",
+      "fwhm_at_661_keV": 46.949687918961075
+    },
+    "seven_line_check": {
+      "n_anchors_checked": 0,
+      "n_anchors_matched": 0,
+      "calibration_quality": "",
+      "max_residual_keV": 25.572685074418132,
+      "anchor_matches": []
+    }
+  },
+  "priority_express_findings": [
+    {
+      "order": 1,
+      "label": "Th-232 (Tl-208 2615 keV)",
+      "nuclide_or_chain": "Tl-208",
+      "chain": "Th-232",
+      "required_lines_keV": [
+        2614.51
+      ],
+      "minimum_required": 1,
+      "matched": true,
+      "matched_lines_keV": [
+        2614.51
+      ],
+      "missing_lines_keV": [],
+      "max_significance_sigma": 37.37112240797025,
+      "rationale": "Trump card — locks Th-232 chain dominance for the rest of the workflow. Hard-passes to Step 7 identification.",
+      "note": "MATCHED (1/1 lines, σ≤37.4)"
+    },
+    {
+      "order": 2,
+      "label": "K-40 1461 keV",
+      "nuclide_or_chain": "K-40",
+      "chain": "",
+      "required_lines_keV": [
+        1460.82
+      ],
+      "minimum_required": 1,
+      "matched": true,
+      "matched_lines_keV": [
+        1460.82
+      ],
+      "missing_lines_keV": [],
+      "max_significance_sigma": 31.172547133997092,
+      "rationale": "Single ⁴⁰K line. When Th-232 dominant, overlap with Ac-228 1459.20 keV (I=0.85%) must be flagged because NaI 63×63 cannot resolve the doublet.",
+      "note": "MATCHED (1/1 lines, σ≤31.2)"
+    },
+    {
+      "order": 3,
+      "label": "Cs-137 662 keV",
+      "nuclide_or_chain": "Cs-137",
+      "chain": "",
+      "required_lines_keV": [
+        661.66
+      ],
+      "minimum_required": 1,
+      "matched": false,
+      "matched_lines_keV": [],
+      "missing_lines_keV": [
+        661.66
+      ],
+      "max_significance_sigma": 0.0,
+      "rationale": "Bright single-line FEP in a clean region.",
+      "note": "missing: 662"
+    },
+    {
+      "order": 4,
+      "label": "Co-60 1173+1332 keV (pair)",
+      "nuclide_or_chain": "Co-60",
+      "chain": "",
+      "required_lines_keV": [
+        1173.23,
+        1332.49
+      ],
+      "minimum_required": 2,
+      "matched": false,
+      "matched_lines_keV": [],
+      "missing_lines_keV": [
+        1173.23,
+        1332.49
+      ],
+      "max_significance_sigma": 0.0,
+      "rationale": "Paired signature — both lines must be present.",
+      "note": "missing: 1173, 1332"
+    },
+    {
+      "order": 5,
+      "label": "Ra/U chain (Bi-214 609+1764 keV)",
+      "nuclide_or_chain": "Bi-214",
+      "chain": "U-238",
+      "required_lines_keV": [
+        609.31,
+        1764.49
+      ],
+      "minimum_required": 2,
+      "matched": true,
+      "matched_lines_keV": [
+        609.31,
+        1764.49
+      ],
+      "missing_lines_keV": [],
+      "max_significance_sigma": 105.41965868368017,
+      "rationale": "Bi-214 Ra-chain pair confirms the U-238 / Rn-222 ingrowth.",
+      "note": "MATCHED (2/2 lines, σ≤105.4)"
+    },
+    {
+      "order": 6,
+      "label": "Am-241 59.5 keV",
+      "nuclide_or_chain": "Am-241",
+      "chain": "",
+      "required_lines_keV": [
+        59.54
+      ],
+      "minimum_required": 1,
+      "matched": false,
+      "matched_lines_keV": [],
+      "missing_lines_keV": [
+        59.54
+      ],
+      "max_significance_sigma": 0.0,
+      "rationale": "Characteristic low-energy line.",
+      "note": "missing: 60"
+    }
+  ],
+  "primary_feps": [
+    {
+      "nuclide": "Tl-208",
+      "library_E_keV": 2614.511,
+      "library_I_pct": 35.8515876,
+      "peak_channel": 6518,
+      "peak_E_keV": 2588.937314925582,
+      "fwhm_keV": 88.00899327076993,
+      "residual_keV": 25.57368507441788,
+      "peak_area_counts": 3136.3189252336424,
+      "peak_area_sigma": 125.10667877761905,
+      "rate_cps": 0.0911122375907901,
+      "rate_sigma_cps": 0.0036344356912401455,
+      "peak_area_source": "cowell",
+      "is_characteristic": true
+    },
+    {
+      "nuclide": "Tl-208",
+      "library_E_keV": 233.36,
+      "library_I_pct": 0.111414,
+      "peak_channel": 650,
+      "peak_E_keV": 235.66799069460632,
+      "fwhm_keV": 400.5777519695622,
+      "residual_keV": 2.3079906946063034,
+      "peak_area_counts": 67428.45833333343,
+      "peak_area_sigma": 1002.3709601074178,
+      "rate_cps": 1.9588434283958214,
+      "rate_sigma_cps": 0.02911957082445366,
+      "peak_area_source": "cowell",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Tl-208",
+      "library_E_keV": 277.371,
+      "library_I_pct": 2.3720399999999997,
+      "peak_channel": 791,
+      "peak_E_keV": 290.3052843876995,
+      "fwhm_keV": 128.95326246865042,
+      "residual_keV": 12.934284387699506,
+      "peak_area_counts": null,
+      "peak_area_sigma": null,
+      "rate_cps": null,
+      "rate_sigma_cps": null,
+      "peak_area_source": "failed",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Tl-208",
+      "library_E_keV": 510.77,
+      "library_I_pct": 8.122440000000001,
+      "peak_channel": 1321,
+      "peak_E_keV": 497.9707186912423,
+      "fwhm_keV": 23.327840515310605,
+      "residual_keV": 12.799281308757656,
+      "peak_area_counts": 2.746614736922788e-22,
+      "peak_area_sigma": 2805.1704842077775,
+      "rate_cps": 7.979106093690134e-27,
+      "rate_sigma_cps": 0.0814921459624106,
+      "peak_area_source": "deconvolved_coupled",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Tl-208",
+      "library_E_keV": 583.187,
+      "library_I_pct": 30.549,
+      "peak_channel": 1563,
+      "peak_E_keV": 593.8613042768262,
+      "fwhm_keV": 248.2632962000668,
+      "residual_keV": 10.674304276826206,
+      "peak_area_counts": 31063.312960548803,
+      "peak_area_sigma": 1007.4198668154698,
+      "rate_cps": 0.9024107618799483,
+      "rate_sigma_cps": 0.029266245062158455,
+      "peak_area_source": "deconvolved",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Tl-208",
+      "library_E_keV": 763.13,
+      "library_I_pct": 0.643326,
+      "peak_channel": 1959,
+      "peak_E_keV": 751.9882267919348,
+      "fwhm_keV": 17.6348768510618,
+      "residual_keV": 11.14177320806516,
+      "peak_area_counts": null,
+      "peak_area_sigma": null,
+      "rate_cps": null,
+      "rate_sigma_cps": null,
+      "peak_area_source": "failed",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Tl-208",
+      "library_E_keV": 860.6,
+      "library_I_pct": 4.4925,
+      "peak_channel": 2229,
+      "peak_E_keV": 860.6,
+      "fwhm_keV": 54.45834923227108,
+      "residual_keV": 0.0,
+      "peak_area_counts": 1.1523524606868625e-11,
+      "peak_area_sigma": 479.0669473642898,
+      "rate_cps": 3.347663732208339e-16,
+      "rate_sigma_cps": 0.013917226714084267,
+      "peak_area_source": "deconvolved_coupled",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Ac-228",
+      "library_E_keV": 911.204,
+      "library_I_pct": 25.8,
+      "peak_channel": 2341,
+      "peak_E_keV": 905.7161650443929,
+      "fwhm_keV": 53.172445678449236,
+      "residual_keV": 5.487834955607013,
+      "peak_area_counts": 6106.021768492538,
+      "peak_area_sigma": 319.0511684073899,
+      "rate_cps": 0.17738416257013276,
+      "rate_sigma_cps": 0.009268657477934181,
+      "peak_area_source": "deconvolved_coupled",
+      "is_characteristic": true
+    },
+    {
+      "nuclide": "Ac-228",
+      "library_E_keV": 145.849,
+      "library_I_pct": 0.158,
+      "peak_channel": 400,
+      "peak_E_keV": 139.4937919994418,
+      "fwhm_keV": 34.55238982329942,
+      "residual_keV": 6.355208000558179,
+      "peak_area_counts": 1.0601572788052072e-19,
+      "peak_area_sigma": 422.98309800499135,
+      "rate_cps": 3.079830341645174e-24,
+      "rate_sigma_cps": 0.012287952035824366,
+      "peak_area_source": "deconvolved_coupled",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Ac-228",
+      "library_E_keV": 191.353,
+      "library_I_pct": 0.123,
+      "peak_channel": 516,
+      "peak_E_keV": 184.00388323146677,
+      "fwhm_keV": 60.768228697176376,
+      "residual_keV": 7.349116768533236,
+      "peak_area_counts": 5452.336135119236,
+      "peak_area_sigma": 774.2849758845626,
+      "rate_cps": 0.15839414205327554,
+      "rate_sigma_cps": 0.022493514966918746,
+      "peak_area_source": "deconvolved_coupled",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Ac-228",
+      "library_E_keV": 278.95,
+      "library_I_pct": 0.16,
+      "peak_channel": 791,
+      "peak_E_keV": 290.3052843876995,
+      "fwhm_keV": 128.95326246865042,
+      "residual_keV": 11.355284387699498,
+      "peak_area_counts": 4849.635739720451,
+      "peak_area_sigma": 688.6956340772715,
+      "rate_cps": 0.14088527802167952,
+      "rate_sigma_cps": 0.0200070852919123,
+      "peak_area_source": "deconvolved_coupled",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Ac-228",
+      "library_E_keV": 332.37,
+      "library_I_pct": 0.4,
+      "peak_channel": 933,
+      "peak_E_keV": 345.6012205476239,
+      "fwhm_keV": 296.11375654441133,
+      "residual_keV": 13.231220547623877,
+      "peak_area_counts": 4134.805038200962,
+      "peak_area_sigma": 587.1826937942055,
+      "rate_cps": 0.12011895091443774,
+      "rate_sigma_cps": 0.0170580640494628,
+      "peak_area_source": "deconvolved_coupled",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Ac-228",
+      "library_E_keV": 338.32,
+      "library_I_pct": 11.27,
+      "peak_channel": 933,
+      "peak_E_keV": 345.6012205476239,
+      "fwhm_keV": 296.11375654441133,
+      "residual_keV": 7.281220547623889,
+      "peak_area_counts": 15796.356874754185,
+      "peak_area_sigma": 2243.236935274812,
+      "rate_cps": 0.4588951107815977,
+      "rate_sigma_cps": 0.06516758706354092,
+      "peak_area_source": "deconvolved_coupled",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Ac-228",
+      "library_E_keV": 340.96,
+      "library_I_pct": 0.369,
+      "peak_channel": 933,
+      "peak_E_keV": 345.6012205476239,
+      "fwhm_keV": 296.11375654441133,
+      "residual_keV": 4.641220547623902,
+      "peak_area_counts": 15796.356874754185,
+      "peak_area_sigma": 2243.236935274812,
+      "rate_cps": 0.4588951107815977,
+      "rate_sigma_cps": 0.06516758706354092,
+      "peak_area_source": "deconvolved_coupled",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Ac-228",
+      "library_E_keV": 478.33,
+      "library_I_pct": 0.209,
+      "peak_channel": 1321,
+      "peak_E_keV": 497.9707186912423,
+      "fwhm_keV": 23.327840515310605,
+      "residual_keV": 19.64071869124234,
+      "peak_area_counts": 8.298275905131974e-23,
+      "peak_area_sigma": 2462.929616543897,
+      "rate_cps": 2.410706640129045e-27,
+      "rate_sigma_cps": 0.07154981165546613,
+      "peak_area_source": "deconvolved_coupled",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Ac-228",
+      "library_E_keV": 503.823,
+      "library_I_pct": 0.182,
+      "peak_channel": 1321,
+      "peak_E_keV": 497.9707186912423,
+      "fwhm_keV": 23.327840515310605,
+      "residual_keV": 5.852281308757654,
+      "peak_area_counts": 8.486873084794065e-24,
+      "peak_area_sigma": 251.8905289647167,
+      "rate_cps": 2.4654954274047054e-28,
+      "rate_sigma_cps": 0.00731759437385449,
+      "peak_area_source": "deconvolved_coupled",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Ac-228",
+      "library_E_keV": 508.959,
+      "library_I_pct": 0.45,
+      "peak_channel": 1321,
+      "peak_E_keV": 497.9707186912423,
+      "fwhm_keV": 23.327840515310605,
+      "residual_keV": 10.988281308757678,
+      "peak_area_counts": 8.486873084794065e-24,
+      "peak_area_sigma": 251.8905289647167,
+      "rate_cps": 2.4654954274047054e-28,
+      "rate_sigma_cps": 0.00731759437385449,
+      "peak_area_source": "deconvolved_coupled",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Ac-228",
+      "library_E_keV": 572.14,
+      "library_I_pct": 0.15,
+      "peak_channel": 1563,
+      "peak_E_keV": 593.8613042768262,
+      "fwhm_keV": 248.2632962000668,
+      "residual_keV": 21.72130427682623,
+      "peak_area_counts": 8.486873084794065e-24,
+      "peak_area_sigma": 251.8905289647167,
+      "rate_cps": 2.4654954274047054e-28,
+      "rate_sigma_cps": 0.00731759437385449,
+      "peak_area_source": "deconvolved_coupled",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Ac-228",
+      "library_E_keV": 583.41,
+      "library_I_pct": 0.111,
+      "peak_channel": 1563,
+      "peak_E_keV": 593.8613042768262,
+      "fwhm_keV": 248.2632962000668,
+      "residual_keV": 10.45130427682625,
+      "peak_area_counts": 51708.759887005814,
+      "peak_area_sigma": 565.3470085823345,
+      "rate_cps": 1.5021752980682659,
+      "rate_sigma_cps": 0.016423722266497128,
+      "peak_area_source": "cowell",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Ac-228",
+      "library_E_keV": 755.315,
+      "library_I_pct": 1.0,
+      "peak_channel": 1959,
+      "peak_E_keV": 751.9882267919348,
+      "fwhm_keV": 17.6348768510618,
+      "residual_keV": 3.3267732080652195,
+      "peak_area_counts": null,
+      "peak_area_sigma": null,
+      "rate_cps": null,
+      "rate_sigma_cps": null,
+      "peak_area_source": "failed",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Ac-228",
+      "library_E_keV": 772.291,
+      "library_I_pct": 1.49,
+      "peak_channel": 1959,
+      "peak_E_keV": 751.9882267919348,
+      "fwhm_keV": 17.6348768510618,
+      "residual_keV": 20.30277320806522,
+      "peak_area_counts": 468.6700888636932,
+      "peak_area_sigma": 204.6808454603871,
+      "rate_cps": 0.013615190771794497,
+      "rate_sigma_cps": 0.005946120361621487,
+      "peak_area_source": "deconvolved",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Ac-228",
+      "library_E_keV": 904.2,
+      "library_I_pct": 0.77,
+      "peak_channel": 2341,
+      "peak_E_keV": 905.7161650443929,
+      "fwhm_keV": 53.172445678449236,
+      "residual_keV": 1.516165044392892,
+      "peak_area_counts": 6106.021768492538,
+      "peak_area_sigma": 319.0511684073899,
+      "rate_cps": 0.17738416257013276,
+      "rate_sigma_cps": 0.009268657477934181,
+      "peak_area_source": "deconvolved_coupled",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Ac-228",
+      "library_E_keV": 1095.679,
+      "library_I_pct": 0.129,
+      "peak_channel": 2842,
+      "peak_E_keV": 1108.6624334633307,
+      "fwhm_keV": 73.79926671460566,
+      "residual_keV": 12.983433463330584,
+      "peak_area_counts": 1509.1790005261394,
+      "peak_area_sigma": 108.03077485592925,
+      "rate_cps": 0.04384269551054194,
+      "rate_sigma_cps": 0.003138368852286705,
+      "peak_area_source": "deconvolved",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Ac-228",
+      "library_E_keV": 1110.61,
+      "library_I_pct": 0.285,
+      "peak_channel": 2842,
+      "peak_E_keV": 1108.6624334633307,
+      "fwhm_keV": 73.79926671460566,
+      "residual_keV": 1.9475665366692283,
+      "peak_area_counts": 3334.232675581005,
+      "peak_area_sigma": 238.6726421235646,
+      "rate_cps": 0.09686176915119729,
+      "rate_sigma_cps": 0.006933605603889231,
+      "peak_area_source": "deconvolved",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Ac-228",
+      "library_E_keV": 1459.138,
+      "library_I_pct": 0.83,
+      "peak_channel": 3668,
+      "peak_E_keV": 1445.083686778239,
+      "fwhm_keV": 73.41134850056315,
+      "residual_keV": 14.054313221760822,
+      "peak_area_counts": 7574.845762711804,
+      "peak_area_sigma": 301.9985997273633,
+      "rate_cps": 0.22005451718988478,
+      "rate_sigma_cps": 0.008773268543917495,
+      "peak_area_source": "cowell",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Ac-228",
+      "library_E_keV": 964.77,
+      "library_I_pct": 4.99,
+      "peak_channel": 2487,
+      "peak_E_keV": 964.77,
+      "fwhm_keV": 58.16029629817545,
+      "residual_keV": 0.0,
+      "peak_area_counts": 1180.9708769293707,
+      "peak_area_sigma": 61.70795854080913,
+      "rate_cps": 0.034308022140502416,
+      "rate_sigma_cps": 0.0017926589463136263,
+      "peak_area_source": "deconvolved_coupled",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Ac-228",
+      "library_E_keV": 968.97,
+      "library_I_pct": 15.8,
+      "peak_channel": 2497,
+      "peak_E_keV": 968.97,
+      "fwhm_keV": 58.30687454822767,
+      "residual_keV": 0.0,
+      "peak_area_counts": 3739.3466644256628,
+      "peak_area_sigma": 195.38792483863412,
+      "rate_cps": 0.10863061118636036,
+      "rate_sigma_cps": 0.005676154579510079,
+      "peak_area_source": "deconvolved_coupled",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Ac-228",
+      "library_E_keV": 1588.2,
+      "library_I_pct": 3.22,
+      "peak_channel": 4019,
+      "peak_E_keV": 1588.2,
+      "fwhm_keV": 78.35282782092807,
+      "residual_keV": 0.0,
+      "peak_area_counts": 1.6100484895656407e-11,
+      "peak_area_sigma": 495.71388337489685,
+      "rate_cps": 4.677302404858882e-16,
+      "rate_sigma_cps": 0.014400831738035752,
+      "peak_area_source": "deconvolved_coupled",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Ac-228",
+      "library_E_keV": 1630.6,
+      "library_I_pct": 1.51,
+      "peak_channel": 4123,
+      "peak_E_keV": 1630.6,
+      "fwhm_keV": 79.64240751448942,
+      "residual_keV": 0.0,
+      "peak_area_counts": 8.000240941941073e-12,
+      "peak_area_sigma": 246.3174575775885,
+      "rate_cps": 2.3241254185634196e-16,
+      "rate_sigma_cps": 0.007155692789086087,
+      "peak_area_source": "deconvolved_coupled",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Ac-228",
+      "library_E_keV": 129.06,
+      "library_I_pct": 2.42,
+      "peak_channel": 373,
+      "peak_E_keV": 129.06,
+      "fwhm_keV": 19.756872020313338,
+      "residual_keV": 0.0,
+      "peak_area_counts": 1.623785199182659e-18,
+      "peak_area_sigma": 6478.601880835943,
+      "rate_cps": 4.717208497962861e-23,
+      "rate_sigma_cps": 0.1882078729537656,
+      "peak_area_source": "deconvolved_coupled",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Pb-212",
+      "library_E_keV": 238.632,
+      "library_I_pct": 43.6,
+      "peak_channel": 650,
+      "peak_E_keV": 235.66799069460632,
+      "fwhm_keV": 400.5777519695622,
+      "residual_keV": 2.964009305393688,
+      "peak_area_counts": 106286.88408007652,
+      "peak_area_sigma": 16470.528511758286,
+      "rate_cps": 3.0877076170967777,
+      "rate_sigma_cps": 0.47848026389644355,
+      "peak_area_source": "deconvolved_coupled",
+      "is_characteristic": true
+    },
+    {
+      "nuclide": "Pb-212",
+      "library_E_keV": 300.087,
+      "library_I_pct": 3.30052,
+      "peak_channel": 791,
+      "peak_E_keV": 290.3052843876995,
+      "fwhm_keV": 128.95326246865042,
+      "residual_keV": 9.781715612300502,
+      "peak_area_counts": null,
+      "peak_area_sigma": null,
+      "rate_cps": null,
+      "rate_sigma_cps": null,
+      "peak_area_source": "failed",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Bi-214",
+      "library_E_keV": 609.321,
+      "library_I_pct": 45.44,
+      "peak_channel": 1563,
+      "peak_E_keV": 593.8613042768262,
+      "fwhm_keV": 248.2632962000668,
+      "residual_keV": 15.459695723173809,
+      "peak_area_counts": 25532.877748125407,
+      "peak_area_sigma": 969.8775081993035,
+      "rate_cps": 0.7417477875246683,
+      "rate_sigma_cps": 0.028175613535359894,
+      "peak_area_source": "deconvolved",
+      "is_characteristic": true
+    },
+    {
+      "nuclide": "Bi-214",
+      "library_E_keV": 1729.595,
+      "library_I_pct": 2.87,
+      "peak_channel": 4422,
+      "peak_E_keV": 1752.2157816521687,
+      "fwhm_keV": 59.50041943384794,
+      "residual_keV": 22.620781652168716,
+      "peak_area_counts": 325.871837060036,
+      "peak_area_sigma": 32.02130666180447,
+      "rate_cps": 0.009466802627589728,
+      "rate_sigma_cps": 0.0009302411425906041,
+      "peak_area_source": "deconvolved",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Bi-214",
+      "library_E_keV": 1764.491,
+      "library_I_pct": 15.29,
+      "peak_channel": 4422,
+      "peak_E_keV": 1752.2157816521687,
+      "fwhm_keV": 59.50041943384794,
+      "residual_keV": 12.275218347831242,
+      "peak_area_counts": 1736.090727751899,
+      "peak_area_sigma": 170.59434803449142,
+      "rate_cps": 0.05043463838879684,
+      "rate_sigma_cps": 0.004955883996588967,
+      "peak_area_source": "deconvolved",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Bi-214",
+      "library_E_keV": 2118.513,
+      "library_I_pct": 1.156,
+      "peak_channel": 5343,
+      "peak_E_keV": 2124.391015915639,
+      "fwhm_keV": 30.03226395104903,
+      "residual_keV": 5.8780159156390255,
+      "peak_area_counts": 1979.6582446808716,
+      "peak_area_sigma": 185.7265241028301,
+      "rate_cps": 0.057510443496907176,
+      "rate_sigma_cps": 0.005395484194805873,
+      "peak_area_source": "cowell",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Pb-214",
+      "library_E_keV": 351.932,
+      "library_I_pct": 35.7237,
+      "peak_channel": 933,
+      "peak_E_keV": 345.6012205476239,
+      "fwhm_keV": 296.11375654441133,
+      "residual_keV": 6.3307794523761345,
+      "peak_area_counts": 70857.54799433981,
+      "peak_area_sigma": 2259.848293937569,
+      "rate_cps": 2.0584608586896684,
+      "rate_sigma_cps": 0.06565015854088971,
+      "peak_area_source": "deconvolved_coupled",
+      "is_characteristic": true
+    },
+    {
+      "nuclide": "Pb-214",
+      "library_E_keV": 241.995,
+      "library_I_pct": 7.26291,
+      "peak_channel": 650,
+      "peak_E_keV": 235.66799069460632,
+      "fwhm_keV": 400.5777519695622,
+      "residual_keV": 6.3270093053936876,
+      "peak_area_counts": 67428.45833333343,
+      "peak_area_sigma": 1002.3709601074178,
+      "rate_cps": 1.9588434283958214,
+      "rate_sigma_cps": 0.02911957082445366,
+      "peak_area_source": "cowell",
+      "is_characteristic": false
+    },
+    {
+      "nuclide": "Pb-214",
+      "library_E_keV": 295.22,
+      "library_I_pct": 18.47088,
+      "peak_channel": 804,
+      "peak_E_keV": 295.22,
+      "fwhm_keV": 30.350440279800882,
+      "residual_keV": 0.0,
+      "peak_area_counts": 36636.7779960556,
+      "peak_area_sigma": 1168.4508227178474,
+      "rate_cps": 1.0643237824064646,
+      "rate_sigma_cps": 0.03394430589187987,
+      "peak_area_source": "deconvolved_coupled",
+      "is_characteristic": false
+    }
+  ],
+  "secondary_peaks": [
+    {
+      "channel": null,
+      "energy_keV": 80.0,
+      "significance": null,
+      "type": "cluster",
+      "feature_kind": "composite_cluster",
+      "parent_nuclide": "Th-232",
+      "parent_line_keV": null,
+      "note": "Композит 73-90 кэВ: Pb K-РИ от внутренней конверсии Pb-212 239 (α_K≈1.4) + ВК Tl-208/Bi-212 + Th-228 84.37 + ≪1% флуоресценция Pb-50 экрана. F-110: не разлагается."
+    },
+    {
+      "channel": null,
+      "energy_keV": 2381.8,
+      "significance": null,
+      "type": "расчётная_сигнатура",
+      "feature_kind": "compton_edge",
+      "parent_nuclide": "Tl-208",
+      "parent_line_keV": 2614.51,
+      "note": "Комптоновский край фотопика Tl-208 2614.5 кэВ (Knoll §10: E_CE=2381.8 кэВ); plateau физически присутствует (площадь ФЭП = 3136 > 1000)."
+    },
+    {
+      "channel": null,
+      "energy_keV": 232.8,
+      "significance": null,
+      "type": "расчётная_сигнатура",
+      "feature_kind": "backscatter",
+      "parent_nuclide": "Tl-208",
+      "parent_line_keV": 2614.51,
+      "note": "Обратнорассеянное излучение от Tl-208 2614.5 кэВ (Gilmore §7: E_BS=232.8 кэВ)."
+    },
+    {
+      "channel": null,
+      "energy_keV": 2103.5,
+      "significance": null,
+      "type": "расчётная_сигнатура",
+      "feature_kind": "single_escape",
+      "parent_nuclide": "Tl-208",
+      "parent_line_keV": 2614.51,
+      "note": "Single escape от Tl-208 2614.5 кэВ (E_SE = E_γ − 511 = 2103.5 кэВ)."
+    },
+    {
+      "channel": null,
+      "energy_keV": 1592.5,
+      "significance": null,
+      "type": "расчётная_сигнатура",
+      "feature_kind": "double_escape",
+      "parent_nuclide": "Tl-208",
+      "parent_line_keV": 2614.51,
+      "note": "Double escape от Tl-208 2614.5 кэВ (E_DE = E_γ − 1022 = 1592.5 кэВ)."
+    },
+    {
+      "channel": null,
+      "energy_keV": 1541.3,
+      "significance": null,
+      "type": "расчётная_сигнатура",
+      "feature_kind": "compton_edge",
+      "parent_nuclide": "Bi-214",
+      "parent_line_keV": 1764.49,
+      "note": "Комптоновский край фотопика Bi-214 1764.5 кэВ (Knoll §10: E_CE=1541.3 кэВ); plateau физически присутствует (площадь ФЭП = 1736 > 1000)."
+    },
+    {
+      "channel": null,
+      "energy_keV": 223.2,
+      "significance": null,
+      "type": "расчётная_сигнатура",
+      "feature_kind": "backscatter",
+      "parent_nuclide": "Bi-214",
+      "parent_line_keV": 1764.49,
+      "note": "Обратнорассеянное излучение от Bi-214 1764.5 кэВ (Gilmore §7: E_BS=223.2 кэВ)."
+    },
+    {
+      "channel": null,
+      "energy_keV": 1253.5,
+      "significance": null,
+      "type": "расчётная_сигнатура",
+      "feature_kind": "single_escape",
+      "parent_nuclide": "Bi-214",
+      "parent_line_keV": 1764.49,
+      "note": "Single escape от Bi-214 1764.5 кэВ (E_SE = E_γ − 511 = 1253.5 кэВ)."
+    },
+    {
+      "channel": null,
+      "energy_keV": 711.7,
+      "significance": null,
+      "type": "расчётная_сигнатура",
+      "feature_kind": "compton_edge",
+      "parent_nuclide": "Ac-228",
+      "parent_line_keV": 911.2,
+      "note": "Комптоновский край фотопика Ac-228 911.2 кэВ (Knoll §10: E_CE=711.7 кэВ); plateau физически присутствует (площадь ФЭП = 6106 > 1000)."
+    },
+    {
+      "channel": null,
+      "energy_keV": 199.5,
+      "significance": null,
+      "type": "расчётная_сигнатура",
+      "feature_kind": "backscatter",
+      "parent_nuclide": "Ac-228",
+      "parent_line_keV": 911.2,
+      "note": "Обратнорассеянное излучение от Ac-228 911.2 кэВ (Gilmore §7: E_BS=199.5 кэВ)."
+    },
+    {
+      "channel": null,
+      "energy_keV": 203.9,
+      "significance": null,
+      "type": "расчётная_сигнатура",
+      "feature_kind": "compton_edge",
+      "parent_nuclide": "Pb-214",
+      "parent_line_keV": 351.93,
+      "note": "Комптоновский край фотопика Pb-214 351.9 кэВ (Knoll §10: E_CE=203.9 кэВ); plateau физически присутствует (площадь ФЭП = 70858 > 1000)."
+    }
+  ],
+  "background_primary_feps": [],
+  "background_secondary_peaks": [],
+  "background_multiplet_deconvolutions": [],
+  "elemental_xrf": [],
+  "identified_nuclides": [
+    {
+      "nuclide": "Tl-208",
+      "tier": "confirmed",
+      "n_matched_lines": 7,
+      "characteristic_line_keV": 2614.511,
+      "confidence_index": 18.53084319902958,
+      "confidence_level": "high",
+      "peak_rate_cps": 2.95236642786656,
+      "activity_Bq": 28.553449992997514,
+      "activity_sigma_Bq": 4.253995079910597,
+      "activity_sigma_method": "scatter",
+      "activity_relative_sigma": 0.14898357574842452,
+      "is_upper_limit": false,
+      "upper_limit_Bq": null,
+      "specific_activity_Bq_per_kg": 519.1536362363184,
+      "specific_activity_sigma_Bq_per_kg": 77.34536508928358,
+      "decay_corrected": false,
+      "decay_factor": 1.0,
+      "cascade_warning": "",
+      "matched_lines": [
+        {
+          "library_E_keV": 2614.511,
+          "library_I_pct": 35.8515876,
+          "peak_E_keV": 2588.937314925582,
+          "is_characteristic": true
+        },
+        {
+          "library_E_keV": 233.36,
+          "library_I_pct": 0.111414,
+          "peak_E_keV": 235.66799069460632,
+          "is_characteristic": false
+        },
+        {
+          "library_E_keV": 277.371,
+          "library_I_pct": 2.3720399999999997,
+          "peak_E_keV": 290.3052843876995,
+          "is_characteristic": false
+        },
+        {
+          "library_E_keV": 510.77,
+          "library_I_pct": 8.122440000000001,
+          "peak_E_keV": 497.9707186912423,
+          "is_characteristic": false
+        },
+        {
+          "library_E_keV": 583.187,
+          "library_I_pct": 30.549,
+          "peak_E_keV": 593.8613042768262,
+          "is_characteristic": false
+        },
+        {
+          "library_E_keV": 763.13,
+          "library_I_pct": 0.643326,
+          "peak_E_keV": 751.9882267919348,
+          "is_characteristic": false
+        },
+        {
+          "library_E_keV": 860.6,
+          "library_I_pct": 4.4925,
+          "peak_E_keV": 860.6,
+          "is_characteristic": false
+        }
+      ],
+      "reason": "Characteristic line 2614.5 keV matched at ch=6518, E=2588.94, Δ=25.57 keV"
+    },
+    {
+      "nuclide": "Ac-228",
+      "tier": "confirmed",
+      "n_matched_lines": 23,
+      "characteristic_line_keV": 911.204,
+      "confidence_index": 59.22397161892589,
+      "confidence_level": "high",
+      "peak_rate_cps": 3.7114450217114023,
+      "activity_Bq": 28.46243283416517,
+      "activity_sigma_Bq": 5.5604229431017815,
+      "activity_sigma_method": "scatter",
+      "activity_relative_sigma": 0.19536007253839774,
+      "is_upper_limit": false,
+      "upper_limit_Bq": null,
+      "specific_activity_Bq_per_kg": 517.4987788030031,
+      "specific_activity_sigma_Bq_per_kg": 101.09859896548694,
+      "decay_corrected": false,
+      "decay_factor": 1.0,
+      "cascade_warning": "",
+      "matched_lines": [
+        {
+          "library_E_keV": 911.204,
+          "library_I_pct": 25.8,
+          "peak_E_keV": 905.7161650443929,
+          "is_characteristic": true
+        },
+        {
+          "library_E_keV": 145.849,
+          "library_I_pct": 0.158,
+          "peak_E_keV": 139.4937919994418,
+          "is_characteristic": false
+        },
+        {
+          "library_E_keV": 191.353,
+          "library_I_pct": 0.123,
+          "peak_E_keV": 184.00388323146677,
+          "is_characteristic": false
+        },
+        {
+          "library_E_keV": 278.95,
+          "library_I_pct": 0.16,
+          "peak_E_keV": 290.3052843876995,
+          "is_characteristic": false
+        },
+        {
+          "library_E_keV": 332.37,
+          "library_I_pct": 0.4,
+          "peak_E_keV": 345.6012205476239,
+          "is_characteristic": false
+        },
+        {
+          "library_E_keV": 338.32,
+          "library_I_pct": 11.27,
+          "peak_E_keV": 345.6012205476239,
+          "is_characteristic": false
+        },
+        {
+          "library_E_keV": 340.96,
+          "library_I_pct": 0.369,
+          "peak_E_keV": 345.6012205476239,
+          "is_characteristic": false
+        },
+        {
+          "library_E_keV": 478.33,
+          "library_I_pct": 0.209,
+          "peak_E_keV": 497.9707186912423,
+          "is_characteristic": false
+        },
+        {
+          "library_E_keV": 503.823,
+          "library_I_pct": 0.182,
+          "peak_E_keV": 497.9707186912423,
+          "is_characteristic": false
+        },
+        {
+          "library_E_keV": 508.959,
+          "library_I_pct": 0.45,
+          "peak_E_keV": 497.9707186912423,
+          "is_characteristic": false
+        },
+        {
+          "library_E_keV": 572.14,
+          "library_I_pct": 0.15,
+          "peak_E_keV": 593.8613042768262,
+          "is_characteristic": false
+        },
+        {
+          "library_E_keV": 583.41,
+          "library_I_pct": 0.111,
+          "peak_E_keV": 593.8613042768262,
+          "is_characteristic": false
+        },
+        {
+          "library_E_keV": 755.315,
+          "library_I_pct": 1.0,
+          "peak_E_keV": 751.9882267919348,
+          "is_characteristic": false
+        },
+        {
+          "library_E_keV": 772.291,
+          "library_I_pct": 1.49,
+          "peak_E_keV": 751.9882267919348,
+          "is_characteristic": false
+        },
+        {
+          "library_E_keV": 904.2,
+          "library_I_pct": 0.77,
+          "peak_E_keV": 905.7161650443929,
+          "is_characteristic": false
+        },
+        {
+          "library_E_keV": 1095.679,
+          "library_I_pct": 0.129,
+          "peak_E_keV": 1108.6624334633307,
+          "is_characteristic": false
+        },
+        {
+          "library_E_keV": 1110.61,
+          "library_I_pct": 0.285,
+          "peak_E_keV": 1108.6624334633307,
+          "is_characteristic": false
+        },
+        {
+          "library_E_keV": 1459.138,
+          "library_I_pct": 0.83,
+          "peak_E_keV": 1445.083686778239,
+          "is_characteristic": false
+        },
+        {
+          "library_E_keV": 964.77,
+          "library_I_pct": 4.99,
+          "peak_E_keV": 964.77,
+          "is_characteristic": false
+        },
+        {
+          "library_E_keV": 968.97,
+          "library_I_pct": 15.8,
+          "peak_E_keV": 968.97,
+          "is_characteristic": false
+        },
+        {
+          "library_E_keV": 1588.2,
+          "library_I_pct": 3.22,
+          "peak_E_keV": 1588.2,
+          "is_characteristic": false
+        },
+        {
+          "library_E_keV": 1630.6,
+          "library_I_pct": 1.51,
+          "peak_E_keV": 1630.6,
+          "is_characteristic": false
+        },
+        {
+          "library_E_keV": 129.06,
+          "library_I_pct": 2.42,
+          "peak_E_keV": 129.06,
+          "is_characteristic": false
+        }
+      ],
+      "reason": "Characteristic line 911.2 keV matched at ch=2341, E=905.72, Δ=5.49 keV"
+    },
+    {
+      "nuclide": "Pb-212",
+      "tier": "confirmed",
+      "n_matched_lines": 2,
+      "characteristic_line_keV": 238.632,
+      "confidence_index": 4.506917383822912,
+      "confidence_level": "moderate",
+      "peak_rate_cps": 3.0877076170967777,
+      "activity_Bq": 78.5770159753927,
+      "activity_sigma_Bq": 12.830373685106265,
+      "activity_sigma_method": "weighted_mean",
+      "activity_relative_sigma": 0.16328405355993977,
+      "is_upper_limit": false,
+      "upper_limit_Bq": null,
+      "specific_activity_Bq_per_kg": 1428.6730177344127,
+      "specific_activity_sigma_Bq_per_kg": 233.27952154738662,
+      "decay_corrected": false,
+      "decay_factor": 1.0,
+      "cascade_warning": "",
+      "matched_lines": [
+        {
+          "library_E_keV": 238.632,
+          "library_I_pct": 43.6,
+          "peak_E_keV": 235.66799069460632,
+          "is_characteristic": true
+        },
+        {
+          "library_E_keV": 300.087,
+          "library_I_pct": 3.30052,
+          "peak_E_keV": 290.3052843876995,
+          "is_characteristic": false
+        }
+      ],
+      "reason": "Characteristic line 238.6 keV matched at ch=650, E=235.67, Δ=2.96 keV"
+    },
+    {
+      "nuclide": "Bi-214",
+      "tier": "confirmed",
+      "n_matched_lines": 4,
+      "characteristic_line_keV": 609.321,
+      "confidence_index": 26.381491105885736,
+      "confidence_level": "high",
+      "peak_rate_cps": 0.859159672037962,
+      "activity_Bq": 35.01468463858778,
+      "activity_sigma_Bq": 12.946534747431938,
+      "activity_sigma_method": "scatter",
+      "activity_relative_sigma": 0.3697458618023441,
+      "is_upper_limit": false,
+      "upper_limit_Bq": null,
+      "specific_activity_Bq_per_kg": 636.6306297925051,
+      "specific_activity_sigma_Bq_per_kg": 235.39154086239887,
+      "decay_corrected": false,
+      "decay_factor": 1.0,
+      "cascade_warning": "",
+      "matched_lines": [
+        {
+          "library_E_keV": 609.321,
+          "library_I_pct": 45.44,
+          "peak_E_keV": 593.8613042768262,
+          "is_characteristic": true
+        },
+        {
+          "library_E_keV": 1729.595,
+          "library_I_pct": 2.87,
+          "peak_E_keV": 1752.2157816521687,
+          "is_characteristic": false
+        },
+        {
+          "library_E_keV": 1764.491,
+          "library_I_pct": 15.29,
+          "peak_E_keV": 1752.2157816521687,
+          "is_characteristic": false
+        },
+        {
+          "library_E_keV": 2118.513,
+          "library_I_pct": 1.156,
+          "peak_E_keV": 2124.391015915639,
+          "is_characteristic": false
+        }
+      ],
+      "reason": "Characteristic line 609.3 keV matched at ch=1563, E=593.86, Δ=15.46 keV"
+    },
+    {
+      "nuclide": "Pb-214",
+      "tier": "confirmed",
+      "n_matched_lines": 3,
+      "characteristic_line_keV": 351.932,
+      "confidence_index": 18.004888006617215,
+      "confidence_level": "high",
+      "peak_rate_cps": 5.081628069491955,
+      "activity_Bq": 78.15628436782565,
+      "activity_sigma_Bq": 5.47162029677598,
+      "activity_sigma_method": "scatter",
+      "activity_relative_sigma": 0.07000870551912348,
+      "is_upper_limit": false,
+      "upper_limit_Bq": null,
+      "specific_activity_Bq_per_kg": 1421.0233521422845,
+      "specific_activity_sigma_Bq_per_kg": 99.48400539592691,
+      "decay_corrected": false,
+      "decay_factor": 1.0,
+      "cascade_warning": "",
+      "matched_lines": [
+        {
+          "library_E_keV": 351.932,
+          "library_I_pct": 35.7237,
+          "peak_E_keV": 345.6012205476239,
+          "is_characteristic": true
+        },
+        {
+          "library_E_keV": 241.995,
+          "library_I_pct": 7.26291,
+          "peak_E_keV": 235.66799069460632,
+          "is_characteristic": false
+        },
+        {
+          "library_E_keV": 295.22,
+          "library_I_pct": 18.47088,
+          "peak_E_keV": 295.22,
+          "is_characteristic": false
+        }
+      ],
+      "reason": "Characteristic line 351.9 keV matched at ch=933, E=345.60, Δ=6.33 keV"
+    }
+  ],
+  "unidentified_peaks": [],
+  "completeness": {
+    "dc_pct": null,
+    "flag": "complete"
+  },
+  "mda": [
+    {
+      "nuclide": "Ac-228",
+      "line_E_keV": 129.06,
+      "decision_threshold_counts": 1090.7792895274576,
+      "detection_limit_counts": 2184.2646040549157,
+      "decision_threshold_cps": 0.03168789404257901,
+      "detection_limit_cps": 0.06345439998611713,
+      "MDA_Bq": 25.268779739705675,
+      "efficiency": 0.10376767976390491,
+      "intensity_pct": 2.42,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Ac-228",
+      "line_E_keV": 145.849,
+      "decision_threshold_counts": 927.6336169242234,
+      "detection_limit_counts": 1857.9732588484464,
+      "decision_threshold_cps": 0.02694839922764153,
+      "detection_limit_cps": 0.053975410356242155,
+      "MDA_Bq": 326.67097726374493,
+      "efficiency": 0.10457510615221485,
+      "intensity_pct": 0.158,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Ac-228",
+      "line_E_keV": 191.353,
+      "decision_threshold_counts": 934.4686210658123,
+      "detection_limit_counts": 1871.6432671316245,
+      "decision_threshold_cps": 0.02714696083318236,
+      "detection_limit_cps": 0.05437253356732382,
+      "MDA_Bq": 444.0660032578269,
+      "efficiency": 0.09954671494563136,
+      "intensity_pct": 0.123,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Ac-228",
+      "line_E_keV": 278.95,
+      "decision_threshold_counts": 933.9830809518306,
+      "detection_limit_counts": 1870.6721869036612,
+      "decision_threshold_cps": 0.02713285555649349,
+      "detection_limit_cps": 0.05434432301394608,
+      "MDA_Bq": 415.53413172061784,
+      "efficiency": 0.08173865704623422,
+      "intensity_pct": 0.16,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Ac-228",
+      "line_E_keV": 332.37,
+      "decision_threshold_counts": 803.7246545671046,
+      "detection_limit_counts": 1610.1553341342092,
+      "decision_threshold_cps": 0.02334875802818378,
+      "detection_limit_cps": 0.046776127957326656,
+      "MDA_Bq": 163.3736065692308,
+      "efficiency": 0.07157846505871332,
+      "intensity_pct": 0.4,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Ac-228",
+      "line_E_keV": 338.32,
+      "decision_threshold_counts": 769.3096651677273,
+      "detection_limit_counts": 1541.3253553354546,
+      "decision_threshold_cps": 0.022348978743745418,
+      "detection_limit_cps": 0.044776569388449934,
+      "MDA_Bq": 5.632603870822778,
+      "efficiency": 0.0705371147277304,
+      "intensity_pct": 11.27,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Ac-228",
+      "line_E_keV": 340.96,
+      "decision_threshold_counts": 758.6620520020102,
+      "detection_limit_counts": 1520.0301290040204,
+      "decision_threshold_cps": 0.022039658204713382,
+      "detection_limit_cps": 0.04415792831038586,
+      "MDA_Bq": 170.75808146158903,
+      "efficiency": 0.07008112376800664,
+      "intensity_pct": 0.369,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Ac-228",
+      "line_E_keV": 478.33,
+      "decision_threshold_counts": 638.4660710616461,
+      "detection_limit_counts": 1279.638167123292,
+      "decision_threshold_cps": 0.018547881687731547,
+      "detection_limit_cps": 0.03717437527642219,
+      "MDA_Bq": 348.07512677257193,
+      "efficiency": 0.05110041212606326,
+      "intensity_pct": 0.209,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Ac-228",
+      "line_E_keV": 503.823,
+      "decision_threshold_counts": 607.3057708946594,
+      "detection_limit_counts": 1217.3175667893188,
+      "decision_threshold_cps": 0.01764265338031274,
+      "detection_limit_cps": 0.03536391866158458,
+      "MDA_Bq": 401.032903526289,
+      "efficiency": 0.04845169652783476,
+      "intensity_pct": 0.182,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Ac-228",
+      "line_E_keV": 508.959,
+      "decision_threshold_counts": 597.7947642897111,
+      "detection_limit_counts": 1198.2955535794222,
+      "decision_threshold_cps": 0.017366352049301557,
+      "detection_limit_cps": 0.03481131599956221,
+      "MDA_Bq": 161.34854134637973,
+      "efficiency": 0.04794495156479632,
+      "intensity_pct": 0.45000000000000007,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Ac-228",
+      "line_E_keV": 572.14,
+      "decision_threshold_counts": 468.03731230429884,
+      "detection_limit_counts": 938.7806496085976,
+      "decision_threshold_cps": 0.01359680817436234,
+      "detection_limit_cps": 0.02727222824968378,
+      "MDA_Bq": 429.16841781130944,
+      "efficiency": 0.042364453546027143,
+      "intensity_pct": 0.15,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Ac-228",
+      "line_E_keV": 583.41,
+      "decision_threshold_counts": 472.4616819462717,
+      "detection_limit_counts": 947.6293888925434,
+      "decision_threshold_cps": 0.013725339177624033,
+      "detection_limit_cps": 0.027529290256207165,
+      "MDA_Bq": 597.8578950829636,
+      "efficiency": 0.041483373552402135,
+      "intensity_pct": 0.11100000000000002,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Ac-228",
+      "line_E_keV": 755.315,
+      "decision_threshold_counts": 508.6377889029911,
+      "detection_limit_counts": 1019.9816028059821,
+      "decision_threshold_cps": 0.014776280147189144,
+      "detection_limit_cps": 0.029631172195337386,
+      "MDA_Bq": 95.00483431956764,
+      "efficiency": 0.031189120435352845,
+      "intensity_pct": 1.0,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Ac-228",
+      "line_E_keV": 772.291,
+      "decision_threshold_counts": 466.68678053911407,
+      "detection_limit_counts": 936.0795860782281,
+      "decision_threshold_cps": 0.013557574290947803,
+      "detection_limit_cps": 0.027193760482854705,
+      "MDA_Bq": 59.99353549715059,
+      "efficiency": 0.030421354251599794,
+      "intensity_pct": 1.49,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Ac-228",
+      "line_E_keV": 904.2,
+      "decision_threshold_counts": 386.67862848692766,
+      "detection_limit_counts": 776.0632819738552,
+      "decision_threshold_cps": 0.011233282044923807,
+      "detection_limit_cps": 0.02254517599080671,
+      "MDA_Bq": 114.88348943825473,
+      "efficiency": 0.025486211710557892,
+      "intensity_pct": 0.77,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Ac-228",
+      "line_E_keV": 911.2,
+      "decision_threshold_counts": 386.318829184421,
+      "detection_limit_counts": 775.343683368842,
+      "decision_threshold_cps": 0.011222829625920359,
+      "detection_limit_cps": 0.022524271152799816,
+      "MDA_Bq": 3.455221470480243,
+      "efficiency": 0.025267085570959146,
+      "intensity_pct": 25.8,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Ac-228",
+      "line_E_keV": 964.77,
+      "decision_threshold_counts": 388.9798795469364,
+      "detection_limit_counts": 780.6657840938727,
+      "decision_threshold_cps": 0.011300134982502518,
+      "detection_limit_cps": 0.022678881865964135,
+      "MDA_Bq": 19.172315931884125,
+      "efficiency": 0.023705357879302356,
+      "intensity_pct": 4.99,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Ac-228",
+      "line_E_keV": 968.97,
+      "decision_threshold_counts": 388.3623926336365,
+      "detection_limit_counts": 779.4308102672729,
+      "decision_threshold_cps": 0.011282196559881932,
+      "detection_limit_cps": 0.022643005020722962,
+      "MDA_Bq": 6.0747899603569575,
+      "efficiency": 0.02359096516821548,
+      "intensity_pct": 15.8,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Ac-228",
+      "line_E_keV": 1095.679,
+      "decision_threshold_counts": 372.56393473281867,
+      "detection_limit_counts": 747.8338944656373,
+      "decision_threshold_cps": 0.010823240412837614,
+      "detection_limit_cps": 0.021725092726634327,
+      "MDA_Bq": 817.6117868955738,
+      "efficiency": 0.020597987238386864,
+      "intensity_pct": 0.129,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Ac-228",
+      "line_E_keV": 1110.61,
+      "decision_threshold_counts": 360.3564866882014,
+      "detection_limit_counts": 723.4189983764028,
+      "decision_threshold_cps": 0.010468605589934349,
+      "detection_limit_cps": 0.021015823080827795,
+      "MDA_Bq": 363.3217438067176,
+      "efficiency": 0.020295985958769445,
+      "intensity_pct": 0.285,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Ac-228",
+      "line_E_keV": 1459.138,
+      "decision_threshold_counts": 258.8602778019271,
+      "detection_limit_counts": 520.4265806038543,
+      "decision_threshold_cps": 0.007520070406153005,
+      "detection_limit_cps": 0.01511875271326511,
+      "MDA_Bq": 119.537204989487,
+      "efficiency": 0.015238238769577417,
+      "intensity_pct": 0.83,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Ac-228",
+      "line_E_keV": 1588.2,
+      "decision_threshold_counts": 285.1933390000124,
+      "detection_limit_counts": 573.0927030000247,
+      "decision_threshold_cps": 0.008285064077258701,
+      "detection_limit_cps": 0.0166487400554765,
+      "MDA_Bq": 36.876573449857524,
+      "efficiency": 0.014020869301556613,
+      "intensity_pct": 3.2199999999999998,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Ac-228",
+      "line_E_keV": 1630.6,
+      "decision_threshold_counts": 279.3615794400366,
+      "detection_limit_counts": 561.4291838800732,
+      "decision_threshold_cps": 0.008115647421852303,
+      "detection_limit_cps": 0.016309906744663705,
+      "MDA_Bq": 79.00217617406787,
+      "efficiency": 0.013672107868284102,
+      "intensity_pct": 1.51,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Bi-214",
+      "line_E_keV": 609.31,
+      "decision_threshold_counts": 474.15517031404886,
+      "detection_limit_counts": 951.0163656280977,
+      "decision_threshold_cps": 0.013774536187941042,
+      "detection_limit_cps": 0.02762768427684118,
+      "MDA_Bq": 1.5364001273731103,
+      "efficiency": 0.03957325988295322,
+      "intensity_pct": 45.44,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Bi-214",
+      "line_E_keV": 609.321,
+      "decision_threshold_counts": 474.15517031404886,
+      "detection_limit_counts": 951.0163656280977,
+      "decision_threshold_cps": 0.013774536187941042,
+      "detection_limit_cps": 0.02762768427684118,
+      "MDA_Bq": 1.5364303682620648,
+      "efficiency": 0.039572480979735467,
+      "intensity_pct": 45.44,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Bi-214",
+      "line_E_keV": 1729.595,
+      "decision_threshold_counts": 229.1186665791332,
+      "detection_limit_counts": 460.9433581582664,
+      "decision_threshold_cps": 0.006656055995417578,
+      "detection_limit_cps": 0.013390723891794257,
+      "MDA_Bq": 36.05754374483441,
+      "efficiency": 0.012939753984921015,
+      "intensity_pct": 2.87,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Bi-214",
+      "line_E_keV": 1764.49,
+      "decision_threshold_counts": 213.38273167759075,
+      "detection_limit_counts": 429.4714883551815,
+      "decision_threshold_cps": 0.006198916184817566,
+      "detection_limit_cps": 0.012476444270594233,
+      "MDA_Bq": 6.422067108331154,
+      "efficiency": 0.012705989910990942,
+      "intensity_pct": 15.289999999999997,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Bi-214",
+      "line_E_keV": 2118.513,
+      "decision_threshold_counts": 163.80932796730474,
+      "detection_limit_counts": 330.32468093460943,
+      "decision_threshold_cps": 0.004758774463038026,
+      "detection_limit_cps": 0.009596160827035152,
+      "MDA_Bq": 76.33592395806797,
+      "efficiency": 0.010874535547085906,
+      "intensity_pct": 1.156,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Co-60",
+      "line_E_keV": 1173.23,
+      "decision_threshold_counts": 316.0877979000424,
+      "detection_limit_counts": 634.8816208000848,
+      "decision_threshold_cps": 0.009182569511700048,
+      "detection_limit_cps": 0.018443750924359195,
+      "MDA_Bq": 0.9658201530639609,
+      "efficiency": 0.019125152910640524,
+      "intensity_pct": 99.85,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Co-60",
+      "line_E_keV": 1332.49,
+      "decision_threshold_counts": 320.85755459724857,
+      "detection_limit_counts": 644.4211341944971,
+      "decision_threshold_cps": 0.009321134248197225,
+      "detection_limit_cps": 0.018720880397353548,
+      "MDA_Bq": 1.1201163848477487,
+      "efficiency": 0.016716243642824462,
+      "intensity_pct": 99.9826,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Cs-134",
+      "line_E_keV": 604.72,
+      "decision_threshold_counts": 474.09306088756625,
+      "detection_limit_counts": 950.8921467751325,
+      "decision_threshold_cps": 0.013772731866072885,
+      "detection_limit_cps": 0.02762407563310487,
+      "MDA_Bq": 0.709201219343002,
+      "efficiency": 0.039900604694191884,
+      "intensity_pct": 97.62,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Cs-134",
+      "line_E_keV": 795.86,
+      "decision_threshold_counts": 435.8858130971631,
+      "detection_limit_counts": 874.4776511943262,
+      "decision_threshold_cps": 0.012662784848133673,
+      "detection_limit_cps": 0.025404181597226443,
+      "MDA_Bq": 1.010693017559413,
+      "efficiency": 0.029411898239644463,
+      "intensity_pct": 85.46,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Cs-137",
+      "line_E_keV": 661.66,
+      "decision_threshold_counts": 513.6616498644256,
+      "detection_limit_counts": 1030.0293247288512,
+      "decision_threshold_cps": 0.01492222678860324,
+      "detection_limit_cps": 0.02992306547816558,
+      "MDA_Bq": 0.9727457703699296,
+      "efficiency": 0.036147408887119,
+      "intensity_pct": 85.1,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "K-40",
+      "line_E_keV": 1460.82,
+      "decision_threshold_counts": 258.60811102061,
+      "detection_limit_counts": 519.92224704122,
+      "decision_threshold_cps": 0.007512744786456927,
+      "detection_limit_cps": 0.015104101473872955,
+      "MDA_Bq": 9.309015858903457,
+      "efficiency": 0.015220675247220638,
+      "intensity_pct": 10.66,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Pb-212",
+      "line_E_keV": 238.632,
+      "decision_threshold_counts": 862.133463862244,
+      "detection_limit_counts": 1726.9729527244879,
+      "decision_threshold_cps": 0.025045574403290607,
+      "detection_limit_cps": 0.05016976070754031,
+      "MDA_Bq": 1.276736847352365,
+      "efficiency": 0.09012684073633168,
+      "intensity_pct": 43.6,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Pb-212",
+      "line_E_keV": 300.087,
+      "decision_threshold_counts": 927.871296737552,
+      "detection_limit_counts": 1858.448618475104,
+      "decision_threshold_cps": 0.026955303990881106,
+      "detection_limit_cps": 0.05398921988272131,
+      "MDA_Bq": 21.092579480589784,
+      "efficiency": 0.07755235477484436,
+      "intensity_pct": 3.3005199999999997,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Pb-214",
+      "line_E_keV": 241.995,
+      "decision_threshold_counts": 860.4408304714023,
+      "detection_limit_counts": 1723.5876859428045,
+      "decision_threshold_cps": 0.024996402230645892,
+      "detection_limit_cps": 0.05007141636225088,
+      "MDA_Bq": 7.7099417356200775,
+      "efficiency": 0.08941865184578732,
+      "intensity_pct": 7.26291,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Pb-214",
+      "line_E_keV": 295.22,
+      "decision_threshold_counts": 944.0182761266085,
+      "detection_limit_counts": 1890.742577253217,
+      "decision_threshold_cps": 0.02742438492861122,
+      "detection_limit_cps": 0.054927381758181536,
+      "MDA_Bq": 3.7882634469610155,
+      "efficiency": 0.0784984601413323,
+      "intensity_pct": 18.47088,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Pb-214",
+      "line_E_keV": 351.932,
+      "decision_threshold_counts": 718.4856181548763,
+      "detection_limit_counts": 1439.6772613097526,
+      "decision_threshold_cps": 0.020872504967592246,
+      "detection_limit_cps": 0.04182362183614359,
+      "MDA_Bq": 1.7159961014194522,
+      "efficiency": 0.06822584270472704,
+      "intensity_pct": 35.7237,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Tl-208",
+      "line_E_keV": 233.36,
+      "decision_threshold_counts": 867.7249130393296,
+      "detection_limit_counts": 1738.1558510786592,
+      "decision_threshold_cps": 0.025208009875589237,
+      "detection_limit_cps": 0.05049463165213757,
+      "MDA_Bq": 496.7568292319929,
+      "efficiency": 0.09123502502444354,
+      "intensity_pct": 0.111414,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Tl-208",
+      "line_E_keV": 277.371,
+      "decision_threshold_counts": 929.4767586374724,
+      "detection_limit_counts": 1861.6595422749447,
+      "decision_threshold_cps": 0.02700194377132295,
+      "detection_limit_cps": 0.054082499443605,
+      "MDA_Bq": 27.78489369423908,
+      "efficiency": 0.08205895965413329,
+      "intensity_pct": 2.3720399999999997,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Tl-208",
+      "line_E_keV": 510.77,
+      "decision_threshold_counts": 594.1648452974525,
+      "detection_limit_counts": 1191.035715594905,
+      "decision_threshold_cps": 0.01726090038780213,
+      "detection_limit_cps": 0.03460041267656336,
+      "MDA_Bq": 8.917738131238323,
+      "efficiency": 0.04776832923982511,
+      "intensity_pct": 8.122440000000001,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Tl-208",
+      "line_E_keV": 583.187,
+      "decision_threshold_counts": 471.01297895809915,
+      "detection_limit_counts": 944.7319829161983,
+      "decision_threshold_cps": 0.013683253352169585,
+      "detection_limit_cps": 0.027445118605298267,
+      "MDA_Bq": 2.1647848732967314,
+      "efficiency": 0.04150050379707318,
+      "intensity_pct": 30.549,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Tl-208",
+      "line_E_keV": 763.13,
+      "decision_threshold_counts": 488.8417894105801,
+      "detection_limit_counts": 980.3896038211601,
+      "decision_threshold_cps": 0.014201192647449191,
+      "detection_limit_cps": 0.02848099719585748,
+      "MDA_Bq": 143.59276971080948,
+      "efficiency": 0.030831277114716744,
+      "intensity_pct": 0.643326,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Tl-208",
+      "line_E_keV": 860.6,
+      "decision_threshold_counts": 403.7040945864769,
+      "detection_limit_counts": 810.1142141729538,
+      "decision_threshold_cps": 0.011727883630201209,
+      "detection_limit_cps": 0.023534379161361516,
+      "MDA_Bq": 19.446424519797155,
+      "efficiency": 0.026938592330424335,
+      "intensity_pct": 4.4925,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    },
+    {
+      "nuclide": "Tl-208",
+      "line_E_keV": 2614.51,
+      "decision_threshold_counts": 107.36631178199522,
+      "detection_limit_counts": 217.43864856399045,
+      "decision_threshold_cps": 0.0031190657396550476,
+      "detection_limit_cps": 0.006316743380269195,
+      "MDA_Bq": 1.8820083013566968,
+      "efficiency": 0.009361885109026335,
+      "intensity_pct": 35.8515876,
+      "k_alpha": 1.645,
+      "live_time_s": 34422.587,
+      "notes": ""
+    }
+  ],
+  "multiplet_deconvolutions": [
+    {
+      "cluster_id": "M1",
+      "converged": true,
+      "chi2_per_dof": 3.409843817579851,
+      "F145_phase_A_chi2_per_dof": 2.8492491136450124,
+      "F145_phase_A_converged": true,
+      "n_components": 4,
+      "components": [
+        {
+          "nuclide": "Ac-228",
+          "line_E_keV": 911.204,
+          "center_channel": 911.204,
+          "fwhm_channels": 86.514487525649,
+          "deconvolved_area": 6106.021768492538,
+          "deconvolved_area_sigma": 319.0511684073899,
+          "peak_area_source": "deconvolved",
+          "F145_centroid_shift_keV": -7.9228587859921245
+        },
+        {
+          "nuclide": "Ac-228",
+          "line_E_keV": 964.77,
+          "center_channel": 964.77,
+          "fwhm_channels": 89.3283371860288,
+          "deconvolved_area": 1180.9708769293707,
+          "deconvolved_area_sigma": 61.70795854080913,
+          "peak_area_source": "deconvolved",
+          "F145_centroid_shift_keV": -29.080147377348936
+        },
+        {
+          "nuclide": "Ac-228",
+          "line_E_keV": 968.971,
+          "center_channel": 968.971,
+          "fwhm_channels": 89.54632465184179,
+          "deconvolved_area": 3739.3466644256628,
+          "deconvolved_area_sigma": 195.38792483863412,
+          "peak_area_source": "deconvolved",
+          "F145_centroid_shift_keV": -18.810157150118318
+        },
+        {
+          "nuclide": "Tl-208",
+          "line_E_keV": 860.6,
+          "center_channel": 860.6,
+          "fwhm_channels": 83.7937311496382,
+          "deconvolved_area": 1.1523524606868625e-11,
+          "deconvolved_area_sigma": 479.0669473642898,
+          "peak_area_source": "deconvolved",
+          "F145_centroid_shift_keV": 24.850604802241847
+        }
+      ],
+      "degenerate_pairs": [],
+      "continuum_model": "step_linear",
+      "step_anchor_energies_keV": [],
+      "step_intensity_pct": null
+    },
+    {
+      "cluster_id": "M2",
+      "converged": true,
+      "chi2_per_dof": 3.831302121872198,
+      "F145_phase_A_chi2_per_dof": 3.8487966521090575,
+      "F145_phase_A_converged": true,
+      "n_components": 3,
+      "components": [
+        {
+          "nuclide": "Ac-228",
+          "line_E_keV": 1588.2,
+          "center_channel": 1588.2,
+          "fwhm_channels": 118.59201177605894,
+          "deconvolved_area": 1.6100484895656407e-11,
+          "deconvolved_area_sigma": 495.71388337489685,
+          "peak_area_source": "deconvolved",
+          "F145_centroid_shift_keV": 0.0
+        },
+        {
+          "nuclide": "Bi-212",
+          "line_E_keV": 1620.5,
+          "center_channel": 1620.5,
+          "fwhm_channels": 119.98180919815745,
+          "deconvolved_area": 1.1761399037850395e-10,
+          "deconvolved_area_sigma": 613.6223647529634,
+          "peak_area_source": "deconvolved",
+          "F145_centroid_shift_keV": 0.0
+        },
+        {
+          "nuclide": "Ac-228",
+          "line_E_keV": 1630.6,
+          "center_channel": 1630.6,
+          "fwhm_channels": 120.4144650016311,
+          "deconvolved_area": 8.000240941941073e-12,
+          "deconvolved_area_sigma": 246.3174575775885,
+          "peak_area_source": "deconvolved",
+          "F145_centroid_shift_keV": 0.0
+        }
+      ],
+      "degenerate_pairs": [],
+      "continuum_model": "step_linear",
+      "step_anchor_energies_keV": [],
+      "step_intensity_pct": null
+    },
+    {
+      "cluster_id": "",
+      "converged": true,
+      "chi2_per_dof": 202.38628661044532,
+      "F145_phase_A_chi2_per_dof": null,
+      "F145_phase_A_converged": false,
+      "n_components": 5,
+      "components": [
+        {
+          "nuclide": "Ac-228",
+          "line_E_keV": 145.849,
+          "center_channel": 145.849,
+          "fwhm_channels": 29.950785685183448,
+          "deconvolved_area": 1.0601572788052072e-19,
+          "deconvolved_area_sigma": 422.98309800499135,
+          "peak_area_source": "deconvolved",
+          "F145_centroid_shift_keV": 0.0
+        },
+        {
+          "nuclide": "Ac-228",
+          "line_E_keV": 129.065,
+          "center_channel": 129.065,
+          "fwhm_channels": 27.615545702502814,
+          "deconvolved_area": 1.623785199182659e-18,
+          "deconvolved_area_sigma": 6478.601880835943,
+          "peak_area_source": "deconvolved",
+          "F145_centroid_shift_keV": 0.0
+        },
+        {
+          "nuclide": "Ac-228",
+          "line_E_keV": 99.509,
+          "center_channel": 295.3325403789214,
+          "fwhm_channels": 45.969878607371776,
+          "deconvolved_area": null,
+          "deconvolved_area_sigma": null,
+          "peak_area_source": "library_anchor_phantom",
+          "is_phantom_anchor": true
+        },
+        {
+          "nuclide": "Pb-212",
+          "line_E_keV": 115.183,
+          "center_channel": 336.41542558988766,
+          "fwhm_channels": 49.53221156877629,
+          "deconvolved_area": null,
+          "deconvolved_area_sigma": null,
+          "peak_area_source": "library_anchor_phantom",
+          "is_phantom_anchor": true
+        },
+        {
+          "nuclide": "Ac-228",
+          "line_E_keV": 153.977,
+          "center_channel": 437.80357098790364,
+          "fwhm_channels": 57.481120899823416,
+          "deconvolved_area": null,
+          "deconvolved_area_sigma": null,
+          "peak_area_source": "library_anchor_phantom",
+          "is_phantom_anchor": true
+        }
+      ],
+      "degenerate_pairs": [],
+      "continuum_model": "step_linear",
+      "step_anchor_energies_keV": [],
+      "step_intensity_pct": null
+    },
+    {
+      "cluster_id": "",
+      "converged": true,
+      "chi2_per_dof": 14.378240973615801,
+      "F145_phase_A_chi2_per_dof": null,
+      "F145_phase_A_converged": false,
+      "n_components": 20,
+      "components": [
+        {
+          "nuclide": "Ra-226",
+          "line_E_keV": 186.211,
+          "center_channel": 186.211,
+          "fwhm_channels": 34.95825603393241,
+          "deconvolved_area": 20146.736560787696,
+          "deconvolved_area_sigma": 2198.2435707491995,
+          "peak_area_source": "deconvolved",
+          "F145_centroid_shift_keV": 0.0
+        },
+        {
+          "nuclide": "Ac-228",
+          "line_E_keV": 209.253,
+          "center_channel": 209.253,
+          "fwhm_channels": 37.533242006902434,
+          "deconvolved_area": 5452.336135119236,
+          "deconvolved_area_sigma": 774.2849758845626,
+          "peak_area_source": "deconvolved",
+          "F145_centroid_shift_keV": 0.0
+        },
+        {
+          "nuclide": "Pb-212",
+          "line_E_keV": 238.632,
+          "center_channel": 238.632,
+          "fwhm_channels": 40.5945422086189,
+          "deconvolved_area": 106286.88408007652,
+          "deconvolved_area_sigma": 16470.528511758286,
+          "peak_area_source": "deconvolved",
+          "F145_centroid_shift_keV": 0.0
+        },
+        {
+          "nuclide": "Ra-224",
+          "line_E_keV": 240.986,
+          "center_channel": 240.986,
+          "fwhm_channels": 40.830594959601044,
+          "deconvolved_area": 3.729799875526983e-16,
+          "deconvolved_area_sigma": 16049.98050401668,
+          "peak_area_source": "deconvolved",
+          "F145_centroid_shift_keV": 0.0
+        },
+        {
+          "nuclide": "Ac-228",
+          "line_E_keV": 270.245,
+          "center_channel": 270.245,
+          "fwhm_channels": 43.66628513672601,
+          "deconvolved_area": 4849.635739720451,
+          "deconvolved_area_sigma": 688.6956340772715,
+          "peak_area_source": "deconvolved",
+          "F145_centroid_shift_keV": 0.0
+        },
+        {
+          "nuclide": "Pb-214",
+          "line_E_keV": 295.224,
+          "center_channel": 295.224,
+          "fwhm_channels": 45.96013838388202,
+          "deconvolved_area": 36636.7779960556,
+          "deconvolved_area_sigma": 1168.4508227178474,
+          "peak_area_source": "deconvolved",
+          "F145_centroid_shift_keV": 0.0
+        },
+        {
+          "nuclide": "Ac-228",
+          "line_E_keV": 328.0,
+          "center_channel": 328.0,
+          "fwhm_channels": 48.82152617086077,
+          "deconvolved_area": 4134.805038200962,
+          "deconvolved_area_sigma": 587.1826937942055,
+          "peak_area_source": "deconvolved",
+          "F145_centroid_shift_keV": 0.0
+        },
+        {
+          "nuclide": "Ac-228",
+          "line_E_keV": 338.32,
+          "center_channel": 338.32,
+          "fwhm_channels": 49.691794050563196,
+          "deconvolved_area": 15796.356874754185,
+          "deconvolved_area_sigma": 2243.236935274812,
+          "peak_area_source": "deconvolved",
+          "F145_centroid_shift_keV": 0.0
+        },
+        {
+          "nuclide": "Pb-214",
+          "line_E_keV": 351.932,
+          "center_channel": 351.932,
+          "fwhm_channels": 50.81933019364392,
+          "deconvolved_area": 70857.54799433981,
+          "deconvolved_area_sigma": 2259.848293937569,
+          "peak_area_source": "deconvolved",
+          "F145_centroid_shift_keV": 0.0
+        },
+        {
+          "nuclide": "Ac-228",
+          "line_E_keV": 191.353,
+          "center_channel": 535.1026508156799,
+          "fwhm_channels": 64.30562591440585,
+          "deconvolved_area": null,
+          "deconvolved_area_sigma": null,
+          "peak_area_source": "library_anchor_phantom",
+          "is_phantom_anchor": true
+        },
+        {
+          "nuclide": "Ac-228",
+          "line_E_keV": 214.85,
+          "center_channel": 596.0857994074659,
+          "fwhm_channels": 68.29012134560587,
+          "deconvolved_area": null,
+          "deconvolved_area_sigma": null,
+          "peak_area_source": "library_anchor_phantom",
+          "is_phantom_anchor": true
+        },
+        {
+          "nuclide": "Tl-208",
+          "line_E_keV": 233.36,
+          "center_channel": 644.0280759120737,
+          "fwhm_channels": 71.29446352434294,
+          "deconvolved_area": null,
+          "deconvolved_area_sigma": null,
+          "peak_area_source": "library_anchor_phantom",
+          "is_phantom_anchor": true
+        },
+        {
+          "nuclide": "Pb-214",
+          "line_E_keV": 241.995,
+          "center_channel": 666.364443057886,
+          "fwhm_channels": 72.66008444899862,
+          "deconvolved_area": null,
+          "deconvolved_area_sigma": null,
+          "peak_area_source": "library_anchor_phantom",
+          "is_phantom_anchor": true
+        },
+        {
+          "nuclide": "Pb-214",
+          "line_E_keV": 258.86,
+          "center_channel": 709.9373684846207,
+          "fwhm_channels": 75.26747380568686,
+          "deconvolved_area": null,
+          "deconvolved_area_sigma": null,
+          "peak_area_source": "library_anchor_phantom",
+          "is_phantom_anchor": true
+        },
+        {
+          "nuclide": "Tl-208",
+          "line_E_keV": 277.371,
+          "center_channel": 757.6848166878926,
+          "fwhm_channels": 78.04618467671361,
+          "deconvolved_area": null,
+          "deconvolved_area_sigma": null,
+          "peak_area_source": "library_anchor_phantom",
+          "is_phantom_anchor": true
+        },
+        {
+          "nuclide": "Ac-228",
+          "line_E_keV": 278.95,
+          "center_channel": 761.7539728608398,
+          "fwhm_channels": 78.27946952867825,
+          "deconvolved_area": null,
+          "deconvolved_area_sigma": null,
+          "peak_area_source": "library_anchor_phantom",
+          "is_phantom_anchor": true
+        },
+        {
+          "nuclide": "Pb-212",
+          "line_E_keV": 300.087,
+          "center_channel": 816.1694178175949,
+          "fwhm_channels": 81.34990740850729,
+          "deconvolved_area": null,
+          "deconvolved_area_sigma": null,
+          "peak_area_source": "library_anchor_phantom",
+          "is_phantom_anchor": true
+        },
+        {
+          "nuclide": "Ac-228",
+          "line_E_keV": 332.37,
+          "center_channel": 899.0838931637007,
+          "fwhm_channels": 85.8685981031434,
+          "deconvolved_area": null,
+          "deconvolved_area_sigma": null,
+          "peak_area_source": "library_anchor_phantom",
+          "is_phantom_anchor": true
+        },
+        {
+          "nuclide": "Ac-228",
+          "line_E_keV": 340.96,
+          "center_channel": 921.1073073967941,
+          "fwhm_channels": 87.03965080243563,
+          "deconvolved_area": null,
+          "deconvolved_area_sigma": null,
+          "peak_area_source": "library_anchor_phantom",
+          "is_phantom_anchor": true
+        },
+        {
+          "nuclide": "Ac-228",
+          "line_E_keV": 409.462,
+          "center_channel": 1096.1764707854832,
+          "fwhm_channels": 95.97986267392439,
+          "deconvolved_area": null,
+          "deconvolved_area_sigma": null,
+          "peak_area_source": "library_anchor_phantom",
+          "is_phantom_anchor": true
+        }
+      ],
+      "degenerate_pairs": [],
+      "continuum_model": "step_linear_multi",
+      "step_anchor_energies_keV": [
+        238.632,
+        295.224,
+        351.932
+      ],
+      "step_intensity_pct": 4.0
+    },
+    {
+      "cluster_id": "",
+      "converged": true,
+      "chi2_per_dof": 38.89597617882506,
+      "F145_phase_A_chi2_per_dof": null,
+      "F145_phase_A_converged": false,
+      "n_components": 5,
+      "components": [
+        {
+          "nuclide": "Tl-208",
+          "line_E_keV": 510.77,
+          "center_channel": 510.77,
+          "fwhm_channels": 62.65781126220324,
+          "deconvolved_area": 2.746614736922788e-22,
+          "deconvolved_area_sigma": 2805.1704842077775,
+          "peak_area_source": "deconvolved",
+          "F145_centroid_shift_keV": 0.0
+        },
+        {
+          "nuclide": "Ac-228",
+          "line_E_keV": 508.959,
+          "center_channel": 508.959,
+          "fwhm_channels": 62.53372410168797,
+          "deconvolved_area": 8.486873084794065e-24,
+          "deconvolved_area_sigma": 251.8905289647167,
+          "peak_area_source": "deconvolved",
+          "F145_centroid_shift_keV": 0.0
+        },
+        {
+          "nuclide": "Ac-228",
+          "line_E_keV": 463.004,
+          "center_channel": 463.004,
+          "fwhm_channels": 59.31231033555241,
+          "deconvolved_area": 8.298275905131974e-23,
+          "deconvolved_area_sigma": 2462.929616543897,
+          "peak_area_source": "deconvolved",
+          "F145_centroid_shift_keV": 0.0
+        },
+        {
+          "nuclide": "Ac-228",
+          "line_E_keV": 478.33,
+          "center_channel": 1271.236524881058,
+          "fwhm_channels": 104.382063973071,
+          "deconvolved_area": null,
+          "deconvolved_area_sigma": null,
+          "peak_area_source": "library_anchor_phantom",
+          "is_phantom_anchor": true
+        },
+        {
+          "nuclide": "Ac-228",
+          "line_E_keV": 503.823,
+          "center_channel": 1335.8144632228893,
+          "fwhm_channels": 107.37124303798967,
+          "deconvolved_area": null,
+          "deconvolved_area_sigma": null,
+          "peak_area_source": "library_anchor_phantom",
+          "is_phantom_anchor": true
+        }
+      ],
+      "degenerate_pairs": [],
+      "continuum_model": "step_linear",
+      "step_anchor_energies_keV": [],
+      "step_intensity_pct": null
+    },
+    {
+      "cluster_id": "",
+      "converged": true,
+      "chi2_per_dof": 3.5331329275857994,
+      "F145_phase_A_chi2_per_dof": null,
+      "F145_phase_A_converged": false,
+      "n_components": 5,
+      "components": [
+        {
+          "nuclide": "Tl-208",
+          "line_E_keV": 583.187,
+          "center_channel": 1536.1361416774469,
+          "fwhm_channels": 116.3313939006566,
+          "deconvolved_area": 31063.312960548803,
+          "deconvolved_area_sigma": 1007.4198668154698,
+          "peak_area_source": "deconvolved"
+        },
+        {
+          "nuclide": "Bi-214",
+          "line_E_keV": 609.321,
+          "center_channel": 1601.8755307700987,
+          "fwhm_channels": 119.18159607433824,
+          "deconvolved_area": 25532.877748125407,
+          "deconvolved_area_sigma": 969.8775081993035,
+          "peak_area_source": "deconvolved"
+        },
+        {
+          "nuclide": "Ac-228",
+          "line_E_keV": 562.5,
+          "center_channel": 1484.0215556025992,
+          "fwhm_channels": 114.04202622733928,
+          "deconvolved_area": null,
+          "deconvolved_area_sigma": null,
+          "peak_area_source": "library_anchor_phantom",
+          "is_phantom_anchor": true
+        },
+        {
+          "nuclide": "Ac-228",
+          "line_E_keV": 572.14,
+          "center_channel": 1508.315203870223,
+          "fwhm_channels": 115.11263825376504,
+          "deconvolved_area": null,
+          "deconvolved_area_sigma": null,
+          "peak_area_source": "library_anchor_phantom",
+          "is_phantom_anchor": true
+        },
+        {
+          "nuclide": "Ac-228",
+          "line_E_keV": 583.41,
+          "center_channel": 1536.6975471333283,
+          "fwhm_channels": 116.35590879085102,
+          "deconvolved_area": null,
+          "deconvolved_area_sigma": null,
+          "peak_area_source": "library_anchor_phantom",
+          "is_phantom_anchor": true
+        }
+      ],
+      "degenerate_pairs": [],
+      "continuum_model": "step_linear",
+      "step_anchor_energies_keV": [],
+      "step_intensity_pct": null
+    }
+  ],
+  "multiplet_self_calibration": {
+    "attempted": true,
+    "phase_A_run": true,
+    "phase_B_passed": false,
+    "phase_C_applied": false,
+    "n_multiplets_seen": 2,
+    "n_multiplets_phase_A_converged": 2,
+    "n_anchors_collected": 0,
+    "n_anchors_after_filter": 0,
+    "anchors_used": [],
+    "old_energy_cal": [
+      -12.3604503428214,
+      0.376316951455658,
+      8.6106e-06,
+      -7.8491e-10
+    ],
+    "new_energy_cal": null,
+    "old_residual_max_keV": null,
+    "new_residual_max_keV": null,
+    "degree_used": null,
+    "reason": "ни один мультиплет с конвергнувшей фазой А не прошёл фильтр",
+    "phase_A_chi2_per_mult": {
+      "M1": 2.8492491136450124,
+      "M2": 3.8487966521090575
+    }
+  },
+  "diagnostics": {
+    "measurement_environment": "natural",
+    "dead_time_pct": 0.08827388035874684,
+    "dead_time_correction_applied": false,
+    "pile_up_indicator": false,
+    "tcs_correction_applied": true,
+    "cascade_warning_nuclides": [],
+    "annihilation_511_observed": false,
+    "n_escape_peaks": 0,
+    "n_sum_peaks": 0,
+    "n_xrf_residuals": 0,
+    "background_subtracted": false,
+    "intrinsic_activity_signature": {
+      "detector_canonical": "NaI",
+      "Bq_per_cm3": null,
+      "expected_artefacts": [
+        {
+          "kind": "I_K_escape_Ka",
+          "rule": "E_gamma - 28.6 keV",
+          "note": "low-E daughter peak for every γ > ~50 keV"
+        },
+        {
+          "kind": "I_K_escape_Kb",
+          "rule": "E_gamma - 32.3 keV",
+          "note": "weaker than Kα escape; same population mechanism"
+        }
+      ],
+      "absent_signatures": [
+        "La-138",
+        "Ac-227 series",
+        "Ge K-escape",
+        "Cd K-escape",
+        "Te K-escape"
+      ]
+    },
+    "calibration_quality": "",
+    "completeness_dc_pct": null,
+    "completeness_flag": "complete",
+    "fwhm_model_source": "default_NaI_63x63",
+    "efficiency_source": "УДС-ГЦ-63х63-USB_-_Петри.efr",
+    "efficiency_loaded": true,
+    "chain_dominance": {
+      "th232_dominant": true,
+      "u238_dominant": true,
+      "th232_evidence": [
+        "Tl-208 2614.51 (rank 1), σ=37.4",
+        "Ac-228 911.20 (rank 7), σ=22.6"
+      ],
+      "u238_evidence": [
+        "Bi-214 1764.49 (rank 6), σ=25.3",
+        "Bi-214 609.31 (rank 8), σ=105.4",
+        "Pb-214 351.93 (rank 9), σ=125.7",
+        "Pb-214 295.22 (rank 10), σ=54.8"
+      ],
+      "th232_strength_sigma": 37.37112240797025,
+      "u238_strength_sigma": 125.73832549656532,
+      "reason": "Th-232: trump-card rule: Tl-208 2614.51 matched at σ=37.4 | U-238: express-pattern rule: 'Bi-214 quartet' confirmed",
+      "suppressed_chains": [],
+      "suppression_reason": "",
+      "chain_filtered_out_nuclides": []
+    },
+    "k40_ac228_overlap_warning": true,
+    "chain_equilibrium": {
+      "Th-232": {
+        "ratio": 2.7607273219832416,
+        "median_Bq": 28.553449992997514,
+        "members": [
+          {
+            "nuclide": "Pb-212",
+            "A_Bq": 78.5770159753927,
+            "is_outlier": false,
+            "excluded_from_ratio": false
+          },
+          {
+            "nuclide": "Ac-228",
+            "A_Bq": 28.46243283416517,
+            "is_outlier": false,
+            "excluded_from_ratio": false
+          },
+          {
+            "nuclide": "Tl-208",
+            "A_Bq": 28.553449992997514,
+            "is_outlier": false,
+            "excluded_from_ratio": false
+          }
+        ],
+        "outliers": [],
+        "ratio_threshold": 5.0,
+        "in_equilibrium": true
+      },
+      "U-238": {
+        "ratio": 2.2321001938053686,
+        "median_Bq": 56.585484503206715,
+        "members": [
+          {
+            "nuclide": "Pb-214",
+            "A_Bq": 78.15628436782565,
+            "is_outlier": false,
+            "excluded_from_ratio": false
+          },
+          {
+            "nuclide": "Bi-214",
+            "A_Bq": 35.01468463858778,
+            "is_outlier": false,
+            "excluded_from_ratio": false
+          }
+        ],
+        "outliers": [],
+        "ratio_threshold": 5.0,
+        "in_equilibrium": true
+      }
+    },
+    "peak_search_method": "mariscotti",
+    "peak_search_method_comparison": null,
+    "auto_background_search": {
+      "mode": "apply",
+      "candidates": null,
+      "applied_path": null
+    }
+  },
+  "warnings": [],
+  "pipeline_notes": [
+    "FWHM model source: default_NaI_63x63",
+    "F-123: расширенные окна идентификации (доминантная цепочка): Pb-212@238.6=±67.9кэВ, Pb-214@295.2=±75.9кэВ, Pb-214@351.9=±83.3кэВ",
+    "F-116: подавлен K-40 (вне цепочки Th-232, σ=25.1, матчей=1)",
+    "F-116: подавлен Ra-226 (вне цепочки Th-232, σ=0.0, матчей=1)",
+    "F-116: подавлен Pb-210 (вне цепочки Th-232, σ=0.0, матчей=1)",
+    "Step 5α: Th-232 chain DOMINANT — Th-232: trump-card rule: Tl-208 2614.51 matched at σ=37.4 | U-238: express-pattern rule: 'Bi-214 quartet' confirmed. Tl-208 / Pb-212 / Ac-228 / Bi-212 confirmed as strong-prior candidates.",
+    "Step 5α: U-238 chain DOMINANT — Th-232: trump-card rule: Tl-208 2614.51 matched at σ=37.4 | U-238: express-pattern rule: 'Bi-214 quartet' confirmed. Bi-214 / Pb-214 / Pb-210 confirmed as strong-prior candidates.",
+    "WARNING (F-88): K-40 1460.82 keV peak overlaps Ac-228 1459.20 keV (I=0.85%) — on NaI 63×63 the doublet is unresolvable. K-40 area is contaminated; confirmation requires either deconvolution against confirmed Tl-208 anchor or a separate Ac-228 reference measurement.",
+    "F-118 связанная подгонка цепочки Th-232: 2 жёстко-закреплённых кластер(а); всего деконволюций 6, заменено площадей: coupled=22, legacy=7."
+  ],
+  "cost_estimate": {
+    "tokens_total": 21990,
+    "session_token_budget": 200000,
+    "session_pct": 10.995,
+    "session_pct_formatted": "11.0%",
+    "by_stage": [
+      {
+        "stage_id": "step_1",
+        "stage_name_ru": "Шаг 1: чтение файла + метаданные",
+        "tokens_baseline": 400,
+        "tokens_complexity": 0,
+        "tokens_total": 400,
+        "why": "базовая стоимость чтения .spe заголовка + двоичных данных"
+      },
+      {
+        "stage_id": "step_2",
+        "stage_name_ru": "Шаг 2: классификация условий измерения (фон / источник)",
+        "tokens_baseline": 600,
+        "tokens_complexity": 75,
+        "tokens_total": 675,
+        "why": "+75 на чтение 15 полей-расширений"
+      },
+      {
+        "stage_id": "step_3_4_5",
+        "stage_name_ru": "Шаги 3–5: калибровка E(N), модель ПШПВ, подбор якорей",
+        "tokens_baseline": 1200,
+        "tokens_complexity": 0,
+        "tokens_total": 1200,
+        "why": "оценка модели ПШПВ + сидинг калибровки E(N)"
+      },
+      {
+        "stage_id": "step_5_express",
+        "stage_name_ru": "Шаг 5α/γ: экспресс-якоря + доминантная цепочка (F-88)",
+        "tokens_baseline": 900,
+        "tokens_complexity": 680,
+        "tokens_total": 1580,
+        "why": "+480 на 6 приоритетных совпадений; +200 на анализ доминантной цепочки"
+      },
+      {
+        "stage_id": "step_6_peak_search",
+        "stage_name_ru": "Шаг 6: поиск пиков (Марискотти / свёртка)",
+        "tokens_baseline": 600,
+        "tokens_complexity": 680,
+        "tokens_total": 1280,
+        "why": "+680 на 17 найденных пиков"
+      },
+      {
+        "stage_id": "step_7_identification",
+        "stage_name_ru": "Шаг 7: идентификация нуклидов (этапы 1..3)",
+        "tokens_baseline": 1500,
+        "tokens_complexity": 4195,
+        "tokens_total": 5695,
+        "why": "+900 на 3 этап(ов); +1375 на 55 кандидатов; +1920 на 24 подтверждений"
+      },
+      {
+        "stage_id": "step_8_deconvolution",
+        "stage_name_ru": "Шаг 8: разложение мультиплетов (F-117 / F-126)",
+        "tokens_baseline": 800,
+        "tokens_complexity": 3000,
+        "tokens_total": 3800,
+        "why": "+3000 на 6 кластеров"
+      },
+      {
+        "stage_id": "step_9_activities",
+        "stage_name_ru": "Шаг 9: активности + МДА (ISO 11929) + поправки",
+        "tokens_baseline": 1200,
+        "tokens_complexity": 1950,
+        "tokens_total": 3150,
+        "why": "+750 на 5 нуклидов; +920 на 46 линий МДА; +80 на каскадные поправки (F-128 Bi-212); +200 на самопоглощение F-122"
+      },
+      {
+        "stage_id": "step_10_residuals",
+        "stage_name_ru": "Шаг 10: классификация остаточных пиков (рентген.флуор. / вылет / сумма / край)",
+        "tokens_baseline": 500,
+        "tokens_complexity": 0,
+        "tokens_total": 500,
+        "why": "+0 на 0 классифицированных; +0 на 0 несопоставленных"
+      },
+      {
+        "stage_id": "step_11_reporting",
+        "stage_name_ru": "Шаг 11: сборка отчётов (машино- + текстовый + интерактивный) + графики",
+        "tokens_baseline": 2200,
+        "tokens_complexity": 1510,
+        "tokens_total": 3710,
+        "why": "+1000 на 5 нуклидов в таблицах; +510 на 17 пиков на графиках"
+      }
+    ],
+    "override_used": false,
+    "detail": "Авто-оценка (F-132): итог = сумма по этапам. Поэтапная разбивка приведена в текстовом отчёте, раздел «Оценка стоимости анализа»."
+  },
+  "plot_files": {
+    "spectrum": "spectrum.png",
+    "multiplets": [
+      "multiplet_01keV.png",
+      "multiplet_02keV.png",
+      "multiplet_03_75-199keV.png",
+      "multiplet_04keV.png",
+      "multiplet_05keV.png",
+      "multiplet_06keV.png"
+    ]
+  }
+}

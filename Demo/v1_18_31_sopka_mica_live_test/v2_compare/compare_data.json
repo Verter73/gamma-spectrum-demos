@@ -1,0 +1,979 @@
+{
+  "meta": {
+    "sample": "слюда сопка петри.spe",
+    "background": "—",
+    "mass_kg": 1.6,
+    "skill_version": "v1.18.31",
+    "production_n_peaks": 24,
+    "production_n_multiplets": 4,
+    "production_n_secondary": 11,
+    "production_n_unidentified": 0,
+    "v2_n_peaks": 30,
+    "v2_n_multiplets": 6,
+    "v2_n_secondary": 11,
+    "v2_n_unidentified": 0,
+    "nuclides_production": [
+      "Ac-228",
+      "Bi-214",
+      "Pb-212",
+      "Pb-214",
+      "Tl-208"
+    ],
+    "nuclides_v2": [
+      "Ac-228",
+      "Bi-214",
+      "Pb-212",
+      "Pb-214",
+      "Tl-208"
+    ],
+    "nuclides_only_in_v2": [],
+    "nuclides_only_in_production": [],
+    "peak_match_tol_keV": 4.0,
+    "n_matched": 23,
+    "n_only_prod": 1,
+    "n_only_v2": 7
+  },
+  "production_peaks": [
+    {
+      "channel": 6518,
+      "E_keV": 2588.94,
+      "sigma": 25.1,
+      "nuclide": "Tl-208",
+      "library_E_keV": 2614.51,
+      "library_I_pct": 35.852
+    },
+    {
+      "channel": 650,
+      "E_keV": 235.67,
+      "sigma": 67.3,
+      "nuclide": "Tl-208",
+      "library_E_keV": 233.36,
+      "library_I_pct": 0.111
+    },
+    {
+      "channel": 791,
+      "E_keV": 290.31,
+      "sigma": 0.0,
+      "nuclide": "Tl-208",
+      "library_E_keV": 277.37,
+      "library_I_pct": 2.372
+    },
+    {
+      "channel": 1563,
+      "E_keV": 593.86,
+      "sigma": 30.8,
+      "nuclide": "Tl-208",
+      "library_E_keV": 583.19,
+      "library_I_pct": 30.549
+    },
+    {
+      "channel": 2229,
+      "E_keV": 860.6,
+      "sigma": 0.0,
+      "nuclide": "Tl-208",
+      "library_E_keV": 860.6,
+      "library_I_pct": 4.492
+    },
+    {
+      "channel": 2341,
+      "E_keV": 905.72,
+      "sigma": 19.1,
+      "nuclide": "Ac-228",
+      "library_E_keV": 911.2,
+      "library_I_pct": 25.8
+    },
+    {
+      "channel": 791,
+      "E_keV": 290.31,
+      "sigma": 7.0,
+      "nuclide": "Ac-228",
+      "library_E_keV": 278.95,
+      "library_I_pct": 0.16
+    },
+    {
+      "channel": 933,
+      "E_keV": 345.6,
+      "sigma": 7.0,
+      "nuclide": "Ac-228",
+      "library_E_keV": 338.32,
+      "library_I_pct": 11.27
+    },
+    {
+      "channel": 1563,
+      "E_keV": 593.86,
+      "sigma": 91.5,
+      "nuclide": "Ac-228",
+      "library_E_keV": 572.14,
+      "library_I_pct": 0.15
+    },
+    {
+      "channel": 2842,
+      "E_keV": 1108.66,
+      "sigma": 14.0,
+      "nuclide": "Ac-228",
+      "library_E_keV": 1110.61,
+      "library_I_pct": 0.285
+    },
+    {
+      "channel": 3668,
+      "E_keV": 1445.08,
+      "sigma": 25.1,
+      "nuclide": "Ac-228",
+      "library_E_keV": 1459.14,
+      "library_I_pct": 0.83
+    },
+    {
+      "channel": 2487,
+      "E_keV": 964.77,
+      "sigma": 19.1,
+      "nuclide": "Ac-228",
+      "library_E_keV": 964.77,
+      "library_I_pct": 4.99
+    },
+    {
+      "channel": 2497,
+      "E_keV": 968.97,
+      "sigma": 19.1,
+      "nuclide": "Ac-228",
+      "library_E_keV": 968.97,
+      "library_I_pct": 15.8
+    },
+    {
+      "channel": 4019,
+      "E_keV": 1588.2,
+      "sigma": 0.0,
+      "nuclide": "Ac-228",
+      "library_E_keV": 1588.2,
+      "library_I_pct": 3.22
+    },
+    {
+      "channel": 4123,
+      "E_keV": 1630.6,
+      "sigma": 0.0,
+      "nuclide": "Ac-228",
+      "library_E_keV": 1630.6,
+      "library_I_pct": 1.51
+    },
+    {
+      "channel": 582,
+      "E_keV": 209.25,
+      "sigma": 7.0,
+      "nuclide": "Ac-228",
+      "library_E_keV": 209.25,
+      "library_I_pct": 3.89
+    },
+    {
+      "channel": 650,
+      "E_keV": 235.67,
+      "sigma": 6.5,
+      "nuclide": "Pb-212",
+      "library_E_keV": 238.63,
+      "library_I_pct": 43.6
+    },
+    {
+      "channel": 791,
+      "E_keV": 290.31,
+      "sigma": 0.0,
+      "nuclide": "Pb-212",
+      "library_E_keV": 300.09,
+      "library_I_pct": 3.301
+    },
+    {
+      "channel": 1563,
+      "E_keV": 593.86,
+      "sigma": 26.3,
+      "nuclide": "Bi-214",
+      "library_E_keV": 609.32,
+      "library_I_pct": 45.44
+    },
+    {
+      "channel": 4422,
+      "E_keV": 1752.22,
+      "sigma": 10.2,
+      "nuclide": "Bi-214",
+      "library_E_keV": 1764.49,
+      "library_I_pct": 15.29
+    },
+    {
+      "channel": 5343,
+      "E_keV": 2124.39,
+      "sigma": 10.7,
+      "nuclide": "Bi-214",
+      "library_E_keV": 2118.51,
+      "library_I_pct": 1.156
+    },
+    {
+      "channel": 933,
+      "E_keV": 345.6,
+      "sigma": 31.4,
+      "nuclide": "Pb-214",
+      "library_E_keV": 351.93,
+      "library_I_pct": 35.724
+    },
+    {
+      "channel": 650,
+      "E_keV": 235.67,
+      "sigma": 67.3,
+      "nuclide": "Pb-214",
+      "library_E_keV": 242.0,
+      "library_I_pct": 7.263
+    },
+    {
+      "channel": 804,
+      "E_keV": 295.22,
+      "sigma": 31.4,
+      "nuclide": "Pb-214",
+      "library_E_keV": 295.22,
+      "library_I_pct": 18.471
+    }
+  ],
+  "v2_peaks": [
+    {
+      "channel": 6518,
+      "E_keV": 2588.94,
+      "sigma": 25.1,
+      "nuclide": "Tl-208",
+      "library_E_keV": 2614.51,
+      "library_I_pct": 35.852
+    },
+    {
+      "channel": 650,
+      "E_keV": 235.67,
+      "sigma": 67.3,
+      "nuclide": "Tl-208",
+      "library_E_keV": 233.36,
+      "library_I_pct": 0.111
+    },
+    {
+      "channel": 791,
+      "E_keV": 290.31,
+      "sigma": 0.0,
+      "nuclide": "Tl-208",
+      "library_E_keV": 277.37,
+      "library_I_pct": 2.372
+    },
+    {
+      "channel": 1321,
+      "E_keV": 497.97,
+      "sigma": 0.0,
+      "nuclide": "Tl-208",
+      "library_E_keV": 510.77,
+      "library_I_pct": 8.122
+    },
+    {
+      "channel": 1563,
+      "E_keV": 593.86,
+      "sigma": 30.8,
+      "nuclide": "Tl-208",
+      "library_E_keV": 583.19,
+      "library_I_pct": 30.549
+    },
+    {
+      "channel": 1959,
+      "E_keV": 751.99,
+      "sigma": 0.0,
+      "nuclide": "Tl-208",
+      "library_E_keV": 763.13,
+      "library_I_pct": 0.643
+    },
+    {
+      "channel": 2229,
+      "E_keV": 860.6,
+      "sigma": 0.0,
+      "nuclide": "Tl-208",
+      "library_E_keV": 860.6,
+      "library_I_pct": 4.492
+    },
+    {
+      "channel": 2341,
+      "E_keV": 905.72,
+      "sigma": 19.1,
+      "nuclide": "Ac-228",
+      "library_E_keV": 911.2,
+      "library_I_pct": 25.8
+    },
+    {
+      "channel": 400,
+      "E_keV": 139.49,
+      "sigma": 0.0,
+      "nuclide": "Ac-228",
+      "library_E_keV": 145.85,
+      "library_I_pct": 0.158
+    },
+    {
+      "channel": 516,
+      "E_keV": 184.0,
+      "sigma": 7.0,
+      "nuclide": "Ac-228",
+      "library_E_keV": 191.35,
+      "library_I_pct": 0.123
+    },
+    {
+      "channel": 791,
+      "E_keV": 290.31,
+      "sigma": 7.0,
+      "nuclide": "Ac-228",
+      "library_E_keV": 278.95,
+      "library_I_pct": 0.16
+    },
+    {
+      "channel": 933,
+      "E_keV": 345.6,
+      "sigma": 7.0,
+      "nuclide": "Ac-228",
+      "library_E_keV": 338.32,
+      "library_I_pct": 11.27
+    },
+    {
+      "channel": 1321,
+      "E_keV": 497.97,
+      "sigma": 0.0,
+      "nuclide": "Ac-228",
+      "library_E_keV": 508.96,
+      "library_I_pct": 0.45
+    },
+    {
+      "channel": 1563,
+      "E_keV": 593.86,
+      "sigma": 91.5,
+      "nuclide": "Ac-228",
+      "library_E_keV": 583.41,
+      "library_I_pct": 0.111
+    },
+    {
+      "channel": 1959,
+      "E_keV": 751.99,
+      "sigma": 2.3,
+      "nuclide": "Ac-228",
+      "library_E_keV": 772.29,
+      "library_I_pct": 1.49
+    },
+    {
+      "channel": 2842,
+      "E_keV": 1108.66,
+      "sigma": 14.0,
+      "nuclide": "Ac-228",
+      "library_E_keV": 1110.61,
+      "library_I_pct": 0.285
+    },
+    {
+      "channel": 3668,
+      "E_keV": 1445.08,
+      "sigma": 25.1,
+      "nuclide": "Ac-228",
+      "library_E_keV": 1459.14,
+      "library_I_pct": 0.83
+    },
+    {
+      "channel": 2487,
+      "E_keV": 964.77,
+      "sigma": 19.1,
+      "nuclide": "Ac-228",
+      "library_E_keV": 964.77,
+      "library_I_pct": 4.99
+    },
+    {
+      "channel": 2497,
+      "E_keV": 968.97,
+      "sigma": 19.1,
+      "nuclide": "Ac-228",
+      "library_E_keV": 968.97,
+      "library_I_pct": 15.8
+    },
+    {
+      "channel": 4019,
+      "E_keV": 1588.2,
+      "sigma": 0.0,
+      "nuclide": "Ac-228",
+      "library_E_keV": 1588.2,
+      "library_I_pct": 3.22
+    },
+    {
+      "channel": 4123,
+      "E_keV": 1630.6,
+      "sigma": 0.0,
+      "nuclide": "Ac-228",
+      "library_E_keV": 1630.6,
+      "library_I_pct": 1.51
+    },
+    {
+      "channel": 373,
+      "E_keV": 129.06,
+      "sigma": 0.0,
+      "nuclide": "Ac-228",
+      "library_E_keV": 129.06,
+      "library_I_pct": 2.42
+    },
+    {
+      "channel": 650,
+      "E_keV": 235.67,
+      "sigma": 6.5,
+      "nuclide": "Pb-212",
+      "library_E_keV": 238.63,
+      "library_I_pct": 43.6
+    },
+    {
+      "channel": 791,
+      "E_keV": 290.31,
+      "sigma": 0.0,
+      "nuclide": "Pb-212",
+      "library_E_keV": 300.09,
+      "library_I_pct": 3.301
+    },
+    {
+      "channel": 1563,
+      "E_keV": 593.86,
+      "sigma": 26.3,
+      "nuclide": "Bi-214",
+      "library_E_keV": 609.32,
+      "library_I_pct": 45.44
+    },
+    {
+      "channel": 4422,
+      "E_keV": 1752.22,
+      "sigma": 10.2,
+      "nuclide": "Bi-214",
+      "library_E_keV": 1764.49,
+      "library_I_pct": 15.29
+    },
+    {
+      "channel": 5343,
+      "E_keV": 2124.39,
+      "sigma": 10.7,
+      "nuclide": "Bi-214",
+      "library_E_keV": 2118.51,
+      "library_I_pct": 1.156
+    },
+    {
+      "channel": 933,
+      "E_keV": 345.6,
+      "sigma": 31.4,
+      "nuclide": "Pb-214",
+      "library_E_keV": 351.93,
+      "library_I_pct": 35.724
+    },
+    {
+      "channel": 650,
+      "E_keV": 235.67,
+      "sigma": 67.3,
+      "nuclide": "Pb-214",
+      "library_E_keV": 242.0,
+      "library_I_pct": 7.263
+    },
+    {
+      "channel": 804,
+      "E_keV": 295.22,
+      "sigma": 31.4,
+      "nuclide": "Pb-214",
+      "library_E_keV": 295.22,
+      "library_I_pct": 18.471
+    }
+  ],
+  "matched_peaks": [
+    {
+      "prod": {
+        "channel": 6518,
+        "E_keV": 2588.94,
+        "sigma": 25.1,
+        "nuclide": "Tl-208",
+        "library_E_keV": 2614.51,
+        "library_I_pct": 35.852
+      },
+      "v2": {
+        "channel": 6518,
+        "E_keV": 2588.94,
+        "sigma": 25.1,
+        "nuclide": "Tl-208",
+        "library_E_keV": 2614.51,
+        "library_I_pct": 35.852
+      },
+      "dE": 0.0
+    },
+    {
+      "prod": {
+        "channel": 650,
+        "E_keV": 235.67,
+        "sigma": 67.3,
+        "nuclide": "Tl-208",
+        "library_E_keV": 233.36,
+        "library_I_pct": 0.111
+      },
+      "v2": {
+        "channel": 650,
+        "E_keV": 235.67,
+        "sigma": 67.3,
+        "nuclide": "Tl-208",
+        "library_E_keV": 233.36,
+        "library_I_pct": 0.111
+      },
+      "dE": 0.0
+    },
+    {
+      "prod": {
+        "channel": 791,
+        "E_keV": 290.31,
+        "sigma": 0.0,
+        "nuclide": "Tl-208",
+        "library_E_keV": 277.37,
+        "library_I_pct": 2.372
+      },
+      "v2": {
+        "channel": 791,
+        "E_keV": 290.31,
+        "sigma": 0.0,
+        "nuclide": "Tl-208",
+        "library_E_keV": 277.37,
+        "library_I_pct": 2.372
+      },
+      "dE": 0.0
+    },
+    {
+      "prod": {
+        "channel": 1563,
+        "E_keV": 593.86,
+        "sigma": 30.8,
+        "nuclide": "Tl-208",
+        "library_E_keV": 583.19,
+        "library_I_pct": 30.549
+      },
+      "v2": {
+        "channel": 1563,
+        "E_keV": 593.86,
+        "sigma": 30.8,
+        "nuclide": "Tl-208",
+        "library_E_keV": 583.19,
+        "library_I_pct": 30.549
+      },
+      "dE": 0.0
+    },
+    {
+      "prod": {
+        "channel": 2229,
+        "E_keV": 860.6,
+        "sigma": 0.0,
+        "nuclide": "Tl-208",
+        "library_E_keV": 860.6,
+        "library_I_pct": 4.492
+      },
+      "v2": {
+        "channel": 2229,
+        "E_keV": 860.6,
+        "sigma": 0.0,
+        "nuclide": "Tl-208",
+        "library_E_keV": 860.6,
+        "library_I_pct": 4.492
+      },
+      "dE": 0.0
+    },
+    {
+      "prod": {
+        "channel": 2341,
+        "E_keV": 905.72,
+        "sigma": 19.1,
+        "nuclide": "Ac-228",
+        "library_E_keV": 911.2,
+        "library_I_pct": 25.8
+      },
+      "v2": {
+        "channel": 2341,
+        "E_keV": 905.72,
+        "sigma": 19.1,
+        "nuclide": "Ac-228",
+        "library_E_keV": 911.2,
+        "library_I_pct": 25.8
+      },
+      "dE": 0.0
+    },
+    {
+      "prod": {
+        "channel": 791,
+        "E_keV": 290.31,
+        "sigma": 7.0,
+        "nuclide": "Ac-228",
+        "library_E_keV": 278.95,
+        "library_I_pct": 0.16
+      },
+      "v2": {
+        "channel": 791,
+        "E_keV": 290.31,
+        "sigma": 7.0,
+        "nuclide": "Ac-228",
+        "library_E_keV": 278.95,
+        "library_I_pct": 0.16
+      },
+      "dE": 0.0
+    },
+    {
+      "prod": {
+        "channel": 933,
+        "E_keV": 345.6,
+        "sigma": 7.0,
+        "nuclide": "Ac-228",
+        "library_E_keV": 338.32,
+        "library_I_pct": 11.27
+      },
+      "v2": {
+        "channel": 933,
+        "E_keV": 345.6,
+        "sigma": 7.0,
+        "nuclide": "Ac-228",
+        "library_E_keV": 338.32,
+        "library_I_pct": 11.27
+      },
+      "dE": 0.0
+    },
+    {
+      "prod": {
+        "channel": 1563,
+        "E_keV": 593.86,
+        "sigma": 91.5,
+        "nuclide": "Ac-228",
+        "library_E_keV": 572.14,
+        "library_I_pct": 0.15
+      },
+      "v2": {
+        "channel": 1563,
+        "E_keV": 593.86,
+        "sigma": 91.5,
+        "nuclide": "Ac-228",
+        "library_E_keV": 583.41,
+        "library_I_pct": 0.111
+      },
+      "dE": 0.0
+    },
+    {
+      "prod": {
+        "channel": 2842,
+        "E_keV": 1108.66,
+        "sigma": 14.0,
+        "nuclide": "Ac-228",
+        "library_E_keV": 1110.61,
+        "library_I_pct": 0.285
+      },
+      "v2": {
+        "channel": 2842,
+        "E_keV": 1108.66,
+        "sigma": 14.0,
+        "nuclide": "Ac-228",
+        "library_E_keV": 1110.61,
+        "library_I_pct": 0.285
+      },
+      "dE": 0.0
+    },
+    {
+      "prod": {
+        "channel": 3668,
+        "E_keV": 1445.08,
+        "sigma": 25.1,
+        "nuclide": "Ac-228",
+        "library_E_keV": 1459.14,
+        "library_I_pct": 0.83
+      },
+      "v2": {
+        "channel": 3668,
+        "E_keV": 1445.08,
+        "sigma": 25.1,
+        "nuclide": "Ac-228",
+        "library_E_keV": 1459.14,
+        "library_I_pct": 0.83
+      },
+      "dE": 0.0
+    },
+    {
+      "prod": {
+        "channel": 2487,
+        "E_keV": 964.77,
+        "sigma": 19.1,
+        "nuclide": "Ac-228",
+        "library_E_keV": 964.77,
+        "library_I_pct": 4.99
+      },
+      "v2": {
+        "channel": 2487,
+        "E_keV": 964.77,
+        "sigma": 19.1,
+        "nuclide": "Ac-228",
+        "library_E_keV": 964.77,
+        "library_I_pct": 4.99
+      },
+      "dE": 0.0
+    },
+    {
+      "prod": {
+        "channel": 2497,
+        "E_keV": 968.97,
+        "sigma": 19.1,
+        "nuclide": "Ac-228",
+        "library_E_keV": 968.97,
+        "library_I_pct": 15.8
+      },
+      "v2": {
+        "channel": 2497,
+        "E_keV": 968.97,
+        "sigma": 19.1,
+        "nuclide": "Ac-228",
+        "library_E_keV": 968.97,
+        "library_I_pct": 15.8
+      },
+      "dE": 0.0
+    },
+    {
+      "prod": {
+        "channel": 4019,
+        "E_keV": 1588.2,
+        "sigma": 0.0,
+        "nuclide": "Ac-228",
+        "library_E_keV": 1588.2,
+        "library_I_pct": 3.22
+      },
+      "v2": {
+        "channel": 4019,
+        "E_keV": 1588.2,
+        "sigma": 0.0,
+        "nuclide": "Ac-228",
+        "library_E_keV": 1588.2,
+        "library_I_pct": 3.22
+      },
+      "dE": 0.0
+    },
+    {
+      "prod": {
+        "channel": 4123,
+        "E_keV": 1630.6,
+        "sigma": 0.0,
+        "nuclide": "Ac-228",
+        "library_E_keV": 1630.6,
+        "library_I_pct": 1.51
+      },
+      "v2": {
+        "channel": 4123,
+        "E_keV": 1630.6,
+        "sigma": 0.0,
+        "nuclide": "Ac-228",
+        "library_E_keV": 1630.6,
+        "library_I_pct": 1.51
+      },
+      "dE": 0.0
+    },
+    {
+      "prod": {
+        "channel": 650,
+        "E_keV": 235.67,
+        "sigma": 6.5,
+        "nuclide": "Pb-212",
+        "library_E_keV": 238.63,
+        "library_I_pct": 43.6
+      },
+      "v2": {
+        "channel": 650,
+        "E_keV": 235.67,
+        "sigma": 6.5,
+        "nuclide": "Pb-212",
+        "library_E_keV": 238.63,
+        "library_I_pct": 43.6
+      },
+      "dE": 0.0
+    },
+    {
+      "prod": {
+        "channel": 791,
+        "E_keV": 290.31,
+        "sigma": 0.0,
+        "nuclide": "Pb-212",
+        "library_E_keV": 300.09,
+        "library_I_pct": 3.301
+      },
+      "v2": {
+        "channel": 791,
+        "E_keV": 290.31,
+        "sigma": 0.0,
+        "nuclide": "Pb-212",
+        "library_E_keV": 300.09,
+        "library_I_pct": 3.301
+      },
+      "dE": 0.0
+    },
+    {
+      "prod": {
+        "channel": 1563,
+        "E_keV": 593.86,
+        "sigma": 26.3,
+        "nuclide": "Bi-214",
+        "library_E_keV": 609.32,
+        "library_I_pct": 45.44
+      },
+      "v2": {
+        "channel": 1563,
+        "E_keV": 593.86,
+        "sigma": 26.3,
+        "nuclide": "Bi-214",
+        "library_E_keV": 609.32,
+        "library_I_pct": 45.44
+      },
+      "dE": 0.0
+    },
+    {
+      "prod": {
+        "channel": 4422,
+        "E_keV": 1752.22,
+        "sigma": 10.2,
+        "nuclide": "Bi-214",
+        "library_E_keV": 1764.49,
+        "library_I_pct": 15.29
+      },
+      "v2": {
+        "channel": 4422,
+        "E_keV": 1752.22,
+        "sigma": 10.2,
+        "nuclide": "Bi-214",
+        "library_E_keV": 1764.49,
+        "library_I_pct": 15.29
+      },
+      "dE": 0.0
+    },
+    {
+      "prod": {
+        "channel": 5343,
+        "E_keV": 2124.39,
+        "sigma": 10.7,
+        "nuclide": "Bi-214",
+        "library_E_keV": 2118.51,
+        "library_I_pct": 1.156
+      },
+      "v2": {
+        "channel": 5343,
+        "E_keV": 2124.39,
+        "sigma": 10.7,
+        "nuclide": "Bi-214",
+        "library_E_keV": 2118.51,
+        "library_I_pct": 1.156
+      },
+      "dE": 0.0
+    },
+    {
+      "prod": {
+        "channel": 933,
+        "E_keV": 345.6,
+        "sigma": 31.4,
+        "nuclide": "Pb-214",
+        "library_E_keV": 351.93,
+        "library_I_pct": 35.724
+      },
+      "v2": {
+        "channel": 933,
+        "E_keV": 345.6,
+        "sigma": 31.4,
+        "nuclide": "Pb-214",
+        "library_E_keV": 351.93,
+        "library_I_pct": 35.724
+      },
+      "dE": 0.0
+    },
+    {
+      "prod": {
+        "channel": 650,
+        "E_keV": 235.67,
+        "sigma": 67.3,
+        "nuclide": "Pb-214",
+        "library_E_keV": 242.0,
+        "library_I_pct": 7.263
+      },
+      "v2": {
+        "channel": 650,
+        "E_keV": 235.67,
+        "sigma": 67.3,
+        "nuclide": "Pb-214",
+        "library_E_keV": 242.0,
+        "library_I_pct": 7.263
+      },
+      "dE": 0.0
+    },
+    {
+      "prod": {
+        "channel": 804,
+        "E_keV": 295.22,
+        "sigma": 31.4,
+        "nuclide": "Pb-214",
+        "library_E_keV": 295.22,
+        "library_I_pct": 18.471
+      },
+      "v2": {
+        "channel": 804,
+        "E_keV": 295.22,
+        "sigma": 31.4,
+        "nuclide": "Pb-214",
+        "library_E_keV": 295.22,
+        "library_I_pct": 18.471
+      },
+      "dE": 0.0
+    }
+  ],
+  "only_in_production": [
+    {
+      "channel": 582,
+      "E_keV": 209.25,
+      "sigma": 7.0,
+      "nuclide": "Ac-228",
+      "library_E_keV": 209.25,
+      "library_I_pct": 3.89
+    }
+  ],
+  "only_in_v2": [
+    {
+      "channel": 1321,
+      "E_keV": 497.97,
+      "sigma": 0.0,
+      "nuclide": "Tl-208",
+      "library_E_keV": 510.77,
+      "library_I_pct": 8.122
+    },
+    {
+      "channel": 1959,
+      "E_keV": 751.99,
+      "sigma": 0.0,
+      "nuclide": "Tl-208",
+      "library_E_keV": 763.13,
+      "library_I_pct": 0.643
+    },
+    {
+      "channel": 400,
+      "E_keV": 139.49,
+      "sigma": 0.0,
+      "nuclide": "Ac-228",
+      "library_E_keV": 145.85,
+      "library_I_pct": 0.158
+    },
+    {
+      "channel": 516,
+      "E_keV": 184.0,
+      "sigma": 7.0,
+      "nuclide": "Ac-228",
+      "library_E_keV": 191.35,
+      "library_I_pct": 0.123
+    },
+    {
+      "channel": 1321,
+      "E_keV": 497.97,
+      "sigma": 0.0,
+      "nuclide": "Ac-228",
+      "library_E_keV": 508.96,
+      "library_I_pct": 0.45
+    },
+    {
+      "channel": 1959,
+      "E_keV": 751.99,
+      "sigma": 2.3,
+      "nuclide": "Ac-228",
+      "library_E_keV": 772.29,
+      "library_I_pct": 1.49
+    },
+    {
+      "channel": 373,
+      "E_keV": 129.06,
+      "sigma": 0.0,
+      "nuclide": "Ac-228",
+      "library_E_keV": 129.06,
+      "library_I_pct": 2.42
+    }
+  ]
+}

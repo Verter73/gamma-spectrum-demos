@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>v2 vs Production — Th-232 (F-390) — v1.18.31</title>
+<style>
+:root {
+  --bg:#fbfaf3; --bg-secondary:#f5f4ee;
+  --text:#1a1a1a; --text-secondary:#5f5e5a;
+  --border:rgba(0,0,0,.18); --border-secondary:rgba(0,0,0,.20);
+  --radius-md:6px; --accent-v2:#3a7; --accent-prod:#37a;
+}
+@media (prefers-color-scheme:dark) {
+  :root { --bg:#1c1c1b; --bg-secondary:#262625;
+           --text:#ece9d8; --text-secondary:#b4b2a9;
+           --border:rgba(255,255,255,.22); --border-secondary:rgba(255,255,255,.22); }
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+     background:var(--bg);color:var(--text);margin:0;padding:0;}
+.page{max-width:1280px;margin:0 auto;padding:24px;}
+h1{font-size:22px;margin:0 0 6px;}
+.sub{font-size:13px;color:var(--text-secondary);margin:0 0 24px;}
+.meta{border:0.5px solid var(--border-secondary);border-radius:var(--radius-md);
+       padding:14px 18px;margin-bottom:18px;background:var(--bg-secondary);}
+.meta table{width:100%;border-collapse:collapse;font-size:13px;}
+.meta th{text-align:left;font-weight:500;color:var(--text-secondary);
+         padding:3px 12px 3px 0;width:30%;}
+.meta td{padding:3px 0;}
+h2{font-size:17px;margin:28px 0 12px;border-bottom:0.5px solid var(--border-secondary);padding-bottom:6px;text-align:left;padding-left:0;vertical-align:middle;}
+h3{font-size:13px;margin:14px 0 6px;color:var(--text-secondary);font-weight:500;
+    text-transform:uppercase;letter-spacing:.5px;text-align:left;padding-left:0;vertical-align:middle;}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.col{border:0.5px solid var(--border-secondary);border-radius:var(--radius-md);
+      padding:14px 16px;background:var(--bg-secondary);}
+.col.v2{border-left:3px solid var(--accent-v2);}
+.col.prod{border-left:3px solid var(--accent-prod);}
+.col-title{font-size:16px;font-weight:600;margin:0 0 12px;padding-bottom:8px;
+            border-bottom:0.5px solid var(--border-secondary);}
+.col.v2 .col-title{color:var(--accent-v2);}
+.col.prod .col-title{color:var(--accent-prod);}
+/* BUG-12 / v1.18.30 — pipeline-summary-grid: aligns V2/Prod section
+   headers по горизонтали. Каждая секция (nuclides / primary peaks /
+   multiplets / secondary peaks) — одна строка из двух ячеек. Высота
+   строки = max(V2 cell, Prod cell), поэтому следующий заголовок секции
+   стартует в обеих колонках синхронно даже при разной длине списков. */
+.pipeline-summary-grid{display:grid;grid-template-columns:1fr 1fr;
+  gap:0 18px;margin-bottom:18px;}
+.pipeline-summary-grid > .ps-col-title{font-size:16px;font-weight:600;
+  padding:14px 16px 8px;background:var(--bg-secondary);
+  border:0.5px solid var(--border-secondary);
+  border-bottom:0.5px solid var(--border-secondary);
+  border-radius:var(--radius-md) var(--radius-md) 0 0;
+  margin:0;}
+.pipeline-summary-grid > .ps-cell-v2.ps-col-title{
+  color:var(--accent-v2);border-left:3px solid var(--accent-v2);}
+.pipeline-summary-grid > .ps-cell-prod.ps-col-title{
+  color:var(--accent-prod);border-left:3px solid var(--accent-prod);}
+.pipeline-summary-grid > .ps-cell{padding:0 16px 14px;
+  background:var(--bg-secondary);
+  border-left:0.5px solid var(--border-secondary);
+  border-right:0.5px solid var(--border-secondary);
+  align-self:stretch;}
+.pipeline-summary-grid > .ps-cell-v2.ps-cell{
+  border-left:3px solid var(--accent-v2);}
+.pipeline-summary-grid > .ps-cell-prod.ps-cell{
+  border-left:3px solid var(--accent-prod);}
+/* last-row cells get bottom border + radius. Грид заполняется построчно;
+   мы знаем, что 'secondary' — финальная секция, поэтому таргетим её. */
+.pipeline-summary-grid > .ps-cell[data-section="secondary"]{
+  border-bottom:0.5px solid var(--border-secondary);
+  border-radius:0 0 var(--radius-md) var(--radius-md);
+  padding-bottom:14px;}
+.pipeline-summary-grid .ps-section-header{font-size:13px;
+  margin:14px 0 6px;color:var(--text-secondary);font-weight:500;
+  text-transform:uppercase;letter-spacing:.5px;text-align:left;}
+.pipeline-summary-grid .ps-section-content{}
+.box{border:0.5px solid var(--border-secondary);border-radius:var(--radius-md);
+      padding:14px;background:var(--bg-secondary);}
+.peaks{border-collapse:collapse;width:100%;font-size:12px;}
+.peaks th,.peaks td{border-bottom:0.5px solid var(--border-secondary);padding:4px 8px;text-align:left;}
+.peaks thead{background:var(--bg);}
+.comp{border-collapse:collapse;width:100%;font-size:11.5px;margin-top:6px;}
+.comp th,.comp td{border-bottom:0.5px solid var(--border-secondary);padding:3px 6px;text-align:left;}
+.comp thead{font-size:11px;color:var(--text-secondary);}
+.cluster{border:0.5px solid var(--border-secondary);border-radius:var(--radius-md);
+          padding:10px;margin-bottom:10px;background:var(--bg);}
+.cluster-head{font-size:12.5px;margin-bottom:6px;}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;color:#fff;
+        font-size:10px;font-weight:600;letter-spacing:.5px;margin-right:6px;}
+.chip{display:inline-block;padding:2px 8px;border-radius:10px;color:#fff;
+       font-size:11px;font-weight:500;margin:0 4px 4px 0;}
+.chips-row{margin:0 0 4px;}
+.dim{color:var(--text-secondary);}
+/* F-391 / v1.18.27 — phantom anchor styling: library evidence без fit */
+.comp tr.phantom td{opacity:0.55;font-style:italic;}
+.ok{color:#3a7;font-size:11px;margin-left:8px;}
+.bad{color:#a23;font-size:11px;margin-left:8px;}
+.kpi{display:flex;gap:18px;flex-wrap:wrap;margin:18px 0;}
+.kpi-card{flex:1;min-width:180px;border:0.5px solid var(--border-secondary);
+           border-radius:var(--radius-md);padding:12px 14px;background:var(--bg-secondary);}
+.kpi-label{font-size:11px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.5px;}
+.kpi-value{font-size:22px;font-weight:600;margin-top:4px;}
+.kpi-diff{font-size:11px;color:var(--text-secondary);margin-top:2px;}
+.footer{margin-top:36px;padding-top:14px;border-top:0.5px solid var(--border-secondary);
+        font-size:11px;color:var(--text-secondary);}
+code{background:rgba(0,0,0,.06);padding:1px 6px;border-radius:3px;font-size:11px;}
+@media (prefers-color-scheme:dark) {
+  code{background:rgba(255,255,255,.1);}
+}
+@media (max-width:900px) {
+  .grid{grid-template-columns:1fr;}
+  .pipeline-summary-grid{grid-template-columns:1fr;}
+}
+/* F-393 / v1.18.27 — sortable table headers */
+table[data-sortable] th[data-sortable]{cursor:pointer;user-select:none;white-space:nowrap;}
+table[data-sortable] th[data-sortable]:hover{color:var(--text);}
+table[data-sortable] th[data-sortable].sorted::after{content:" ▾";color:var(--text-secondary);}
+table[data-sortable] th[data-sortable].sorted.asc::after{content:" ▴";}
+/* F-RPT-02 / v1.18.29 — back-to-bundle nav link */
+.back-nav{display:block;margin:0 0 14px;font-size:12.5px;}
+.back-nav a{display:inline-flex;align-items:center;gap:6px;
+  padding:5px 10px;border:0.5px solid var(--border-secondary);
+  border-radius:var(--radius-md);text-decoration:none;color:var(--text-secondary);
+  background:transparent;transition:background .12s ease,color .12s ease;}
+.back-nav a:hover{background:var(--bg-secondary);color:var(--text);}
+</style></head>
+<body><div class="page">
+
+<!-- F-RPT-02 / v1.18.29 — back-link на bundle index -->
+<nav class="back-nav" aria-label="bundle navigation">
+  <a href="../index.html">← На главную</a>
+</nav>
+
+<h1>Сравнение конвейеров Production и Experimental V2 — Th-232 (F-390)</h1>
+<p class="sub">
+SpectraVibe v1.18.31 · Маринелли 1 л · Gamma-1C NaI 63×63 ·
+параллельный запуск <code>analyze_lsrm_spe</code> и V2 monkey-patched конвейера на одном спектре
+</p>
+
+<div class="meta">
+<table>
+<tr><th>Спектр пробы</th><td>слюда сопка петри.spe</td></tr>
+<tr><th>Спектр фона</th><td>—</td></tr>
+<tr><th>Масса пробы, кг</th><td>1.600</td></tr>
+<tr><th>Версия скилла</th><td>v1.18.31</td></tr>
+<tr><th>Допуск сопоставления пиков</th><td>±4.0 кэВ</td></tr>
+</table>
+</div>
+
+<div class="kpi">
+  <div class="kpi-card">
+    <div class="kpi-label">Пики ППП — V2</div>
+    <div class="kpi-value">30</div>
+    <div class="kpi-diff">двойной поиск (Мариcкотти ∪ согласованный фильтр)</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Пики ППП — production</div>
+    <div class="kpi-value">24</div>
+    <div class="kpi-diff">только Мариcкотти</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Совпадающие пики</div>
+    <div class="kpi-value">23</div>
+    <div class="kpi-diff">|ΔE| ≤ 4.0 кэВ</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Только в V2</div>
+    <div class="kpi-value">+7</div>
+    <div class="kpi-diff">не нашлось в production</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Только в production</div>
+    <div class="kpi-value">+1</div>
+    <div class="kpi-diff">не нашлось в V2</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Мультиплеты V2/P</div>
+    <div class="kpi-value">6/4</div>
+    <div class="kpi-diff">разложенные кластеры</div>
+  </div>
+</div>
+
+<h2>Сводка по конвейерам</h2>
+<!-- BUG-12 / v1.18.30 — pipeline-summary-grid: each section is one grid
+     row (V2 cell + Prod cell), so headers align horizontally across columns
+     regardless of column content length. -->
+<div class="pipeline-summary-grid">
+  <div class='ps-col-title ps-cell-v2' data-col='v2'>V2 (experimental)</div>
+  <div class='ps-col-title ps-cell-prod' data-col='prod'>Production</div>
+  <div class='ps-cell ps-cell-v2' data-section='nuclides' data-col='v2'><h3 class='ps-section-header' data-section='nuclides' data-col='v2'>Идентифицированные нуклиды (5)</h3><div class='ps-section-content'><div class='chips-row'><span class='chip' style='background:#3a7;'>Ac-228</span> <span class='chip' style='background:#3a7;'>Bi-214</span> <span class='chip' style='background:#3a7;'>Pb-212</span> <span class='chip' style='background:#3a7;'>Pb-214</span> <span class='chip' style='background:#3a7;'>Tl-208</span></div></div></div>
+  <div class='ps-cell ps-cell-prod' data-section='nuclides' data-col='prod'><h3 class='ps-section-header' data-section='nuclides' data-col='prod'>Идентифицированные нуклиды (5)</h3><div class='ps-section-content'><div class='chips-row'><span class='chip' style='background:#37a;'>Ac-228</span> <span class='chip' style='background:#37a;'>Bi-214</span> <span class='chip' style='background:#37a;'>Pb-212</span> <span class='chip' style='background:#37a;'>Pb-214</span> <span class='chip' style='background:#37a;'>Tl-208</span></div></div></div>
+  <div class='ps-cell ps-cell-v2' data-section='primary' data-col='v2'><h3 class='ps-section-header' data-section='primary' data-col='v2'>Основные пики полного поглощения (30)</h3><div class='ps-section-content'><table class='peaks' data-sortable='true'><thead><tr><th data-sort='num' data-sortable='true' onclick="sortTable(this)">канал</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)" data-default-sort='asc'>E, кэВ</th><th data-sort='str' data-sortable='true' onclick="sortTable(this)">нуклид</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">E_lib</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">S/σ</th></tr></thead><tbody><tr><td>373</td><td>129.06</td><td>Ac-228</td><td>129.06</td><td>0.0</td></tr>
+<tr><td>400</td><td>139.49</td><td>Ac-228</td><td>145.85</td><td>0.0</td></tr>
+<tr><td>516</td><td>184.00</td><td>Ac-228</td><td>191.35</td><td>7.0</td></tr>
+<tr><td>650</td><td>235.67</td><td>Tl-208</td><td>233.36</td><td>67.3</td></tr>
+<tr><td>650</td><td>235.67</td><td>Pb-212</td><td>238.63</td><td>6.5</td></tr>
+<tr><td>650</td><td>235.67</td><td>Pb-214</td><td>242.00</td><td>67.3</td></tr>
+<tr><td>791</td><td>290.31</td><td>Tl-208</td><td>277.37</td><td>0.0</td></tr>
+<tr><td>791</td><td>290.31</td><td>Ac-228</td><td>278.95</td><td>7.0</td></tr>
+<tr><td>791</td><td>290.31</td><td>Pb-212</td><td>300.09</td><td>0.0</td></tr>
+<tr><td>804</td><td>295.22</td><td>Pb-214</td><td>295.22</td><td>31.4</td></tr>
+<tr><td>933</td><td>345.60</td><td>Ac-228</td><td>338.32</td><td>7.0</td></tr>
+<tr><td>933</td><td>345.60</td><td>Pb-214</td><td>351.93</td><td>31.4</td></tr>
+<tr><td>1321</td><td>497.97</td><td>Tl-208</td><td>510.77</td><td>0.0</td></tr>
+<tr><td>1321</td><td>497.97</td><td>Ac-228</td><td>508.96</td><td>0.0</td></tr>
+<tr><td>1563</td><td>593.86</td><td>Tl-208</td><td>583.19</td><td>30.8</td></tr>
+<tr><td>1563</td><td>593.86</td><td>Ac-228</td><td>583.41</td><td>91.5</td></tr>
+<tr><td>1563</td><td>593.86</td><td>Bi-214</td><td>609.32</td><td>26.3</td></tr>
+<tr><td>1959</td><td>751.99</td><td>Tl-208</td><td>763.13</td><td>0.0</td></tr>
+<tr><td>1959</td><td>751.99</td><td>Ac-228</td><td>772.29</td><td>2.3</td></tr>
+<tr><td>2229</td><td>860.60</td><td>Tl-208</td><td>860.60</td><td>0.0</td></tr>
+<tr><td>2341</td><td>905.72</td><td>Ac-228</td><td>911.20</td><td>19.1</td></tr>
+<tr><td>2487</td><td>964.77</td><td>Ac-228</td><td>964.77</td><td>19.1</td></tr>
+<tr><td>2497</td><td>968.97</td><td>Ac-228</td><td>968.97</td><td>19.1</td></tr>
+<tr><td>2842</td><td>1108.66</td><td>Ac-228</td><td>1110.61</td><td>14.0</td></tr>
+<tr><td>3668</td><td>1445.08</td><td>Ac-228</td><td>1459.14</td><td>25.1</td></tr>
+<tr><td>4019</td><td>1588.20</td><td>Ac-228</td><td>1588.20</td><td>0.0</td></tr>
+<tr><td>4123</td><td>1630.60</td><td>Ac-228</td><td>1630.60</td><td>0.0</td></tr>
+<tr><td>4422</td><td>1752.22</td><td>Bi-214</td><td>1764.49</td><td>10.2</td></tr>
+<tr><td>5343</td><td>2124.39</td><td>Bi-214</td><td>2118.51</td><td>10.7</td></tr>
+<tr><td>6518</td><td>2588.94</td><td>Tl-208</td><td>2614.51</td><td>25.1</td></tr></tbody></table></div></div>
+  <div class='ps-cell ps-cell-prod' data-section='primary' data-col='prod'><h3 class='ps-section-header' data-section='primary' data-col='prod'>Основные пики полного поглощения (24)</h3><div class='ps-section-content'><table class='peaks' data-sortable='true'><thead><tr><th data-sort='num' data-sortable='true' onclick="sortTable(this)">канал</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)" data-default-sort='asc'>E, кэВ</th><th data-sort='str' data-sortable='true' onclick="sortTable(this)">нуклид</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">E_lib</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">S/σ</th></tr></thead><tbody><tr><td>582</td><td>209.25</td><td>Ac-228</td><td>209.25</td><td>7.0</td></tr>
+<tr><td>650</td><td>235.67</td><td>Tl-208</td><td>233.36</td><td>67.3</td></tr>
+<tr><td>650</td><td>235.67</td><td>Pb-212</td><td>238.63</td><td>6.5</td></tr>
+<tr><td>650</td><td>235.67</td><td>Pb-214</td><td>242.00</td><td>67.3</td></tr>
+<tr><td>791</td><td>290.31</td><td>Tl-208</td><td>277.37</td><td>0.0</td></tr>
+<tr><td>791</td><td>290.31</td><td>Ac-228</td><td>278.95</td><td>7.0</td></tr>
+<tr><td>791</td><td>290.31</td><td>Pb-212</td><td>300.09</td><td>0.0</td></tr>
+<tr><td>804</td><td>295.22</td><td>Pb-214</td><td>295.22</td><td>31.4</td></tr>
+<tr><td>933</td><td>345.60</td><td>Ac-228</td><td>338.32</td><td>7.0</td></tr>
+<tr><td>933</td><td>345.60</td><td>Pb-214</td><td>351.93</td><td>31.4</td></tr>
+<tr><td>1563</td><td>593.86</td><td>Tl-208</td><td>583.19</td><td>30.8</td></tr>
+<tr><td>1563</td><td>593.86</td><td>Ac-228</td><td>572.14</td><td>91.5</td></tr>
+<tr><td>1563</td><td>593.86</td><td>Bi-214</td><td>609.32</td><td>26.3</td></tr>
+<tr><td>2229</td><td>860.60</td><td>Tl-208</td><td>860.60</td><td>0.0</td></tr>
+<tr><td>2341</td><td>905.72</td><td>Ac-228</td><td>911.20</td><td>19.1</td></tr>
+<tr><td>2487</td><td>964.77</td><td>Ac-228</td><td>964.77</td><td>19.1</td></tr>
+<tr><td>2497</td><td>968.97</td><td>Ac-228</td><td>968.97</td><td>19.1</td></tr>
+<tr><td>2842</td><td>1108.66</td><td>Ac-228</td><td>1110.61</td><td>14.0</td></tr>
+<tr><td>3668</td><td>1445.08</td><td>Ac-228</td><td>1459.14</td><td>25.1</td></tr>
+<tr><td>4019</td><td>1588.20</td><td>Ac-228</td><td>1588.20</td><td>0.0</td></tr>
+<tr><td>4123</td><td>1630.60</td><td>Ac-228</td><td>1630.60</td><td>0.0</td></tr>
+<tr><td>4422</td><td>1752.22</td><td>Bi-214</td><td>1764.49</td><td>10.2</td></tr>
+<tr><td>5343</td><td>2124.39</td><td>Bi-214</td><td>2118.51</td><td>10.7</td></tr>
+<tr><td>6518</td><td>2588.94</td><td>Tl-208</td><td>2614.51</td><td>25.1</td></tr></tbody></table></div></div>
+  <div class='ps-cell ps-cell-v2' data-section='multiplets' data-col='v2'><h3 class='ps-section-header' data-section='multiplets' data-col='v2'>Кластеры мультиплетов (6)</h3><div class='ps-section-content'><div class='cluster'><div class='cluster-head'><span class='badge' style='background:#3a7'>V2</span> <b>M1</b> <span class='dim'></span> <span class='dim'>χ²/ν = <b>3.41</b></span> <span class='dim'></span> <span class='ok'>✓ сошёлся</span></div><table class='comp' data-sortable='true'><thead><tr><th data-sort='str' data-sortable='true' onclick="sortTable(this)">Нуклид</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)" data-default-sort='asc'>E, кэВ</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">I, %</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">area</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">σ_area</th></tr></thead><tbody><tr><td>Ac-228</td><td>911.20</td><td>—</td><td>6106</td><td>319</td></tr><tr><td>Ac-228</td><td>964.77</td><td>—</td><td>1180</td><td>61</td></tr><tr><td>Ac-228</td><td>968.97</td><td>—</td><td>3739</td><td>195</td></tr><tr><td>Tl-208</td><td>860.60</td><td>—</td><td>0</td><td>479</td></tr></tbody></table></div>
+<div class='cluster'><div class='cluster-head'><span class='badge' style='background:#3a7'>V2</span> <b>M2</b> <span class='dim'></span> <span class='dim'>χ²/ν = <b>3.83</b></span> <span class='dim'></span> <span class='ok'>✓ сошёлся</span></div><table class='comp' data-sortable='true'><thead><tr><th data-sort='str' data-sortable='true' onclick="sortTable(this)">Нуклид</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)" data-default-sort='asc'>E, кэВ</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">I, %</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">area</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">σ_area</th></tr></thead><tbody><tr><td>Ac-228</td><td>1588.20</td><td>—</td><td>0</td><td>495</td></tr><tr><td>Bi-212</td><td>1620.50</td><td>—</td><td>0</td><td>613</td></tr><tr><td>Ac-228</td><td>1630.60</td><td>—</td><td>0</td><td>246</td></tr></tbody></table></div>
+<div class='cluster'><div class='cluster-head'><span class='badge' style='background:#3a7'>V2</span> <span class='dim'></span> <span class='dim'>χ²/ν = <b>202.39</b></span> <span class='dim'></span> <span class='ok'>✓ сошёлся</span></div><table class='comp' data-sortable='true'><thead><tr><th data-sort='str' data-sortable='true' onclick="sortTable(this)">Нуклид</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)" data-default-sort='asc'>E, кэВ</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">I, %</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">area</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">σ_area</th></tr></thead><tbody><tr><td>Ac-228</td><td>145.85</td><td>—</td><td>0</td><td>422</td></tr><tr><td>Ac-228</td><td>129.06</td><td>—</td><td>0</td><td>6478</td></tr><tr class='phantom'><td>Ac-228 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>99.51</td><td>—</td><td>0</td><td>0</td></tr><tr class='phantom'><td>Pb-212 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>115.18</td><td>—</td><td>0</td><td>0</td></tr><tr class='phantom'><td>Ac-228 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>153.98</td><td>—</td><td>0</td><td>0</td></tr></tbody></table></div>
+<div class='cluster'><div class='cluster-head'><span class='badge' style='background:#3a7'>V2</span> <span class='dim'></span> <span class='dim'>χ²/ν = <b>14.38</b></span> <span class='dim'></span> <span class='ok'>✓ сошёлся</span></div><table class='comp' data-sortable='true'><thead><tr><th data-sort='str' data-sortable='true' onclick="sortTable(this)">Нуклид</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)" data-default-sort='asc'>E, кэВ</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">I, %</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">area</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">σ_area</th></tr></thead><tbody><tr><td>Ra-226</td><td>186.21</td><td>—</td><td>20146</td><td>2198</td></tr><tr><td>Ac-228</td><td>209.25</td><td>—</td><td>5452</td><td>774</td></tr><tr><td>Pb-212</td><td>238.63</td><td>—</td><td>106286</td><td>16470</td></tr><tr><td>Ra-224</td><td>240.99</td><td>—</td><td>0</td><td>16049</td></tr><tr><td>Ac-228</td><td>270.25</td><td>—</td><td>4849</td><td>688</td></tr><tr><td>Pb-214</td><td>295.22</td><td>—</td><td>36636</td><td>1168</td></tr><tr><td>Ac-228</td><td>328.00</td><td>—</td><td>4134</td><td>587</td></tr><tr><td>Ac-228</td><td>338.32</td><td>—</td><td>15796</td><td>2243</td></tr><tr><td>Pb-214</td><td>351.93</td><td>—</td><td>70857</td><td>2259</td></tr><tr class='phantom'><td>Ac-228 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>191.35</td><td>—</td><td>0</td><td>0</td></tr><tr class='phantom'><td>Ac-228 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>214.85</td><td>—</td><td>0</td><td>0</td></tr><tr class='phantom'><td>Tl-208 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>233.36</td><td>—</td><td>0</td><td>0</td></tr><tr class='phantom'><td>Pb-214 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>242.00</td><td>—</td><td>0</td><td>0</td></tr><tr class='phantom'><td>Pb-214 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>258.86</td><td>—</td><td>0</td><td>0</td></tr><tr class='phantom'><td>Tl-208 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>277.37</td><td>—</td><td>0</td><td>0</td></tr><tr class='phantom'><td>Ac-228 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>278.95</td><td>—</td><td>0</td><td>0</td></tr><tr class='phantom'><td>Pb-212 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>300.09</td><td>—</td><td>0</td><td>0</td></tr><tr class='phantom'><td>Ac-228 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>332.37</td><td>—</td><td>0</td><td>0</td></tr><tr class='phantom'><td>Ac-228 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>340.96</td><td>—</td><td>0</td><td>0</td></tr><tr class='phantom'><td>Ac-228 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>409.46</td><td>—</td><td>0</td><td>0</td></tr></tbody></table></div>
+<div class='cluster'><div class='cluster-head'><span class='badge' style='background:#3a7'>V2</span> <span class='dim'></span> <span class='dim'>χ²/ν = <b>38.90</b></span> <span class='dim'></span> <span class='ok'>✓ сошёлся</span></div><table class='comp' data-sortable='true'><thead><tr><th data-sort='str' data-sortable='true' onclick="sortTable(this)">Нуклид</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)" data-default-sort='asc'>E, кэВ</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">I, %</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">area</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">σ_area</th></tr></thead><tbody><tr><td>Tl-208</td><td>510.77</td><td>—</td><td>0</td><td>2805</td></tr><tr><td>Ac-228</td><td>508.96</td><td>—</td><td>0</td><td>251</td></tr><tr><td>Ac-228</td><td>463.00</td><td>—</td><td>0</td><td>2462</td></tr><tr class='phantom'><td>Ac-228 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>478.33</td><td>—</td><td>0</td><td>0</td></tr><tr class='phantom'><td>Ac-228 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>503.82</td><td>—</td><td>0</td><td>0</td></tr></tbody></table></div>
+<div class='cluster'><div class='cluster-head'><span class='badge' style='background:#3a7'>V2</span> <span class='dim'></span> <span class='dim'>χ²/ν = <b>3.53</b></span> <span class='dim'></span> <span class='ok'>✓ сошёлся</span></div><table class='comp' data-sortable='true'><thead><tr><th data-sort='str' data-sortable='true' onclick="sortTable(this)">Нуклид</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)" data-default-sort='asc'>E, кэВ</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">I, %</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">area</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">σ_area</th></tr></thead><tbody><tr><td>Tl-208</td><td>583.19</td><td>—</td><td>31063</td><td>1007</td></tr><tr><td>Bi-214</td><td>609.32</td><td>—</td><td>25532</td><td>969</td></tr><tr class='phantom'><td>Ac-228 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>562.50</td><td>—</td><td>0</td><td>0</td></tr><tr class='phantom'><td>Ac-228 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>572.14</td><td>—</td><td>0</td><td>0</td></tr><tr class='phantom'><td>Ac-228 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>583.41</td><td>—</td><td>0</td><td>0</td></tr></tbody></table></div></div></div>
+  <div class='ps-cell ps-cell-prod' data-section='multiplets' data-col='prod'><h3 class='ps-section-header' data-section='multiplets' data-col='prod'>Кластеры мультиплетов (4)</h3><div class='ps-section-content'><div class='cluster'><div class='cluster-head'><span class='badge' style='background:#37a'>PROD</span> <b>M1</b> <span class='dim'></span> <span class='dim'>χ²/ν = <b>3.41</b></span> <span class='dim'></span> <span class='ok'>✓ сошёлся</span></div><table class='comp' data-sortable='true'><thead><tr><th data-sort='str' data-sortable='true' onclick="sortTable(this)">Нуклид</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)" data-default-sort='asc'>E, кэВ</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">I, %</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">area</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">σ_area</th></tr></thead><tbody><tr><td>Ac-228</td><td>911.20</td><td>—</td><td>6106</td><td>319</td></tr><tr><td>Ac-228</td><td>964.77</td><td>—</td><td>1180</td><td>61</td></tr><tr><td>Ac-228</td><td>968.97</td><td>—</td><td>3739</td><td>195</td></tr><tr><td>Tl-208</td><td>860.60</td><td>—</td><td>0</td><td>479</td></tr></tbody></table></div>
+<div class='cluster'><div class='cluster-head'><span class='badge' style='background:#37a'>PROD</span> <b>M2</b> <span class='dim'></span> <span class='dim'>χ²/ν = <b>3.83</b></span> <span class='dim'></span> <span class='ok'>✓ сошёлся</span></div><table class='comp' data-sortable='true'><thead><tr><th data-sort='str' data-sortable='true' onclick="sortTable(this)">Нуклид</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)" data-default-sort='asc'>E, кэВ</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">I, %</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">area</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">σ_area</th></tr></thead><tbody><tr><td>Ac-228</td><td>1588.20</td><td>—</td><td>0</td><td>495</td></tr><tr><td>Bi-212</td><td>1620.50</td><td>—</td><td>0</td><td>613</td></tr><tr><td>Ac-228</td><td>1630.60</td><td>—</td><td>0</td><td>246</td></tr></tbody></table></div>
+<div class='cluster'><div class='cluster-head'><span class='badge' style='background:#37a'>PROD</span> <span class='dim'></span> <span class='dim'>χ²/ν = <b>14.38</b></span> <span class='dim'></span> <span class='ok'>✓ сошёлся</span></div><table class='comp' data-sortable='true'><thead><tr><th data-sort='str' data-sortable='true' onclick="sortTable(this)">Нуклид</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)" data-default-sort='asc'>E, кэВ</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">I, %</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">area</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">σ_area</th></tr></thead><tbody><tr><td>Pb-212</td><td>238.63</td><td>—</td><td>106286</td><td>16470</td></tr><tr><td>Ac-228</td><td>209.25</td><td>—</td><td>5452</td><td>774</td></tr><tr><td>Ra-226</td><td>186.21</td><td>—</td><td>20146</td><td>2198</td></tr><tr><td>Ra-224</td><td>240.99</td><td>—</td><td>0</td><td>16049</td></tr><tr><td>Ac-228</td><td>270.25</td><td>—</td><td>4849</td><td>688</td></tr><tr><td>Pb-214</td><td>295.22</td><td>—</td><td>36636</td><td>1168</td></tr><tr><td>Ac-228</td><td>328.00</td><td>—</td><td>4134</td><td>587</td></tr><tr><td>Ac-228</td><td>338.32</td><td>—</td><td>15796</td><td>2243</td></tr><tr><td>Pb-214</td><td>351.93</td><td>—</td><td>70857</td><td>2259</td></tr><tr class='phantom'><td>Tl-208 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>233.36</td><td>—</td><td>0</td><td>0</td></tr><tr class='phantom'><td>Pb-214 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>242.00</td><td>—</td><td>0</td><td>0</td></tr><tr class='phantom'><td>Ac-228 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>153.98</td><td>—</td><td>0</td><td>0</td></tr><tr class='phantom'><td>Ac-228 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>214.85</td><td>—</td><td>0</td><td>0</td></tr><tr class='phantom'><td>Pb-214 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>258.86</td><td>—</td><td>0</td><td>0</td></tr><tr class='phantom'><td>Tl-208 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>277.37</td><td>—</td><td>0</td><td>0</td></tr><tr class='phantom'><td>Ac-228 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>278.95</td><td>—</td><td>0</td><td>0</td></tr><tr class='phantom'><td>Pb-212 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>300.09</td><td>—</td><td>0</td><td>0</td></tr><tr class='phantom'><td>Ac-228 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>332.37</td><td>—</td><td>0</td><td>0</td></tr><tr class='phantom'><td>Ac-228 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>340.96</td><td>—</td><td>0</td><td>0</td></tr><tr class='phantom'><td>Ac-228 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>409.46</td><td>—</td><td>0</td><td>0</td></tr></tbody></table></div>
+<div class='cluster'><div class='cluster-head'><span class='badge' style='background:#37a'>PROD</span> <span class='dim'></span> <span class='dim'>χ²/ν = <b>3.53</b></span> <span class='dim'></span> <span class='ok'>✓ сошёлся</span></div><table class='comp' data-sortable='true'><thead><tr><th data-sort='str' data-sortable='true' onclick="sortTable(this)">Нуклид</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)" data-default-sort='asc'>E, кэВ</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">I, %</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">area</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">σ_area</th></tr></thead><tbody><tr><td>Tl-208</td><td>583.19</td><td>—</td><td>31063</td><td>1007</td></tr><tr><td>Bi-214</td><td>609.32</td><td>—</td><td>25532</td><td>969</td></tr><tr class='phantom'><td>Ac-228 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>572.14</td><td>—</td><td>0</td><td>0</td></tr><tr class='phantom'><td>Ac-228 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>583.41</td><td>—</td><td>0</td><td>0</td></tr><tr class='phantom'><td>Ac-228 <span class="dim" title="library anchor — не подгоняется, evidence-only">(якорь)</span></td><td>562.50</td><td>—</td><td>0</td><td>0</td></tr></tbody></table></div></div></div>
+  <div class='ps-cell ps-cell-v2' data-section='secondary' data-col='v2'><h3 class='ps-section-header' data-section='secondary' data-col='v2'>Вторичные пики (11)</h3><div class='ps-section-content'><table class='peaks' data-sortable='true'><thead><tr><th data-sort='num' data-sortable='true' onclick="sortTable(this)">канал</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)" data-default-sort='asc'>E, кэВ</th><th data-sort='str' data-sortable='true' onclick="sortTable(this)">тип</th><th data-sort='str' data-sortable='true' onclick="sortTable(this)">родитель</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">S/σ</th></tr></thead><tbody><tr><td>—</td><td>80.00</td><td>composite_cluster</td><td>Th-232</td><td>0.0</td></tr><tr><td>—</td><td>199.50</td><td>backscatter</td><td>Ac-228 (911.2)</td><td>0.0</td></tr><tr><td>—</td><td>203.90</td><td>compton_edge</td><td>Pb-214 (351.9)</td><td>0.0</td></tr><tr><td>—</td><td>223.20</td><td>backscatter</td><td>Bi-214 (1764.5)</td><td>0.0</td></tr><tr><td>—</td><td>232.80</td><td>backscatter</td><td>Tl-208 (2614.5)</td><td>0.0</td></tr><tr><td>—</td><td>711.70</td><td>compton_edge</td><td>Ac-228 (911.2)</td><td>0.0</td></tr><tr><td>—</td><td>1253.50</td><td>single_escape</td><td>Bi-214 (1764.5)</td><td>0.0</td></tr><tr><td>—</td><td>1541.30</td><td>compton_edge</td><td>Bi-214 (1764.5)</td><td>0.0</td></tr><tr><td>—</td><td>1592.50</td><td>double_escape</td><td>Tl-208 (2614.5)</td><td>0.0</td></tr><tr><td>—</td><td>2103.50</td><td>single_escape</td><td>Tl-208 (2614.5)</td><td>0.0</td></tr><tr><td>—</td><td>2381.80</td><td>compton_edge</td><td>Tl-208 (2614.5)</td><td>0.0</td></tr></tbody></table></div></div>
+  <div class='ps-cell ps-cell-prod' data-section='secondary' data-col='prod'><h3 class='ps-section-header' data-section='secondary' data-col='prod'>Вторичные пики (11)</h3><div class='ps-section-content'><table class='peaks' data-sortable='true'><thead><tr><th data-sort='num' data-sortable='true' onclick="sortTable(this)">канал</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)" data-default-sort='asc'>E, кэВ</th><th data-sort='str' data-sortable='true' onclick="sortTable(this)">тип</th><th data-sort='str' data-sortable='true' onclick="sortTable(this)">родитель</th><th data-sort='num' data-sortable='true' onclick="sortTable(this)">S/σ</th></tr></thead><tbody><tr><td>—</td><td>80.00</td><td>composite_cluster</td><td>Th-232</td><td>0.0</td></tr><tr><td>—</td><td>199.50</td><td>backscatter</td><td>Ac-228 (911.2)</td><td>0.0</td></tr><tr><td>—</td><td>203.90</td><td>compton_edge</td><td>Pb-214 (351.9)</td><td>0.0</td></tr><tr><td>—</td><td>223.20</td><td>backscatter</td><td>Bi-214 (1764.5)</td><td>0.0</td></tr><tr><td>—</td><td>232.80</td><td>backscatter</td><td>Tl-208 (2614.5)</td><td>0.0</td></tr><tr><td>—</td><td>711.70</td><td>compton_edge</td><td>Ac-228 (911.2)</td><td>0.0</td></tr><tr><td>—</td><td>1253.50</td><td>single_escape</td><td>Bi-214 (1764.5)</td><td>0.0</td></tr><tr><td>—</td><td>1541.30</td><td>compton_edge</td><td>Bi-214 (1764.5)</td><td>0.0</td></tr><tr><td>—</td><td>1592.50</td><td>double_escape</td><td>Tl-208 (2614.5)</td><td>0.0</td></tr><tr><td>—</td><td>2103.50</td><td>single_escape</td><td>Tl-208 (2614.5)</td><td>0.0</td></tr><tr><td>—</td><td>2381.80</td><td>compton_edge</td><td>Tl-208 (2614.5)</td><td>0.0</td></tr></tbody></table></div></div>
+</div>
+
+<h2>Различия пиков</h2>
+<h3>Совпадающие пики (|ΔE| ≤ 4 кэВ) — 23 шт</h3>
+<table class="peaks" data-sortable="true">
+<thead><tr>
+<th data-sort="num" data-sortable="true" onclick="sortTable(this)" data-default-sort="asc">E_prod, кэВ</th>
+<th data-sort="num" data-sortable="true" onclick="sortTable(this)">E_V2, кэВ</th>
+<th data-sort="num" data-sortable="true" onclick="sortTable(this)">ΔE, кэВ</th>
+<th data-sort="num" data-sortable="true" onclick="sortTable(this)">σ_prod</th>
+<th data-sort="num" data-sortable="true" onclick="sortTable(this)">σ_V2</th>
+</tr></thead>
+<tbody>
+<tr><td>235.67</td><td>235.67</td><td>0.00</td><td>67.3</td><td>67.3</td></tr>
+<tr><td>235.67</td><td>235.67</td><td>0.00</td><td>6.5</td><td>6.5</td></tr>
+<tr><td>235.67</td><td>235.67</td><td>0.00</td><td>67.3</td><td>67.3</td></tr>
+<tr><td>290.31</td><td>290.31</td><td>0.00</td><td>0.0</td><td>0.0</td></tr>
+<tr><td>290.31</td><td>290.31</td><td>0.00</td><td>7.0</td><td>7.0</td></tr>
+<tr><td>290.31</td><td>290.31</td><td>0.00</td><td>0.0</td><td>0.0</td></tr>
+<tr><td>295.22</td><td>295.22</td><td>0.00</td><td>31.4</td><td>31.4</td></tr>
+<tr><td>345.60</td><td>345.60</td><td>0.00</td><td>7.0</td><td>7.0</td></tr>
+<tr><td>345.60</td><td>345.60</td><td>0.00</td><td>31.4</td><td>31.4</td></tr>
+<tr><td>593.86</td><td>593.86</td><td>0.00</td><td>30.8</td><td>30.8</td></tr>
+<tr><td>593.86</td><td>593.86</td><td>0.00</td><td>91.5</td><td>91.5</td></tr>
+<tr><td>593.86</td><td>593.86</td><td>0.00</td><td>26.3</td><td>26.3</td></tr>
+<tr><td>860.60</td><td>860.60</td><td>0.00</td><td>0.0</td><td>0.0</td></tr>
+<tr><td>905.72</td><td>905.72</td><td>0.00</td><td>19.1</td><td>19.1</td></tr>
+<tr><td>964.77</td><td>964.77</td><td>0.00</td><td>19.1</td><td>19.1</td></tr>
+<tr><td>968.97</td><td>968.97</td><td>0.00</td><td>19.1</td><td>19.1</td></tr>
+<tr><td>1108.66</td><td>1108.66</td><td>0.00</td><td>14.0</td><td>14.0</td></tr>
+<tr><td>1445.08</td><td>1445.08</td><td>0.00</td><td>25.1</td><td>25.1</td></tr>
+<tr><td>1588.20</td><td>1588.20</td><td>0.00</td><td>0.0</td><td>0.0</td></tr>
+<tr><td>1630.60</td><td>1630.60</td><td>0.00</td><td>0.0</td><td>0.0</td></tr>
+<tr><td>1752.22</td><td>1752.22</td><td>0.00</td><td>10.2</td><td>10.2</td></tr>
+<tr><td>2124.39</td><td>2124.39</td><td>0.00</td><td>10.7</td><td>10.7</td></tr>
+<tr><td>2588.94</td><td>2588.94</td><td>0.00</td><td>25.1</td><td>25.1</td></tr>
+</tbody>
+</table>
+
+<div class="grid" style="margin-top:18px;">
+  <div class="box">
+    <h3>Только в V2 (7)</h3>
+    <table class="peaks" data-sortable="true">
+    <thead><tr>
+    <th data-sort="num" data-sortable="true" onclick="sortTable(this)">канал</th>
+    <th data-sort="num" data-sortable="true" onclick="sortTable(this)" data-default-sort="asc">E, кэВ</th>
+    <th data-sort="str" data-sortable="true" onclick="sortTable(this)">нуклид</th>
+    <th data-sort="num" data-sortable="true" onclick="sortTable(this)">E_lib</th>
+    <th data-sort="num" data-sortable="true" onclick="sortTable(this)">I, %</th>
+    <th data-sort="num" data-sortable="true" onclick="sortTable(this)">S/σ</th>
+    </tr></thead>
+    <tbody><tr><td>373</td><td>129.06</td><td><span class='chip' style='background:#37a;font-size:10px;'>Ac-228</span></td><td>129.06</td><td>2.42</td><td>0.0</td></tr>
+<tr><td>400</td><td>139.49</td><td><span class='chip' style='background:#37a;font-size:10px;'>Ac-228</span></td><td>145.85</td><td>0.16</td><td>0.0</td></tr>
+<tr><td>516</td><td>184.00</td><td><span class='chip' style='background:#37a;font-size:10px;'>Ac-228</span></td><td>191.35</td><td>0.12</td><td>7.0</td></tr>
+<tr><td>1321</td><td>497.97</td><td><span class='chip' style='background:#37a;font-size:10px;'>Tl-208</span></td><td>510.77</td><td>8.12</td><td>0.0</td></tr>
+<tr><td>1321</td><td>497.97</td><td><span class='chip' style='background:#37a;font-size:10px;'>Ac-228</span></td><td>508.96</td><td>0.45</td><td>0.0</td></tr>
+<tr><td>1959</td><td>751.99</td><td><span class='chip' style='background:#37a;font-size:10px;'>Tl-208</span></td><td>763.13</td><td>0.64</td><td>0.0</td></tr>
+<tr><td>1959</td><td>751.99</td><td><span class='chip' style='background:#37a;font-size:10px;'>Ac-228</span></td><td>772.29</td><td>1.49</td><td>2.3</td></tr></tbody>
+    </table>
+  </div>
+  <div class="box">
+    <h3>Только в production (1)</h3>
+    <table class="peaks" data-sortable="true">
+    <thead><tr>
+    <th data-sort="num" data-sortable="true" onclick="sortTable(this)">канал</th>
+    <th data-sort="num" data-sortable="true" onclick="sortTable(this)" data-default-sort="asc">E, кэВ</th>
+    <th data-sort="str" data-sortable="true" onclick="sortTable(this)">нуклид</th>
+    <th data-sort="num" data-sortable="true" onclick="sortTable(this)">E_lib</th>
+    <th data-sort="num" data-sortable="true" onclick="sortTable(this)">I, %</th>
+    <th data-sort="num" data-sortable="true" onclick="sortTable(this)">S/σ</th>
+    </tr></thead>
+    <tbody><tr><td>582</td><td>209.25</td><td><span class='chip' style='background:#37a;font-size:10px;'>Ac-228</span></td><td>209.25</td><td>3.89</td><td>7.0</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<h3>Нуклиды-различия</h3>
+<div class="grid">
+  <div class="box">
+    <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px;">
+      Только в V2 (0)
+    </div>
+    <span class='dim'>—</span>
+  </div>
+  <div class="box">
+    <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px;">
+      Только в production (0)
+    </div>
+    <span class='dim'>—</span>
+  </div>
+</div>
+
+<h2>Метрики сравнения</h2>
+<table class="peaks">
+<thead><tr><th>Метрика</th><th>V2</th><th>Production</th><th>Δ (V2 − P)</th></tr></thead>
+<tbody>
+<tr><td>Пиков полного поглощения</td><td>30</td><td>24</td><td>+6</td></tr>
+<tr><td>Идентифицированных нуклидов</td><td>5</td><td>5</td><td>+0</td></tr>
+<tr><td>Кластеров мультиплетов</td><td>6</td><td>4</td><td>+2</td></tr>
+<tr><td>Вторичных пиков (комптон / пик вылета SE/DE)</td><td>11</td><td>11</td><td>+0</td></tr>
+<tr><td>Неидентифицированных пиков</td><td>0</td><td>0</td><td>+0</td></tr>
+</tbody>
+</table>
+
+<div class="footer">
+SpectraVibe v1.18.31 · F-354 peak_pipeline_v2 · F-367 V2 production-pipeline integration ·
+F-390 двухколоночный лейаут · F-393 sortable peak tables · F-395 RU локализация ·
+масса пробы 1.600 кг ·
+сгенерировано <code>scripts/gen_v2_compare_th232.py</code>
+</div>
+
+</div>
+<script>
+// F-393 / v1.18.27 — vanilla sort util для peak tables.
+// Каждый <th data-sort="num|str"> переключает порядок строк родительского
+// <table>. Числовое значение парсится из cell.textContent (regex), либо
+// из data-sort атрибута cell (если задан). Stable for strings (locale ru).
+function sortTable(th) {
+  var table = th.closest('table');
+  if (!table) return;
+  var tbody = table.tBodies[0];
+  if (!tbody) return;
+  var ths = table.tHead ? table.tHead.querySelectorAll('th') : [];
+  var colIdx = -1;
+  for (var i = 0; i < ths.length; i++) { if (ths[i] === th) { colIdx = i; break; } }
+  if (colIdx < 0) return;
+  var type = th.getAttribute('data-sort') || 'str';
+  var curDir = th.getAttribute('data-sort-dir');
+  var asc = (curDir === 'asc') ? false : true;  // toggle
+  var rows = Array.prototype.slice.call(tbody.rows);
+  rows.sort(function (a, b) {
+    var ca = a.cells[colIdx], cb = b.cells[colIdx];
+    if (!ca || !cb) return 0;
+    var va = (ca.getAttribute('data-sort') !== null) ? ca.getAttribute('data-sort') : ca.textContent;
+    var vb = (cb.getAttribute('data-sort') !== null) ? cb.getAttribute('data-sort') : cb.textContent;
+    va = (va || '').trim(); vb = (vb || '').trim();
+    var cmp;
+    if (type === 'num') {
+      var na = parseFloat(va.replace(/[^0-9.\-]/g, ''));
+      var nb = parseFloat(vb.replace(/[^0-9.\-]/g, ''));
+      var aok = !isNaN(na), bok = !isNaN(nb);
+      if (aok && bok) cmp = na - nb;
+      else if (aok) cmp = -1;
+      else if (bok) cmp = 1;
+      else cmp = va.localeCompare(vb, 'ru');
+    } else {
+      cmp = va.localeCompare(vb, 'ru');
+    }
+    return asc ? cmp : -cmp;
+  });
+  // re-attach in order
+  rows.forEach(function (r) { tbody.appendChild(r); });
+  // update visual indicators on all th of this header row
+  for (var j = 0; j < ths.length; j++) {
+    ths[j].classList.remove('sorted', 'asc');
+    ths[j].removeAttribute('data-sort-dir');
+  }
+  th.classList.add('sorted');
+  if (asc) th.classList.add('asc');
+  th.setAttribute('data-sort-dir', asc ? 'asc' : 'desc');
+}
+// Initial visual markers — set .sorted.asc on every th[data-default-sort="asc"].
+(function () {
+  var ths = document.querySelectorAll('th[data-default-sort="asc"]');
+  for (var i = 0; i < ths.length; i++) {
+    ths[i].classList.add('sorted', 'asc');
+    ths[i].setAttribute('data-sort-dir', 'asc');
+  }
+})();
+</script>
+</body></html>

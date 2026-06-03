@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>слюда сопка петри — комплект отчётов (SpectraVibe v1.18.31)</title>
+<style>
+:root {
+  --bg:#fbfaf3; --bg-secondary:#f5f4ee;
+  --text:#1a1a1a; --text-secondary:#5f5e5a;
+  --border-secondary:rgba(0,0,0,.20); --radius-md:6px;
+  --accent:#37a;
+}
+@media (prefers-color-scheme:dark) {
+  :root { --bg:#1c1c1b; --bg-secondary:#262625;
+           --text:#ece9d8; --text-secondary:#b4b2a9;
+           --border-secondary:rgba(255,255,255,.22); --accent:#7af; }
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+     background:var(--bg);color:var(--text);margin:0;padding:0;line-height:1.5;}
+.page{max-width:920px;margin:0 auto;padding:32px 24px;}
+h1{font-size:24px;margin:0 0 6px;}
+.sub{font-size:14px;color:var(--text-secondary);margin:0 0 28px;}
+.card{display:block;border:0.5px solid var(--border-secondary);border-radius:var(--radius-md);
+      padding:18px 22px;margin-bottom:14px;background:var(--bg-secondary);
+      text-decoration:none;color:inherit;transition:transform .12s ease;}
+.card:hover{transform:translateY(-1px);border-color:var(--accent);}
+.card-title{font-size:17px;font-weight:600;margin:0 0 6px;color:var(--accent);}
+.card-desc{font-size:13px;color:var(--text-secondary);margin:0 0 6px;}
+.card-meta{font-size:11px;color:var(--text-secondary);margin-top:8px;display:flex;
+           gap:14px;flex-wrap:wrap;}
+.card-meta span{display:inline-flex;align-items:center;gap:4px;}
+.card.dim{opacity:.55;cursor:not-allowed;}
+.tag{display:inline-block;font-size:10px;padding:2px 8px;border-radius:10px;
+     background:rgba(55,170,55,.2);color:#3a7;letter-spacing:.5px;
+     text-transform:uppercase;font-weight:600;margin-right:6px;}
+.tag.exp{background:rgba(140,90,180,.2);color:#85f;}
+.tag.bg{background:rgba(170,140,55,.2);color:#a73;}
+.kit{border:0.5px solid var(--border-secondary);border-radius:var(--radius-md);
+     padding:14px 18px;margin:18px 0 28px;background:var(--bg-secondary);
+     font-size:13px;}
+.kit b{color:var(--text);}
+.kit-row{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;
+         padding:4px 0;border-bottom:0.5px solid var(--border-secondary);}
+.kit-row:last-child{border-bottom:none;}
+.kit-row .label{color:var(--text-secondary);min-width:120px;font-size:12px;}
+code{background:rgba(0,0,0,.06);padding:1px 6px;border-radius:3px;font-size:11px;}
+@media (prefers-color-scheme:dark){
+  code{background:rgba(255,255,255,.1);}
+}
+.footer{margin-top:38px;padding-top:16px;border-top:0.5px solid var(--border-secondary);
+        font-size:11px;color:var(--text-secondary);}
+</style></head>
+<body><div class="page">
+<h1>слюда сопка петри — комплект отчётов</h1>
+<p class="sub">петри · Gamma-1C NaI 63×63 · SpectraVibe v1.18.31 · bundle <code>prod_v2</code> · запуск 2026-06-03 09:58</p>
+<div class="kit">
+<div class="kit-row">
+  <span class="label">Sample</span>
+  <code>слюда сопка петри.spe</code>
+  <span style="color:var(--text-secondary)">34453 с real · 34423 с live · 0.09% dead · 7599 каналов</span>
+</div>
+<div class="kit-row">
+  <span class="label">Background</span>
+  <code>—</code>
+</div>
+<div class="kit-row">
+  <span class="label">Масса образца</span>
+  <b>0.055 кг</b>
+  <span style="color:var(--text-secondary)">(гипотеза по геометрии петри)</span>
+</div>
+<div class="kit-row">
+  <span class="label">Библиотека нуклидов</span>
+  <b>IAEA Live Chart</b>
+  <span style="color:var(--text-secondary)">F-372 hard-lock: <code>data/nuclides.json</code></span>
+</div>
+</div>
+<a class="card" href="sample/слюда сопка петри_report.html"><span class="tag ">production</span><div class="card-title">1. Полный отчёт образца (production)</div><p class="card-desc">Step-1..11 pipeline через analyze_lsrm_spe на образце с вычетом фона. Идентификация по IAEA библиотеке, расчёт активностей в Бк/кг, мультиплеты, secondary peaks.</p><div class="card-meta"><span>JSON + MD + HTML</span><span>Spectrum + multiplet PNG</span></div></a>
+<a class="card" href="sample_v2/слюда сопка петри_report.html"><span class="tag exp">experimental v2</span><div class="card-title">2. Полный отчёт образца (V2-метод)</div><p class="card-desc">Тот же analyze_and_report на образце с вычетом фона — идентичен Пункту 1 по составу артефактов. Отличается ТОЛЬКО peak search-методом: V2 dual-search (Mariscotti ∪ matched filter).</p><div class="card-meta"><span>JSON + MD + HTML</span><span>Spectrum + multiplet PNG</span></div></a>
+<a class="card" href="v2_compare/v2_compare_report.html"><span class="tag exp">experimental F-354</span><div class="card-title">3. Production vs Experimental v2 — сравнение</div><p class="card-desc">KPI-карточки + peaks diff side-by-side между Пунктами 1 и 2. V2 находит дополнительные пики (matched filter ловит широкие на continuum).</p><div class="card-meta"><span>compare_data.json + HTML</span><span>R&amp;D, не production</span></div></a>
+<div class="footer">
+SpectraVibe v1.18.31 · F-RPT-01..05 (v1.18.29) cards landing-page + back-nav + Technical PDF/BecqMoni opt-in · F-372 IAEA hard-lock · F-384 demo_reports вне скилла · F-386 «вылет» терминология · F-389 V2 contract · F-391 S/N thresholds · F-397 bg-secondary analysis · F-398 run_skill.py · запуск 2026-06-03 09:58
+</div>
+</div></body></html>
